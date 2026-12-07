@@ -1,0 +1,8 @@
+name = "pocketpulse-api"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Set secrets via CLI (NEVER commit real keys):
+# wrangler secret put COINGECKO_API_KEY
+# wrangler secret put SOLANA_MAINNET_RPC_URL
