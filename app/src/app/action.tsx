@@ -60,9 +60,7 @@ export default function ActionScreen() {
   } | null>(null)
   const [banner, setBanner] = useState<{ kind: 'ok' | 'err' | 'info'; text: string } | null>(null)
 
-  const balanceQuery = useGetBalance(
-    account?.address ?? ('11111111111111111111111111111111' as never),
-  )
+  const balanceQuery = useGetBalance(account?.address)
   const devnetSol =
     account && balanceQuery.data?.value !== undefined
       ? Number(balanceQuery.data.value) / 1_000_000_000
@@ -299,7 +297,7 @@ export default function ActionScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#070B14' }} edges={['top']}>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
-        <View style={{ marginBottom: 14 }}>
+        <View style={{ marginBottom: 10 }}>
           <Text style={{ color: '#F8FAFC', fontSize: 22, fontWeight: '800' }}>
             MWA Profit-Lock & SIWS
           </Text>
@@ -307,6 +305,8 @@ export default function ActionScreen() {
             On-Chain Solana Execution · CoinGecko Price Memo · Seeker SGT Check
           </Text>
         </View>
+
+        <CoinGeckoAttribution compact />
 
         {params.trigger && (
           <View

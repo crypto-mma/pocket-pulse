@@ -11,7 +11,7 @@ Account Policy: `HUMAN_ONLY` — JD must submit directly via JD's human Supertea
 
 ## Field 2: Link to Installable APK
 `https://github.com/f-lab-jd/pocket-pulse/releases/download/v1.0.0/pocketpulse-v1.0.0.apk`
-*(Upload verified signed Release APK from `artifacts/pocketpulse-v1.0.0.apk`, 80 MB, SHA-256 `4582484d8f7168a450a36ca0e4110d870828126083a53c0b23f1acd0c43b8c79`, signed by `CN=PocketPulse, OU=SolanaMobile`, 0 API keys in APK)*
+*(Upload verified signed Release APK from `artifacts/pocketpulse-v1.0.0.apk`, 80 MB, SHA-256 `07866bc4f322a2b2ab48bb31d23394fc6371db7e25b47564a6ac1170eb631cf9`, signed by `CN=PocketPulse, OU=SolanaMobile`, 0 API keys in APK)*
 
 ## Field 3: Demo Video (<= 3 minutes showing real wallet flow)
 `<UPLOAD artifacts/pocketpulse-demo.mp4 TO YOUTUBE (UNLISTED/PUBLIC) OR LOOM AND PASTE LINK HERE>`

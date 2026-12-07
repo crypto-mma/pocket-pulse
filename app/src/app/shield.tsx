@@ -95,12 +95,14 @@ export default function ShieldScreen() {
         }
       >
         {/* Header */}
-        <View style={{ marginBottom: 12 }}>
+        <View style={{ marginBottom: 10 }}>
           <Text style={{ color: '#F8FAFC', fontSize: 22, fontWeight: '800' }}>Token Shield</Text>
           <Text style={{ color: '#64748B', fontSize: 12, marginTop: 2 }}>
             Mint/Freeze Audit · Top 40 Whale Concentration · 24h OHLCV · Share Sheet Ready
           </Text>
         </View>
+
+        <CoinGeckoAttribution compact />
 
         {shareBanner && (
           <View

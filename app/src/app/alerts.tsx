@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import * as Haptics from 'expo-haptics'
 import { useLocalSearchParams, useRouter } from 'expo-router'
+import * as TaskManager from 'expo-task-manager'
 import { useCallback, useEffect, useState } from 'react'
 import {
   ActivityIndicator,
@@ -15,6 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { evaluateAlertsApi } from '@/features/pocketpulse/api'
 import { FEATURED_SHIELD_TOKENS, SKR_MINT, formatUsd } from '@/features/pocketpulse/config'
 import {
+  GUARDRAIL_BG_TASK,
   displayGuardrailNotification,
   ensureNotificationChannel,
   registerGuardrailBackgroundTask,
@@ -57,6 +59,18 @@ export default function AlertsScreen() {
       if (st?.guardrailSlotLimit) setSlotLimit(st.guardrailSlotLimit)
     })
     void ensureNotificationChannel()
+    void TaskManager.isTaskRegisteredAsync(GUARDRAIL_BG_TASK)
+      .then(async (registered) => {
+        if (!registered) {
+          const ok = await registerGuardrailBackgroundTask()
+          setBgEnabled(ok)
+        } else {
+          setBgEnabled(true)
+        }
+      })
+      .catch(() => {
+        setBgEnabled(false)
+      })
   }, [])
 
   useEffect(() => {
@@ -187,6 +201,8 @@ export default function AlertsScreen() {
             </Text>
           </View>
         </View>
+
+        <CoinGeckoAttribution compact />
 
         {/* Primary Evaluate & Fire System Notification Button */}
         <Pressable

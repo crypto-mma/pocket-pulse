@@ -4,11 +4,11 @@ import { useQuery } from '@tanstack/react-query'
 
 import { mainnetRpc } from '@/features/wallet/data-access/mainnet-rpc'
 
-export function useGetPrimarySkrDomain(address: Address) {
+export function useGetPrimarySkrDomain(address: Address | null | undefined) {
   return useQuery({
-    queryFn: () => getPrimarySkrDomain(mainnetRpc, address),
-    queryKey: ['get-primary-skr-domain', address],
-    // Primary names rarely change; don't hit the public mainnet RPC on every mount.
+    enabled: Boolean(address),
+    queryFn: () => getPrimarySkrDomain(mainnetRpc, address!),
+    queryKey: ['get-primary-skr-domain', address ?? 'disconnected'],
     staleTime: 60 * 60 * 1000,
   })
 }

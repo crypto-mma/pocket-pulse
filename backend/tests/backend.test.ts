@@ -176,6 +176,10 @@ describe('PocketPulse Backend Core', () => {
     expect(presetsJson.wallets.length).toBeGreaterThanOrEqual(2)
     expect(presetsJson.tokens.length).toBeGreaterThanOrEqual(4)
 
+    const iconRes = await app.request('/favicon.ico')
+    expect(iconRes.status).toBe(200)
+    expect(iconRes.headers.get('content-type')).toBe('image/png')
+
     const badSgt = await app.request('/api/v1/seeker/verify-sgt', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

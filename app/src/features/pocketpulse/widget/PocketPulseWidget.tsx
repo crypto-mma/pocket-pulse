@@ -27,7 +27,7 @@ export function PocketPulseWidget({ snapshot }: { snapshot: WidgetSnapshot | nul
   return (
     <FlexWidget
       clickAction="OPEN_URI"
-      clickActionData={{ uri: 'pocketpulse://pulse' }}
+      clickActionData={{ uri: 'pocketpulse://' }}
       style={{
         height: 'match_parent',
         width: 'match_parent',

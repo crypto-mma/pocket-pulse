@@ -7,6 +7,7 @@ import {
   CoinGeckoProxyService,
   FEATURED_TOKENS,
 } from './coingecko.js'
+import { POCKETPULSE_ICON_PNG_BASE64 } from './icon.js'
 import {
   isValidSolanaAddress,
   lookupPrimarySkrDomainServer,
@@ -36,6 +37,28 @@ export function createApp(getEnv: () => BackendEnv = () => process.env as Backen
       return c.json({ error: 'Rate limit exceeded. Please retry shortly.' }, 429)
     }
     await next()
+  })
+
+  app.get('/favicon.ico', () => {
+    const bytes = Uint8Array.from(atob(POCKETPULSE_ICON_PNG_BASE64), (ch) => ch.charCodeAt(0))
+    return new Response(bytes, {
+      status: 200,
+      headers: {
+        'Content-Type': 'image/png',
+        'Cache-Control': 'public, max-age=86400',
+      },
+    })
+  })
+
+  app.get('/icon.png', () => {
+    const bytes = Uint8Array.from(atob(POCKETPULSE_ICON_PNG_BASE64), (ch) => ch.charCodeAt(0))
+    return new Response(bytes, {
+      status: 200,
+      headers: {
+        'Content-Type': 'image/png',
+        'Cache-Control': 'public, max-age=86400',
+      },
+    })
   })
 
   app.get('/', (c) =>

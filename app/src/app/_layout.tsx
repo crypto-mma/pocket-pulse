@@ -150,6 +150,20 @@ function AppTabs() {
           title: 'Settings',
         }}
       />
+      <Tabs.Screen
+        name="pulse"
+        options={{
+          tabBarItemStyle: { display: 'none' },
+          title: 'Pulse',
+        }}
+      />
+      <Tabs.Screen
+        name="+not-found"
+        options={{
+          tabBarItemStyle: { display: 'none' },
+          title: 'PocketPulse',
+        }}
+      />
     </Tabs>
   )
 }

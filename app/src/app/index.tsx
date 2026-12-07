@@ -68,12 +68,8 @@ export default function PulseScreen() {
   const connectedAddr = account?.address?.toString() ?? null
   const activeQueryTarget = mode === 'connected' && connectedAddr ? connectedAddr : lensTarget
 
-  const balanceQuery = useGetBalance(
-    account?.address ?? ('11111111111111111111111111111111' as never),
-  )
-  const skrDomainQuery = useGetPrimarySkrDomain(
-    account?.address ?? ('11111111111111111111111111111111' as never),
-  )
+  const balanceQuery = useGetBalance(account?.address)
+  const skrDomainQuery = useGetPrimarySkrDomain(account?.address)
 
   const pulseQuery = useQuery({
     queryKey: ['wallet-pulse', activeQueryTarget],
@@ -309,6 +305,9 @@ export default function PulseScreen() {
             </Pressable>
           </View>
         </View>
+
+        {/* Official CoinGecko Attribution (Above the Fold) */}
+        <CoinGeckoAttribution compact />
 
         {/* Status Toast Banner */}
         {statusBanner && (
