@@ -1,0 +1,58 @@
+publisher:
+  name: PocketPulse Labs
+  website: https://pocketpulse-api.vercel.app
+  email: jd@pocketpulse.app
+  support_email: jd@pocketpulse.app
+
+app:
+  name: PocketPulse
+  android_package: com.pocketpulse.solana
+  urls:
+    license_url: https://github.com/f-lab-jd/pocket-pulse/blob/main/LICENSE
+    copyright_url: https://github.com/f-lab-jd/pocket-pulse
+    privacy_policy_url: https://github.com/f-lab-jd/pocket-pulse/blob/main/docs/PRIVACY.md
+    website: https://pocketpulse-api.vercel.app
+  media:
+    - purpose: icon
+      uri: ./assets/icon-512.png
+    - purpose: banner
+      uri: ./assets/banner-1200x600.png
+
+release:
+  media:
+    - purpose: icon
+      uri: ./assets/icon-512.png
+    - purpose: banner
+      uri: ./assets/banner-1200x600.png
+    - purpose: screenshot
+      uri: ./assets/screenshot-1-pulse.png
+    - purpose: screenshot
+      uri: ./assets/screenshot-2-shield.png
+    - purpose: screenshot
+      uri: ./assets/screenshot-3-alerts.png
+    - purpose: screenshot
+      uri: ./assets/screenshot-4-action.png
+  files:
+    - purpose: install
+      uri: ../app/android/app/build/outputs/apk/release/app-release.apk
+  catalog:
+    en-US:
+      name: PocketPulse
+      short_description: Solana PnL home widget, whale-drain shield & 1-tap MWA profit-lock
+      long_description: >-
+        PocketPulse puts your Solana wallet's real-time PnL, whale-drain shield, and $SKR pulse
+        directly on your Android home screen with a 4x2 widget, actionable Notifee push alerts,
+        Android Share Sheet token inspection, and 1-tap Mobile Wallet Adapter (MWA) profit-lock
+        transactions with on-chain CoinGecko price memos. Powered by CoinGecko API.
+      new_in_version: >-
+        Initial v1.0.0 release featuring 4x2 Android home-screen widget, Token Shield X-Ray
+        (Mint/Freeze, Top 40 whale concentration, 24h OHLCV), Notifee [Profit-Lock via MWA] alerts,
+        Android Share Sheet intent filter, SIWS + Seeker Genesis Token (SGT) verification, and .skr
+        domain resolution.
+      saga_features: >-
+        Seeker Genesis Token (SGT) verification unlocks 10 guardrail alert slots (vs 3 standard),
+        .skr domain forward/reverse resolution, live $SKR telemetry card and widget pin, and full
+        Mobile Wallet Adapter / Seed Vault signing support.
+  android_details:
+    locales:
+      - en-US
