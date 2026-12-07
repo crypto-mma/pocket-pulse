@@ -16,5 +16,4 @@ app/android/.gradle/
 app/android/local.properties
 app/.expo/
 app/dist/
-artifacts/*.mp4
-artifacts/*.apk
+artifacts/
