@@ -30,7 +30,7 @@ Built natively for Android and **Solana Seeker** using the official `expo-kit-wa
 
 ## The one flow that matters: alert → fair exit → signed
 
-1. A push alert fires (price, 24h move or top-10 holder concentration crossed, evaluated on live CoinGecko data).
+1. An Android notification fires from the on-device background check (every 15 min or more; once per crossing, re-armed when the condition clears) when price, 24h move or top-10 holder concentration crosses your threshold on live CoinGecko data.
 2. Tap **[Exit to USDC]** on the notification (flow: notification → exit cost → sign). The Action screen opens with the exit cost **already fetched**, no extra tap. PocketPulse asks Jupiter for the best route from that token to USDC, sized from **your mainnet holding** (25% / 50% / All) or in USD if you hold none.
 3. Before you sign, you see what selling costs **you**: the USDC the route pays vs what the same tokens are worth at **CoinGecko's aggregated market price** (`/simple/token_price`, fetched fresh), in dollars and percent:
    - **Fair exit** (≤ 2%) · **Costs you 2–5%** · **Expensive exit** (> 5%: the button turns red and states the dollar cost). If the token is down 30%+ in 24h, the copy also says waiting is a risk.
@@ -84,7 +84,7 @@ Every data screen and the Android Home Screen Widget display clickable `"Powered
 - **Seeker Ecosystem Stack**:
   - **Server-Side Ed25519 SIWS + Seeker Genesis Token (SGT)** verification (`POST /api/v1/seeker/verify-sgt` using `@noble/curves/ed25519` + `@solana-mobile/skr-genesis-token` for Token-2022 Group `GT22s89nU4iWFkNXj1Bw6uYhJJWDRPpShHt4Bk8f99Te`) unlocks **3 → 10 guardrail slots**.
   - **`.skr` Domain Resolution**: Forward & reverse resolution via `@solana-mobile/skr-domain` (verified live on `jup.skr` → `8BbFNxRrE7mzSA85j6rfqrgYqMRapowfDknN36N94orf`).
-  - **`$SKR` Live Telemetry**: Dedicated `$SKR` card + Home Widget pin + 48h staking epoch info.
+  - **`$SKR` Live Telemetry**: Dedicated `$SKR` card (price, liquidity, holders, top-10 share, GT score) + Home Widget pin.
   - **dApp Store Publishing Ready**: Signed release APK + [`dapp-store/config.yaml`](dapp-store/config.yaml) + 512×512 icon, 1200×600 banner, and 4 live screenshots.
 
 ---

@@ -1,4 +1,5 @@
 import notifee, { AndroidImportance, EventType } from '@notifee/react-native'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import * as BackgroundTask from 'expo-background-task'
 import * as TaskManager from 'expo-task-manager'
 import { Platform } from 'react-native'
@@ -8,6 +9,20 @@ import type { EvaluatedAlert } from './types'
 
 export const GUARDRAIL_CHANNEL_ID = 'pocketpulse-guardrails'
 export const GUARDRAIL_BG_TASK = 'POCKETPULSE_GUARDRAIL_EVAL'
+const ACTIVE_TRIGGERS_KEY = 'pocketpulse:active-triggers'
+
+// Edge-triggered: a rule notifies once when it crosses, not on every background
+// cycle while it stays true. It re-arms after the condition clears.
+async function newlyTriggered(triggered: EvaluatedAlert[]): Promise<EvaluatedAlert[]> {
+  let previous: string[] = []
+  try {
+    previous = JSON.parse((await AsyncStorage.getItem(ACTIVE_TRIGGERS_KEY)) ?? '[]')
+  } catch {
+    previous = []
+  }
+  await AsyncStorage.setItem(ACTIVE_TRIGGERS_KEY, JSON.stringify(triggered.map((a) => a.ruleId)))
+  return triggered.filter((a) => !previous.includes(a.ruleId))
+}
 
 export async function ensureNotificationChannel(): Promise<string> {
   if (Platform.OS !== 'android') return GUARDRAIL_CHANNEL_ID
@@ -106,8 +121,8 @@ if (!TaskManager.isTaskDefined(GUARDRAIL_BG_TASK)) {
         return BackgroundTask.BackgroundTaskResult.Success
       }
       const res = await evaluateAlertsApi(enabled)
-      if (res.triggered.length > 0) {
-        await displayGuardrailNotification(res.triggered[0])
+      for (const alert of await newlyTriggered(res.triggered)) {
+        await displayGuardrailNotification(alert)
       }
       return BackgroundTask.BackgroundTaskResult.Success
     } catch {

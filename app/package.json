@@ -16,7 +16,7 @@
     "web": "expo start --web"
   },
   "displayName": "App example",
-  "description": "A Solana mobile app template with Expo, React Native, Solana Kit, Mobile Wallet Adapter actions, and Uniwind.",
+  "description": "PocketPulse: Solana holdings, CoinGecko alerts and Exit to USDC over Mobile Wallet Adapter, for Android and Seeker.",
   "usecase": "Mobile",
   "keywords": [
     "expo",

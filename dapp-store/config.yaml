@@ -42,7 +42,7 @@ release:
       short_description: Solana home-screen widget, token shield and one-tap fair exit to USDC
       long_description: >-
         PocketPulse puts your Solana holdings and SKR on your Android home screen with a 4x2 widget
-        and push alerts. When an alert fires, tap Exit to USDC: PocketPulse finds a Jupiter route,
+        and price alerts. When an alert fires, tap Exit to USDC: PocketPulse finds a Jupiter route,
         checks it against CoinGecko's onchain price, tells you in plain language whether the exit is
         fair, and your wallet signs it through Mobile Wallet Adapter. Share any token address to
         PocketPulse for an A-F Token Shield grade. Powered by CoinGecko API.

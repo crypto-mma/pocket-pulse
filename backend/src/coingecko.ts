@@ -49,8 +49,8 @@ const PRIORITY_MINTS = new Set<string>([
 export const CURATED_MAINNET_PRESETS = [
   {
     id: 'toly',
-    label: 'Anatoly (toly.sol)',
-    subtitle: 'Solana Co-Founder · Live Mainnet',
+    label: 'Sample: whale wallet',
+    subtitle: 'Public wallet · Live mainnet read-only',
     address: '86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY',
   },
   {

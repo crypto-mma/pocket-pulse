@@ -857,7 +857,7 @@ export default function PulseScreen() {
                       $SKR Seeker Pulse
                     </Text>
                     <Text style={{ color: '#A78BFA', fontSize: 11 }}>
-                      Staking Epoch: {pulse.skr.stakingEpochHours}h · Tap for Shield X-Ray
+                      Seeker token · Tap for Shield X-Ray
                     </Text>
                   </View>
                 </View>
