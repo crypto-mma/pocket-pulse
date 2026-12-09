@@ -13,6 +13,10 @@ import {
   buildJupiterSwapTransaction,
   fetchJupiterQuote,
   fetchMintDecimalsRpc,
+  fetchWalletTokenBalance,
+  simulateSwap,
+  QUOTE_TTL_MS,
+  type ExitSimulation,
   toBaseUnits,
   type ExitQuoteResponse,
 } from './exit.js'
@@ -222,15 +226,14 @@ export function createApp(getEnv: () => BackendEnv = () => process.env as Backen
       return c.json({ error: 'Exit size too large for a quote.' }, 400)
     }
 
-    const basics = await cg.getTokenMarketBasics(mint)
-    if (basics.decimals === null) {
-      basics.decimals = await fetchMintDecimalsRpc(
-        getEnv().SOLANA_MAINNET_RPC_URL?.trim() || DEFAULT_MAINNET_RPC,
-        mint,
-      )
-    }
-    if (basics.decimals === null) {
-      return c.json({ error: 'CoinGecko has no decimals for this token yet; cannot size the exit.' }, 404)
+    const rpcUrl = getEnv().SOLANA_MAINNET_RPC_URL?.trim() || DEFAULT_MAINNET_RPC
+    const [basics, walletBalance] = await Promise.all([
+      cg.getTokenMarketBasics(mint),
+      user ? fetchWalletTokenBalance(rpcUrl, user, mint) : Promise.resolve(null),
+    ])
+    const decimals = basics.decimals ?? (await fetchMintDecimalsRpc(rpcUrl, mint))
+    if (decimals === null) {
+      return c.json({ error: 'Could not read this token\'s decimals; cannot size the exit.' }, 404)
     }
     let amountIn = hasAmount ? amount : 0
     if (!hasAmount) {
@@ -239,7 +242,7 @@ export function createApp(getEnv: () => BackendEnv = () => process.env as Backen
       }
       amountIn = usd / basics.priceUsd
     }
-    const amountBase = toBaseUnits(amountIn, basics.decimals)
+    const amountBase = toBaseUnits(amountIn, decimals)
     if (amountBase <= 0n) {
       return c.json({ error: 'Exit amount rounds to zero.' }, 400)
     }
@@ -253,13 +256,15 @@ export function createApp(getEnv: () => BackendEnv = () => process.env as Backen
 
     const assessment = assessExitQuote({
       quote,
-      inputDecimals: basics.decimals,
+      inputDecimals: decimals,
       referencePriceUsd: basics.priceUsd,
+      change24hPct: basics.change24hPct,
       symbol: basics.symbol,
     })
 
     let swapTransaction: string | null = null
     let lastValidBlockHeight: number | null = null
+    let simulation: ExitSimulation | null = null
     if (user) {
       try {
         const built = await buildJupiterSwapTransaction(quote, user)
@@ -268,9 +273,18 @@ export function createApp(getEnv: () => BackendEnv = () => process.env as Backen
       } catch (err) {
         return c.json({ error: err instanceof Error ? err.message : 'Swap build failed' }, 502)
       }
+      const needed = Number(quote.inAmount) / 10 ** decimals
+      simulation =
+        walletBalance !== null && walletBalance + 1e-12 < needed
+          ? {
+              ok: false,
+              message: `This wallet holds ${walletBalance.toLocaleString('en-US', { maximumFractionDigits: 4 })} ${basics.symbol} on mainnet; this exit needs ${needed.toLocaleString('en-US', { maximumFractionDigits: 4 })}. Signing proves the flow, but the swap cannot settle.`,
+            }
+          : await simulateSwap(rpcUrl, swapTransaction, basics.symbol)
     }
 
-    const amountInUi = Number(quote.inAmount) / 10 ** basics.decimals
+    const amountInUi = Number(quote.inAmount) / 10 ** decimals
+    const now = Date.now()
     const response: ExitQuoteResponse = {
       ...assessment,
       mint,
@@ -279,6 +293,7 @@ export function createApp(getEnv: () => BackendEnv = () => process.env as Backen
       amountIn: amountInUi,
       amountInBaseUnits: quote.inAmount,
       valueAtReferenceUsd: basics.priceUsd !== null ? basics.priceUsd * amountInUi : null,
+      change24hPct: basics.change24hPct,
       liquidityUsd: basics.liquidityUsd,
       routeLabels: Array.from(
         new Set(quote.routePlan.map((r) => r.swapInfo?.label).filter((l): l is string => !!l)),
@@ -287,10 +302,14 @@ export function createApp(getEnv: () => BackendEnv = () => process.env as Backen
       swapTransaction,
       lastValidBlockHeight,
       userPublicKey: user || null,
+      walletBalance,
+      simulation,
       network: 'solana-mainnet',
+      referenceKind: basics.referenceKind,
       referenceSource: basics.dataSource,
       routeSource: 'jupiter-lite-api',
-      fetchedAt: new Date().toISOString(),
+      quotedAt: new Date(now).toISOString(),
+      expiresAt: new Date(now + QUOTE_TTL_MS).toISOString(),
       attribution: 'Reference price: Data by CoinGecko API (https://www.coingecko.com/en/api). Route: Jupiter.',
     }
     c.header('Cache-Control', 'no-store')

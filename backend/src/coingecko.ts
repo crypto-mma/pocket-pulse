@@ -249,9 +249,11 @@ export class CoinGeckoProxyService {
   }
 
   /**
-   * Minimal CoinGecko onchain market snapshot for one Solana token: the fair
-   * reference price an exit quote is checked against, plus decimals so a UI
-   * amount can be converted to base units.
+   * CoinGecko reference for an exit. The price is CoinGecko's aggregated market price for
+   * the token (`/simple/token_price`, across venues), fetched fresh (10 s cache), so it is not
+   * just the same pool the swap routes through. Decimals, name and liquidity come from the
+   * onchain token endpoint. Falls back to the onchain price only when the aggregated one is
+   * unavailable, and says which one was used.
    */
   public async getTokenMarketBasics(mint: string): Promise<{
     mint: string
@@ -259,45 +261,49 @@ export class CoinGeckoProxyService {
     name: string
     decimals: number | null
     priceUsd: number | null
+    change24hPct: number | null
     liquidityUsd: number | null
+    referenceKind: 'coingecko-aggregated' | 'coingecko-onchain' | 'none'
     dataSource: DataSourceMode
   }> {
-    const { data, mode } = await this.fetchOnchain<{
-      data?: {
-        attributes?: {
-          name?: string
-          symbol?: string
-          decimals?: number | string
-          price_usd?: string
-          total_reserve_in_usd?: string
+    const apiKey = this.getApiKey()
+    const base = apiKey ? CG_PRO_BASE : CG_PUBLIC_BASE
+    const [onchain, tp] = await Promise.all([
+      this.fetchOnchain<{
+        data?: {
+          attributes?: {
+            name?: string
+            symbol?: string
+            decimals?: number | string
+            price_usd?: string
+            total_reserve_in_usd?: string
+          }
         }
-      }
-    }>(`/networks/solana/tokens/${mint}`, 30_000)
-    const attr = data?.data?.attributes
-    const decimals = parseNum(attr?.decimals)
-    let priceUsd = parseNum(attr?.price_usd)
-    if (priceUsd === null) {
-      // Second CoinGecko source (separate rate bucket): coin-level token price by contract.
-      const apiKey = this.getApiKey()
-      const base = apiKey ? CG_PRO_BASE : CG_PUBLIC_BASE
-      const tp = await this.fetchJson<Record<string, { usd?: number }>>(
-        `${base}/simple/token_price/solana?contract_addresses=${mint}&vs_currencies=usd`,
+      }>(`/networks/solana/tokens/${mint}`, 300_000),
+      this.fetchJson<Record<string, { usd?: number; usd_24h_change?: number }>>(
+        `${base}/simple/token_price/solana?contract_addresses=${mint}&vs_currencies=usd&include_24hr_change=true`,
         apiKey ? { 'x-cg-pro-api-key': apiKey } : {},
         8_000,
         `tp:${mint}`,
-        30_000,
-      )
-      const entry = tp ? (tp[mint] ?? tp[mint.toLowerCase()]) : undefined
-      priceUsd = parseNum(entry?.usd)
-    }
+        10_000,
+      ),
+    ])
+    const attr = onchain.data?.data?.attributes
+    const decimals = parseNum(attr?.decimals)
+    const entry = tp ? (tp[mint] ?? tp[mint.toLowerCase()]) : undefined
+    const aggregated = parseNum(entry?.usd)
+    const onchainPrice = parseNum(attr?.price_usd)
+    const priceUsd = aggregated ?? onchainPrice
     return {
       mint,
       symbol: attr?.symbol ?? 'TOKEN',
       name: attr?.name ?? 'Unknown token',
       decimals: decimals !== null && decimals >= 0 && decimals <= 18 ? Math.round(decimals) : null,
       priceUsd,
+      change24hPct: parseNum(entry?.usd_24h_change),
       liquidityUsd: parseNum(attr?.total_reserve_in_usd),
-      dataSource: mode,
+      referenceKind: aggregated !== null ? 'coingecko-aggregated' : onchainPrice !== null ? 'coingecko-onchain' : 'none',
+      dataSource: onchain.mode,
     }
   }
 
@@ -1014,14 +1020,14 @@ export function evaluateSingleRule(
     if (snap.priceUsd !== null && snap.priceUsd >= rule.threshold) {
       triggered = true
       title = `Profit Target Hit: ${rule.symbol} >= $${rule.threshold}`
-      body = `Live CoinGecko price is $${formatPrice(snap.priceUsd)}. Tap Profit-Lock via MWA to secure gains on-chain.`
+      body = `Live CoinGecko price is $${formatPrice(snap.priceUsd)}. Tap Exit to USDC to see what selling costs, then sign.`
     }
   } else if (rule.type === 'price_below') {
     currentValue = snap.priceUsd
     if (snap.priceUsd !== null && snap.priceUsd <= rule.threshold) {
       triggered = true
       title = `Stop-Loss Alert: ${rule.symbol} <= $${rule.threshold}`
-      body = `Live CoinGecko price dropped to $${formatPrice(snap.priceUsd)}. Inspect Shield or lock remaining value via MWA.`
+      body = `Live CoinGecko price dropped to $${formatPrice(snap.priceUsd)}. Tap Exit to USDC or Inspect Shield.`
     }
   } else if (rule.type === 'change_24h_abs') {
     currentValue = snap.change24hPct
@@ -1029,7 +1035,7 @@ export function evaluateSingleRule(
       triggered = true
       const dir = snap.change24hPct >= 0 ? `+${snap.change24hPct.toFixed(2)}%` : `${snap.change24hPct.toFixed(2)}%`
       title = `Volatility Spike: ${rule.symbol} ${dir} (24h)`
-      body = `${rule.symbol} moved ${dir} in 24h (threshold ${rule.threshold}%). Tap Profit-Lock via MWA.`
+      body = `${rule.symbol} moved ${dir} in 24h (threshold ${rule.threshold}%). Tap Exit to USDC to check your exit cost.`
     }
   } else if (rule.type === 'top10_holder_pct') {
     currentValue = snap.top10HolderPct

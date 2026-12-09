@@ -3,20 +3,25 @@ import type { DataSourceMode } from './types.js'
 /**
  * "Exit to USDC" — the action an alert should lead to.
  *
- * A Jupiter route is only half the answer: on a thin long-tail pool the route can
- * quietly pay far less than the token is worth. Every quote is therefore checked
- * against CoinGecko's onchain reference price before the user is asked to sign.
+ * The question this answers is personal: how much of *my* position does selling right now
+ * cost me? The USDC a Jupiter route would pay is compared with what the same amount is worth
+ * at CoinGecko's aggregated market price. The difference is the user's execution cost
+ * (price impact + route spread), shown in dollars and percent before they sign.
  */
 
 export const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
 export const USDC_DECIMALS = 6
 const JUPITER_BASE = 'https://lite-api.jup.ag/swap/v1'
 
-/** Route may pay up to 2% under CoinGecko before we flag it, 5% before we call it unfair. */
-export const FAIR_DEVIATION_PCT = -2
-export const UNFAIR_DEVIATION_PCT = -5
+/** Execution cost thresholds, as % of the position's CoinGecko value. */
+export const FAIR_COST_PCT = 2
+export const COSTLY_COST_PCT = 5
+/** A 24h drop this deep means waiting is a risk too; the copy says so. */
+export const CRASH_CHANGE_PCT = -30
+/** Jupiter transactions carry a recent blockhash; re-quote after this long. */
+export const QUOTE_TTL_MS = 30_000
 
-export type ExitVerdict = 'fair' | 'caution' | 'unfair' | 'no-reference'
+export type ExitVerdict = 'fair' | 'caution' | 'costly' | 'no-reference'
 
 export interface JupiterQuote {
   inputMint: string
@@ -34,11 +39,19 @@ export interface ExitAssessment {
   verdict: ExitVerdict
   routePriceUsd: number
   referencePriceUsd: number | null
-  deviationPct: number | null
+  /** What selling costs the user vs CoinGecko value, in % (positive = user receives less). */
+  executionCostPct: number | null
+  executionCostUsd: number | null
   priceImpactPct: number | null
   expectedUsdcOut: number
   minUsdcOut: number
+  falling: boolean
   plainLanguage: string
+}
+
+export interface ExitSimulation {
+  ok: boolean
+  message: string
 }
 
 export interface ExitQuoteResponse extends ExitAssessment {
@@ -48,6 +61,7 @@ export interface ExitQuoteResponse extends ExitAssessment {
   amountIn: number
   amountInBaseUnits: string
   valueAtReferenceUsd: number | null
+  change24hPct: number | null
   liquidityUsd: number | null
   routeLabels: string[]
   slippageBps: number
@@ -55,22 +69,28 @@ export interface ExitQuoteResponse extends ExitAssessment {
   swapTransaction: string | null
   lastValidBlockHeight: number | null
   userPublicKey: string | null
+  /** The connected wallet's mainnet balance of this token (null if no wallet given). */
+  walletBalance: number | null
+  simulation: ExitSimulation | null
   network: 'solana-mainnet'
+  referenceKind: 'coingecko-aggregated' | 'coingecko-onchain' | 'none'
   referenceSource: DataSourceMode
   routeSource: 'jupiter-lite-api'
-  fetchedAt: string
+  quotedAt: string
+  expiresAt: string
   attribution: string
 }
 
-function fmtPct(n: number): string {
-  return `${n >= 0 ? '+' : ''}${n.toFixed(2)}%`
+function usd(n: number): string {
+  return `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
-/** Pure: compare a Jupiter quote with the CoinGecko reference price. */
+/** Pure: what does this route cost the seller, measured against CoinGecko's price? */
 export function assessExitQuote(params: {
   quote: Pick<JupiterQuote, 'inAmount' | 'outAmount' | 'otherAmountThreshold' | 'priceImpactPct'>
   inputDecimals: number
   referencePriceUsd: number | null
+  change24hPct?: number | null
   symbol: string
 }): ExitAssessment {
   const amountIn = Number(params.quote.inAmount) / 10 ** params.inputDecimals
@@ -79,6 +99,7 @@ export function assessExitQuote(params: {
   const routePriceUsd = amountIn > 0 ? expectedUsdcOut / amountIn : 0
   const impactRaw = Number(params.quote.priceImpactPct)
   const priceImpactPct = Number.isFinite(impactRaw) ? impactRaw * 100 : null
+  const falling = params.change24hPct != null && params.change24hPct <= CRASH_CHANGE_PCT
 
   const ref = params.referencePriceUsd
   if (ref === null || !(ref > 0) || !(routePriceUsd > 0)) {
@@ -86,36 +107,50 @@ export function assessExitQuote(params: {
       verdict: 'no-reference',
       routePriceUsd,
       referencePriceUsd: ref,
-      deviationPct: null,
+      executionCostPct: null,
+      executionCostUsd: null,
       priceImpactPct,
       expectedUsdcOut,
       minUsdcOut,
-      plainLanguage: `CoinGecko has no reference price for ${params.symbol} right now, so this route cannot be checked. Sign only if you accept ~$${expectedUsdcOut.toFixed(2)} USDC.`,
+      falling,
+      plainLanguage: `CoinGecko has no price for ${params.symbol} right now, so the cost of this exit cannot be checked. You would receive about ${usd(expectedUsdcOut)} USDC.`,
     }
   }
 
-  const deviationPct = ((routePriceUsd - ref) / ref) * 100
+  const valueAtRef = ref * amountIn
+  const executionCostUsd = valueAtRef - expectedUsdcOut
+  const executionCostPct = (executionCostUsd / valueAtRef) * 100
+  const costText =
+    executionCostPct <= 0
+      ? `slightly above CoinGecko's price (${usd(-executionCostUsd)} better)`
+      : `${executionCostPct.toFixed(2)}% (${usd(executionCostUsd)}) under CoinGecko's price`
+
   let verdict: ExitVerdict
   let plainLanguage: string
-  if (deviationPct >= FAIR_DEVIATION_PCT) {
+  if (executionCostPct <= FAIR_COST_PCT) {
     verdict = 'fair'
-    plainLanguage = `Fair exit: the route pays ${fmtPct(deviationPct)} vs CoinGecko's price. You get ~$${expectedUsdcOut.toFixed(2)} USDC (at least $${minUsdcOut.toFixed(2)}).`
-  } else if (deviationPct >= UNFAIR_DEVIATION_PCT) {
+    plainLanguage = `Fair exit: you get ${usd(expectedUsdcOut)} USDC (at least ${usd(minUsdcOut)}), ${costText}.`
+  } else if (executionCostPct <= COSTLY_COST_PCT) {
     verdict = 'caution'
-    plainLanguage = `Thin liquidity: the route pays ${fmtPct(deviationPct)} below CoinGecko's price. Consider a smaller size.`
+    plainLanguage = `Selling this size costs you ${costText}. A smaller exit costs less.`
   } else {
-    verdict = 'unfair'
-    plainLanguage = `Unfair exit: the best route pays ${fmtPct(deviationPct)} below CoinGecko's price — you would lose ~$${(ref * (Number(params.quote.inAmount) / 10 ** params.inputDecimals) - expectedUsdcOut).toFixed(2)} to the pool. Sell less or wait.`
+    verdict = 'costly'
+    plainLanguage = `Expensive exit: you would receive ${usd(expectedUsdcOut)} for ${params.symbol} worth ${usd(valueAtRef)} at CoinGecko's price — a ${usd(executionCostUsd)} cost. Sell a smaller part.`
+  }
+  if (falling) {
+    plainLanguage += ` ${params.symbol} is down ${Math.abs(params.change24hPct ?? 0).toFixed(0)}% in 24h, so waiting is a risk too.`
   }
 
   return {
     verdict,
     routePriceUsd,
     referencePriceUsd: ref,
-    deviationPct,
+    executionCostPct,
+    executionCostUsd,
     priceImpactPct,
     expectedUsdcOut,
     minUsdcOut,
+    falling,
     plainLanguage,
   }
 }
@@ -201,4 +236,55 @@ export async function fetchMintDecimalsRpc(rpcUrl: string, mint: string): Promis
   } catch {
     return null
   }
+}
+
+async function rpc<T>(rpcUrl: string, method: string, params: unknown[]): Promise<T | null> {
+  try {
+    const res = await fetchWithTimeout(rpcUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+    })
+    const json = (await res.json()) as { result?: T }
+    return json.result ?? null
+  } catch {
+    return null
+  }
+}
+
+/** Connected wallet's mainnet balance of `mint` (UI units). SOL is native lamports + wSOL. */
+export async function fetchWalletTokenBalance(rpcUrl: string, owner: string, mint: string): Promise<number | null> {
+  const parsed = await rpc<{
+    value?: Array<{ account?: { data?: { parsed?: { info?: { tokenAmount?: { uiAmount?: number | null } } } } } }>
+  }>(rpcUrl, 'getTokenAccountsByOwner', [owner, { mint }, { encoding: 'jsonParsed' }])
+  if (!parsed?.value) return null
+  let total = parsed.value.reduce((acc, a) => acc + (a.account?.data?.parsed?.info?.tokenAmount?.uiAmount ?? 0), 0)
+  if (mint === 'So11111111111111111111111111111111111111112') {
+    const bal = await rpc<{ value?: number }>(rpcUrl, 'getBalance', [owner])
+    total += (bal?.value ?? 0) / 1e9
+  }
+  return total
+}
+
+/** Dry-run the unsigned swap on mainnet so a wallet that can't complete it is told before signing. */
+export async function simulateSwap(rpcUrl: string, swapTransactionB64: string, symbol: string): Promise<ExitSimulation> {
+  const result = await rpc<{ value?: { err?: unknown; logs?: string[] | null } }>(rpcUrl, 'simulateTransaction', [
+    swapTransactionB64,
+    { encoding: 'base64', sigVerify: false, replaceRecentBlockhash: true, commitment: 'processed' },
+  ])
+  if (!result?.value) {
+    return { ok: false, message: 'Simulation unavailable (RPC busy). The swap was still built.' }
+  }
+  if (result.value.err == null) {
+    return { ok: true, message: 'Simulated on mainnet: this swap would succeed now.' }
+  }
+  const logs = (result.value.logs ?? []).join(' ').toLowerCase()
+  const errText = JSON.stringify(result.value.err).toLowerCase()
+  if (logs.includes('insufficient') || errText.includes('insufficient') || errText.includes('accountnotfound')) {
+    return {
+      ok: false,
+      message: `Simulated on mainnet: this wallet doesn't hold enough ${symbol} (or SOL for fees) to complete the swap.`,
+    }
+  }
+  return { ok: false, message: `Simulated on mainnet: the swap would fail (${JSON.stringify(result.value.err).slice(0, 80)}).` }
 }

@@ -8,8 +8,8 @@ const quote = (inAmount: string, outAmount: string, min = outAmount, impact = '0
   priceImpactPct: impact,
 })
 
-describe('Exit to USDC fair-price check', () => {
-  it('marks a route within 2% of CoinGecko as fair', () => {
+describe('Exit to USDC execution cost vs CoinGecko', () => {
+  it('calls a route costing <=2% of CoinGecko value fair', () => {
     // 100 tokens (6 dp) -> 99.5 USDC, CoinGecko says $1.00
     const a = assessExitQuote({
       quote: quote('100000000', '99500000', '98500000'),
@@ -18,24 +18,37 @@ describe('Exit to USDC fair-price check', () => {
       symbol: 'TKN',
     })
     expect(a.verdict).toBe('fair')
-    expect(a.deviationPct).toBeCloseTo(-0.5, 5)
+    expect(a.executionCostPct).toBeCloseTo(0.5, 5)
+    expect(a.executionCostUsd).toBeCloseTo(0.5, 5)
     expect(a.expectedUsdcOut).toBeCloseTo(99.5, 6)
     expect(a.minUsdcOut).toBeCloseTo(98.5, 6)
     expect(a.priceImpactPct).toBeCloseTo(0.1, 6)
   })
 
-  it('flags 2-5% below reference as caution and >5% as unfair', () => {
+  it('flags 2-5% cost as caution and >5% as costly with the dollar cost', () => {
     const caution = assessExitQuote({ quote: quote('100000000', '97000000'), inputDecimals: 6, referencePriceUsd: 1, symbol: 'TKN' })
     expect(caution.verdict).toBe('caution')
-    const unfair = assessExitQuote({ quote: quote('100000000', '80000000'), inputDecimals: 6, referencePriceUsd: 1, symbol: 'TKN' })
-    expect(unfair.verdict).toBe('unfair')
-    expect(unfair.plainLanguage).toContain('$20.00')
+    const costly = assessExitQuote({ quote: quote('100000000', '80000000'), inputDecimals: 6, referencePriceUsd: 1, symbol: 'TKN' })
+    expect(costly.verdict).toBe('costly')
+    expect(costly.plainLanguage).toContain('$20.00')
+  })
+
+  it('warns that waiting is risky when the token is crashing', () => {
+    const a = assessExitQuote({
+      quote: quote('100000000', '90000000'),
+      inputDecimals: 6,
+      referencePriceUsd: 1,
+      change24hPct: -45,
+      symbol: 'TKN',
+    })
+    expect(a.falling).toBe(true)
+    expect(a.plainLanguage).toContain('down 45% in 24h')
   })
 
   it('never claims fairness without a CoinGecko reference price', () => {
     const a = assessExitQuote({ quote: quote('100000000', '99000000'), inputDecimals: 6, referencePriceUsd: null, symbol: 'TKN' })
     expect(a.verdict).toBe('no-reference')
-    expect(a.deviationPct).toBeNull()
+    expect(a.executionCostPct).toBeNull()
   })
 
   it('converts UI amounts to base units exactly', () => {
