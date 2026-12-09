@@ -7,41 +7,42 @@ Account Policy: `HUMAN_ONLY` — JD must submit directly via JD's human Supertea
 ---
 
 ## Field 1: Public GitHub Repository
-`https://github.com/f-lab-jd/pocket-pulse` *(create public repo and push clean commit history before submitting)*
+`https://github.com/f-lab-jd/pocket-pulse`
 
 ## Field 2: Link to Installable APK
-`https://github.com/f-lab-jd/pocket-pulse/releases/download/v1.0.0/pocketpulse-v1.0.0.apk`
-*(Upload verified signed Release APK from `artifacts/pocketpulse-v1.0.0.apk`, 80 MB, SHA-256 `07866bc4f322a2b2ab48bb31d23394fc6371db7e25b47564a6ac1170eb631cf9`, signed by `CN=PocketPulse, OU=SolanaMobile`, 0 API keys in APK)*
+`https://github.com/f-lab-jd/pocket-pulse/releases/download/v1.1.0/pocketpulse-v1.1.0.apk`
+*(Signed release APK, `CN=PocketPulse, OU=SolanaMobile`, 0 API keys in the bundle. SHA-256 is listed in the release notes.)*
 
 ## Field 3: Demo Video (<= 3 minutes showing real wallet flow)
-`<UPLOAD artifacts/pocketpulse-demo.mp4 TO YOUTUBE (UNLISTED/PUBLIC) OR LOOM AND PASTE LINK HERE>`
-*(Recorded directly from Android Emulator running standalone Release APK with Metro stopped — shows 4×2 Home Screen Widget -> Pulse Live Mainnet Lens & `$SKR` -> Token Shield 24h OHLCV & Whale Concentration -> Notifee Heads-Up Alert `[Profit-Lock via MWA]` -> Fake Wallet SIWS Ed25519 Verification + Compiled Solana v0 Guardrail Memo Tx Signing)*
+`<JD: paste the YouTube (unlisted) or Loom link here>`
+*(An emulator + Fake Wallet cut already exists locally: `artifacts/pocketpulse-demo-v1.1.0.mp4`, 1:38, synthetic voice narration: Pulse → alert fires → tap [Exit to USDC] → opens already priced (fair, −0.15%) → Fake Wallet signs the real Jupiter swap via MWA (devnet, not sent) → Shield SKR C 58 → SIWS / SGT / .skr. JD: for the strongest version, re-record on a real Seeker with a $10 mainnet exit ending on Solscan, then upload unlisted and paste the link.)*
 
 ## Field 4: Project Name and One-Line Pitch
-**PocketPulse** — Put your Solana wallet's real-time PnL, whale-drain shield, and `$SKR` pulse right on your Android home screen, with actionable push alerts, Share Sheet X-Ray, and 1-tap MWA profit-lock.
+**PocketPulse** — Your Solana bags on your Android home screen, and when an alert fires, one tap to exit to USDC at a price CoinGecko says is fair, signed with Mobile Wallet Adapter.
 
 ## Field 5: What role does Coingecko API play in your project?
-CoinGecko API is the live intelligence backbone powering every PocketPulse surface through a stateless HTTPS proxy (`https://pocketpulse-api.vercel.app`) so zero API keys ever enter the APK:
+CoinGecko decides when you act and whether the trade is fair. All calls go through our proxy (`https://pocketpulse-api.vercel.app`), so no key ships in the APK.
 
-1. **Wallet PnL, Balances & Activity (`GET /api/v1/wallet/:addr/pulse`)**: Uses CoinGecko Analyst `/onchain/wallets/{address}/pnl`, `/balances`, and `/networks/solana/wallets/{address}/trades` (with live CoinGecko/GeckoTerminal public fallback) to drive both the Pulse Dashboard and the 4×2 Android Home Screen Widget.
-2. **Token Shield X-Ray & Share Sheet (`GET /api/v1/token/:mint/shield`)**: Combines CoinGecko token market data, `/tokens/{mint}/info` (GT Score, Mint/Freeze authority, honeypot flag, Top 10 / 11–20 / 21–40 holder distribution), `/top_holders`, `/pools`, and 24-hour `/ohlcv/hour` candles into a deterministic A–F Pocket Shield Grade and native SVG chart.
-3. **`$SKR` Seeker Pulse (`GET /api/v1/skr/overview`)**: Streams real-time `$SKR` (`SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3`) price, 24h change, liquidity, holder count, Top 10 whale share, and GT Score onto both the home widget and Pulse tab.
-4. **Actionable Guardrail Engine (`POST /api/v1/alerts/evaluate`)**: Evaluates user-defined price, 24h volatility, and Top 10 whale concentration thresholds against live CoinGecko data to fire Notifee Android notifications with a 1-tap `[Profit-Lock via MWA]` action button, and embeds the live CoinGecko price snapshot directly into the on-chain Solana Memo payload (`PocketPulse|ProfitLock|<SYM>|$<CG_PRICE>|<UTC>|via-CoinGecko`).
+1. **Exit cost (`GET /api/v1/exit/quote`)**: before you sign, PocketPulse shows what selling costs you: the USDC the Jupiter route pays vs what the same tokens are worth at CoinGecko's aggregated market price (`/simple/token_price`, fetched fresh, with 24h change). Up to 2% is a fair exit, 2–5% is flagged, above 5% the sign button turns red and states the dollar cost; a 30%+ 24h drop adds "waiting is a risk too". Exits are sized from the wallet's real mainnet holding and simulated on mainnet before signing.
+2. **Alerts (`POST /api/v1/alerts/evaluate`)**: price, 24h change and top-10 holder concentration from CoinGecko onchain data trigger the Android push notification that carries the [Exit to USDC] button.
+3. **Token Shield (`GET /api/v1/token/:mint/shield`)**: token info (GT Score, mint/freeze authority, honeypot), holder distribution, top pools and 24h OHLCV become an A–F grade with plain-language red flags (e.g. live mint authority plus top-10 holders above 50% = "insider supply control"). Reachable from the Android Share Sheet.
+4. **Home widget and Pulse (`GET /api/v1/wallet/:addr/pulse`, `/api/v1/skr/overview`)**: holdings value, 24h change, top mover and SKR price. With the Analyst key the card uses CoinGecko wallet PnL; without it, it shows the 24h change and says so.
 
-Official CoinGecko attribution (`"Powered by CoinGecko API"` / `"Data by CoinGecko API"` with clickable link to `https://www.coingecko.com/en/api`) is rendered on every app screen and on the Android home-screen widget.
+"Data by CoinGecko API" with a link to coingecko.com/en/api is shown on every data screen and on the widget.
 
 ## Field 6: How does your app use Solana (Mobile Wallet Adapter or Seeker Connect)?
-PocketPulse is scaffolded from the official Solana Mobile `expo-kit-wallet` template (`@solana/kit` + `@wallet-ui/react-native-kit`) using **standard Mobile Wallet Adapter (MWA)** so judges can test end-to-end on Android Emulator + Fake Wallet, Seeker Seed Vault, Phantom, or Solflare:
+Built from the official `expo-kit-wallet` template with standard **Mobile Wallet Adapter** (`@wallet-ui/react-native-kit` + `@solana/kit`). Tested end to end on the Android Emulator with the Fake Wallet.
 
-1. **MWA Connect & Persistent Session**: Authorizes and reauthorizes wallet sessions cleanly across cold restarts (`Devnet` default for zero-friction judging, plus `Mainnet` and `Testnet` switching in Settings).
-2. **SIWS Ed25519 Verification + Seeker Genesis Token (SGT) Gate**: Signs a Sign-In With Solana message via MWA `signMessages`, then verifies the Ed25519 signature cryptographically on the backend proxy (`POST /api/v1/seeker/verify-sgt`) alongside a Solana Mainnet Token-2022 check for the Seeker Genesis Token group (`GT22s89nU4iWFkNXj1Bw6uYhJJWDRPpShHt4Bk8f99Te`) using `@solana-mobile/skr-genesis-token` — unlocking 10 guardrail alert slots (vs 3 standard).
-3. **1-Tap Profit-Lock Transfer + On-Chain CoinGecko Memo**: Builds a Solana v0 transaction combining `@solana-program/system` (`getTransferSolInstruction`) and `@solana-program/memo` (`getAddMemoInstruction`) to transfer SOL to a cold vault or resolved `.skr` domain while stamping the live CoinGecko price on-chain (`MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr`). Includes both full on-chain broadcast (`signAndSendTransactionMessageWithSigners`) and a 0-SOL Judge Preview (`signTransactions`) so judges can verify real MWA transaction signing even on an unfunded Fake Wallet.
-4. **Seeker Ecosystem Native**: Live `.skr` forward/reverse domain resolution (`@solana-mobile/skr-domain`, verified on `jup.skr`), live `$SKR` telemetry card & widget pin, and full Solana dApp Store publishing assets (`dapp-store/config.yaml`, 512×512 icon, 1200×600 banner, signed release APK).
+1. **Exit to USDC**: the proxy returns Jupiter's unsigned v0 swap transaction for the connected wallet; the app decodes it and the wallet signs it via MWA `signTransactions`. On mainnet the app broadcasts it and links Solscan; on devnet the wallet signs the real route but nothing is sent, and the UI says so.
+2. **Sign-In With Solana + Seeker Genesis Token**: MWA `signMessages`, Ed25519 verified on the server, then a mainnet Token-2022 check for the SGT group (`GT22s89nU4iWFkNXj1Bw6uYhJJWDRPpShHt4Bk8f99Te`). SGT holders get 10 alert slots instead of 3.
+3. **Vault transfer + CoinGecko memo (devnet)**: SOL transfer to your own cold wallet or a `.skr` name plus a Memo-program record of the CoinGecko price you acted on, signed and sent with `signAndSendTransactionMessageWithSigners`.
+4. **Seeker extras**: `.skr` forward/reverse resolution (`@solana-mobile/skr-domain`), live SKR card and widget line, dApp Store `config.yaml` with icon, banner and screenshots.
 
 ## Field 7: Team Members' X Handles
 `@ssang105`
 
 ## Field 8: Any feedback on building with Coingecko API?
-Building PocketPulse with CoinGecko's on-chain & token security endpoints was a great fit for mobile portfolio guardrails — especially having `gt_score`, `mint_authority`, `freeze_authority`, `holders.distribution_percentage` (Top 10 / 11–20 / 21–40), and `include=top_pools` available in clean JSON responses. Two developer-experience improvements that would make mobile apps even faster:
+Building PocketPulse with CoinGecko's on-chain & token security endpoints was a great fit for mobile portfolio guardrails — especially having `gt_score`, `mint_authority`, `freeze_authority`, `holders.distribution_percentage` (Top 10 / 11–20 / 21–40), and `include=top_pools` available in clean JSON responses. Three developer-experience improvements that would make mobile apps even faster:
 1. Supporting `?include=top_pools,info` on a single `/tokens/{address}` call (or batch `/tokens/multi`) would cut mobile proxy fan-out in half and make home-screen widget background refreshes even lighter on battery and rate limits.
 2. Returning `h24_price_change_percentage` directly inside `/tokens/{address}` attributes (currently it requires joining `top_pools`) would simplify price-alert evaluation and reduce extra pool lookups.
+3. A documented, explicit rate limit for the keyless GeckoTerminal endpoints (we hit HTTP 429 during development) would help apps design honest fallbacks instead of guessing.
