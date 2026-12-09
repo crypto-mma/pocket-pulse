@@ -523,7 +523,7 @@ export default function ShieldScreen() {
                 }}
               >
                 <Text style={{ color: '#04120B', fontSize: 12, fontWeight: '800' }}>
-                  Profit-Lock via MWA
+                  Exit to USDC
                 </Text>
               </Pressable>
             </View>

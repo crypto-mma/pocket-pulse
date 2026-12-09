@@ -35,16 +35,18 @@ export async function displayGuardrailNotification(alert: EvaluatedAlert): Promi
     },
     android: {
       channelId,
+      smallIcon: 'ic_stat_pocketpulse',
+      color: '#14F195',
       importance: AndroidImportance.HIGH,
       pressAction: {
-        id: 'profit-lock',
+        id: 'exit-to-usdc',
         launchActivity: 'default',
       },
       actions: [
         {
-          title: 'Profit-Lock via MWA',
+          title: 'Exit to USDC',
           pressAction: {
-            id: 'profit-lock',
+            id: 'exit-to-usdc',
             launchActivity: 'default',
           },
         },
@@ -81,7 +83,7 @@ export function parseNotificationAction(
   if (pressActionId === 'inspect-shield') {
     return { route: 'shield', mint, symbol }
   }
-  if (pressActionId === 'profit-lock' || pressActionId === 'default') {
+  if (pressActionId === 'exit-to-usdc' || pressActionId === 'default') {
     return { route: 'action', mint, symbol, priceUsd, trigger }
   }
   return null

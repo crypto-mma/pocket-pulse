@@ -151,7 +151,7 @@ export default function AlertsScreen() {
         await displayGuardrailNotification(res.triggered[0])
         setFeedback({
           kind: 'ok',
-          text: `${res.triggered.length} guardrail(s) breached on live CoinGecko data! Android notification sent with [Profit-Lock via MWA] button — pull down notification shade.`,
+          text: `${res.triggered.length} guardrail(s) breached on live CoinGecko data! Android notification sent with an [Exit to USDC] button — pull down the notification shade.`,
         })
       } else {
         setFeedback({
@@ -183,7 +183,7 @@ export default function AlertsScreen() {
               Pocket Guardrails
             </Text>
             <Text style={{ color: '#64748B', fontSize: 12, marginTop: 2 }}>
-              Notifee Action Alerts · 1-Tap [Profit-Lock via MWA]
+              Push alerts → exit cost → sign [Exit to USDC]
             </Text>
           </View>
           <View
@@ -312,7 +312,7 @@ export default function AlertsScreen() {
                     }}
                   >
                     <Text style={{ color: '#04120B', fontSize: 11, fontWeight: '800' }}>
-                      Profit-Lock via MWA →
+                      Exit to USDC →
                     </Text>
                   </Pressable>
                 )}

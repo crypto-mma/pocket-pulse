@@ -27,6 +27,7 @@ import {
 import { loadSgtStatus } from '@/features/pocketpulse/storage'
 import type { VerifySgtResponse } from '@/features/pocketpulse/types'
 import { CoinGeckoAttribution } from '@/features/pocketpulse/ui/coingecko-attribution'
+import { ExitToUsdcCard } from '@/features/pocketpulse/ui/exit-to-usdc-card'
 import { useGetBalance } from '@/features/wallet/data-access/use-get-balance'
 import { formatError } from '@/features/wallet/util/format-error'
 
@@ -227,8 +228,8 @@ export default function ActionScreen() {
       setBanner({
         kind: 'ok',
         text: memoOnly
-          ? 'On-chain Guardrail Check-In Memo confirmed via MWA!'
-          : `Profit-Lock (${solAmount} SOL + CoinGecko Memo) confirmed on ${cluster.label}!`,
+          ? 'Memo check-in confirmed on-chain via MWA.'
+          : `Vault transfer (${solAmount} SOL + CoinGecko memo) confirmed on ${cluster.label}.`,
       })
     } catch (err) {
       const msg = formatError(err)
@@ -269,7 +270,7 @@ export default function ActionScreen() {
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
       setBanner({
         kind: 'ok',
-        text: 'MWA compiled v0 Guardrail Memo transaction signed by wallet! Fund Devnet SOL to broadcast on-chain.',
+        text: 'Memo transaction signed by your wallet (not sent). Fund devnet SOL to broadcast.',
       })
     } catch (err) {
       const msg = formatError(err)
@@ -299,10 +300,10 @@ export default function ActionScreen() {
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
         <View style={{ marginBottom: 10 }}>
           <Text style={{ color: '#F8FAFC', fontSize: 22, fontWeight: '800' }}>
-            MWA Profit-Lock & SIWS
+            Act on the alert
           </Text>
           <Text style={{ color: '#64748B', fontSize: 12, marginTop: 2 }}>
-            On-Chain Solana Execution · CoinGecko Price Memo · Seeker SGT Check
+            Exit to USDC · Verify wallet & Seeker SGT · Vault transfer
           </Text>
         </View>
 
@@ -353,6 +354,18 @@ export default function ActionScreen() {
             <Text style={{ color: '#F1F5F9', fontSize: 12 }}>{banner.text}</Text>
           </View>
         )}
+
+        {/* keyed by mint: a token arriving from a notification starts with a fresh quote */}
+        <ExitToUsdcCard
+          key={params.mint ?? 'default'}
+          mint={params.mint}
+          symbol={params.symbol}
+          account={account}
+          cluster={cluster}
+          connect={connect}
+          signTransactions={signTransactions}
+          autoQuote={Boolean(params.trigger && params.mint)}
+        />
 
         {/* Wallet Connection & Balance Card */}
         <View
@@ -428,11 +441,11 @@ export default function ActionScreen() {
           }}
         >
           <Text style={{ color: '#F8FAFC', fontSize: 15, fontWeight: '800' }}>
-            1. SIWS Verify & Seeker SGT Check
+            Verify wallet & Seeker Genesis Token
           </Text>
           <Text style={{ color: '#A78BFA', fontSize: 11, marginTop: 3, marginBottom: 10 }}>
-            Signs SIWS message via MWA → Proxy verifies Ed25519 signature + Token-2022 SGT Group
-            (unlocks 3 → 10 guardrail slots).
+            Sign-In With Solana via MWA. The proxy verifies the Ed25519 signature and checks the
+            Seeker Genesis Token on mainnet. SGT holders get 10 alert slots instead of 3.
           </Text>
 
           <Pressable
@@ -498,11 +511,11 @@ export default function ActionScreen() {
           }}
         >
           <Text style={{ color: '#F8FAFC', fontSize: 15, fontWeight: '800' }}>
-            2. Profit-Lock Transfer + On-Chain Memo
+            Move SOL to your vault + CoinGecko memo
           </Text>
           <Text style={{ color: '#94A3B8', fontSize: 11, marginTop: 3, marginBottom: 12 }}>
-            Sends SOL to your cold vault or .skr domain and permanently logs the live CoinGecko
-            snapshot on Solana Memo Program.
+            Sends SOL to your own cold wallet or .skr domain and writes the CoinGecko price you acted
+            on into the Solana Memo program, so the decision is on-chain. Works on devnet.
           </Text>
 
           <Text style={{ color: '#CBD5E1', fontSize: 11, fontWeight: '700', marginBottom: 4 }}>
@@ -515,7 +528,7 @@ export default function ActionScreen() {
                 setRecipientInput(t)
                 setResolvedRecipient(null)
               }}
-              placeholder="Solana address or jup.skr"
+              placeholder="Your vault address or name.skr"
               placeholderTextColor="#64748B"
               autoCapitalize="none"
               autoCorrect={false}
@@ -545,22 +558,6 @@ export default function ActionScreen() {
           </View>
 
           <View style={{ flexDirection: 'row', gap: 6, marginBottom: 10 }}>
-            <Pressable
-              onPress={() => {
-                setRecipientInput('jup.skr')
-                setResolvedRecipient(null)
-              }}
-              style={{
-                backgroundColor: '#162235',
-                borderRadius: 8,
-                paddingHorizontal: 10,
-                paddingVertical: 5,
-              }}
-            >
-              <Text style={{ color: '#C084FC', fontSize: 11, fontWeight: '700' }}>
-                Try jup.skr
-              </Text>
-            </Pressable>
             {account && (
               <Pressable
                 onPress={() => {
@@ -675,7 +672,7 @@ export default function ActionScreen() {
                 fontWeight: '800',
               }}
             >
-              Sign & Send Profit-Lock via MWA
+              Sign & send vault transfer via MWA
             </Text>
           </Pressable>
 
@@ -702,7 +699,7 @@ export default function ActionScreen() {
               <Ionicons name="checkmark-done" size={15} color="#93C5FD" />
             )}
             <Text style={{ color: '#CBD5E1', fontSize: 12, fontWeight: '700' }}>
-              Zero-Spend Guardrail Check-In (Memo-Only Broadcast)
+              Memo-only check-in (fee only)
             </Text>
           </Pressable>
 
@@ -728,7 +725,7 @@ export default function ActionScreen() {
               <Ionicons name="create-outline" size={15} color="#E9D5FF" />
             )}
             <Text style={{ color: '#E2E8F0', fontSize: 12, fontWeight: '700' }}>
-              Sign Guardrail Tx via MWA (0-SOL Judge Preview)
+              Sign memo tx without sending (0 SOL wallet)
             </Text>
           </Pressable>
         </View>

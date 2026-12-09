@@ -123,3 +123,49 @@ export async function verifySgtApi(params: {
     body: JSON.stringify(params),
   })
 }
+
+export interface ExitQuote {
+  verdict: 'fair' | 'caution' | 'costly' | 'no-reference'
+  routePriceUsd: number
+  referencePriceUsd: number | null
+  executionCostPct: number | null
+  executionCostUsd: number | null
+  priceImpactPct: number | null
+  expectedUsdcOut: number
+  minUsdcOut: number
+  falling: boolean
+  plainLanguage: string
+  mint: string
+  symbol: string
+  name: string
+  amountIn: number
+  valueAtReferenceUsd: number | null
+  change24hPct: number | null
+  liquidityUsd: number | null
+  routeLabels: string[]
+  slippageBps: number
+  swapTransaction: string | null
+  lastValidBlockHeight: number | null
+  userPublicKey: string | null
+  walletBalance: number | null
+  simulation: { ok: boolean; message: string } | null
+  network: 'solana-mainnet'
+  referenceKind: 'coingecko-aggregated' | 'coingecko-onchain' | 'none'
+  referenceSource: string
+  quotedAt: string
+  expiresAt: string
+}
+
+/** Jupiter route to USDC, graded against CoinGecko's onchain reference price by the proxy. */
+export async function fetchExitQuoteApi(params: {
+  mint: string
+  usd?: number
+  amount?: number
+  user?: string
+}): Promise<ExitQuote> {
+  const q = new URLSearchParams({ mint: params.mint })
+  if (params.amount && params.amount > 0) q.set('amount', String(params.amount))
+  else q.set('usd', String(params.usd ?? 25))
+  if (params.user) q.set('user', params.user)
+  return proxyFetch(`/api/v1/exit/quote?${q.toString()}`, undefined, 25_000)
+}

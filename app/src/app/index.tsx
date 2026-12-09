@@ -93,7 +93,7 @@ export default function PulseScreen() {
       await connect()
       setStatusBanner({
         kind: 'ok',
-        text: 'MWA wallet connected! Tap Action to run SIWS or Profit-Lock.',
+        text: 'Wallet connected via MWA. Open Action to check an exit or verify your Seeker.',
       })
     } catch (err) {
       setStatusBanner({ kind: 'err', text: formatError(err) })
@@ -450,7 +450,7 @@ export default function PulseScreen() {
               >
                 <Ionicons name="flash" size={14} color="#04120B" />
                 <Text style={{ color: '#04120B', fontSize: 12, fontWeight: '800' }}>
-                  Profit-Lock / SIWS
+                  Exit / Verify
                 </Text>
               </Pressable>
             </View>
@@ -729,7 +729,7 @@ export default function PulseScreen() {
                       fontVariant: ['tabular-nums'],
                     }}
                   >
-                    {pulse.pnlMode === 'analyst' ? 'Unrealized' : '24h PnL'}{' '}
+                    {pulse.pnlMode === 'analyst' ? 'Unrealized PnL' : '24h change'}{' '}
                     {formatSignedUsd(pulse.unrealizedPnlUsd)} ({formatPct(pulse.change24hPct)})
                   </Text>
                 </View>
@@ -750,10 +750,9 @@ export default function PulseScreen() {
                       fontVariant: ['tabular-nums'],
                     }}
                   >
-                    Realized:{' '}
                     {pulse.realizedPnlUsd !== null
-                      ? formatSignedUsd(pulse.realizedPnlUsd)
-                      : 'Analyst Key Ready'}
+                      ? `Realized PnL: ${formatSignedUsd(pulse.realizedPnlUsd)}`
+                      : 'Realized PnL needs CoinGecko wallet PnL (Analyst key)'}
                   </Text>
                 </View>
               </View>
