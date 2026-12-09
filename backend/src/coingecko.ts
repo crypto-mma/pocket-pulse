@@ -235,14 +235,70 @@ export class CoinGeckoProxyService {
       return out
     }
 
-    // Fallback to GeckoTerminal wrapped SOL token endpoint
+    // Fallback to GeckoTerminal wrapped SOL token endpoint. Take the 24h change from
+    // its deepest pool so a SOL-heavy wallet never shows a silent 0% day.
     const gt = await this.fetchJson<{
       data?: { attributes?: { price_usd?: string } }
-    }>(`${GECKOTERMINAL_BASE}/networks/solana/tokens/${SOL_MINT}`)
+      included?: Array<{ attributes?: { price_change_percentage?: { h24?: string } } }>
+    }>(`${GECKOTERMINAL_BASE}/networks/solana/tokens/${SOL_MINT}?include=top_pools`)
     const gtPrice = parseNum(gt?.data?.attributes?.price_usd) ?? 0
-    const out = { priceUsd: gtPrice, change24hPct: null }
+    const gtChange = parseNum(gt?.included?.[0]?.attributes?.price_change_percentage?.h24)
+    const out = { priceUsd: gtPrice, change24hPct: gtChange }
     if (gtPrice > 0) this.cache.set('sol:price', out, 30_000)
     return out
+  }
+
+  /**
+   * Minimal CoinGecko onchain market snapshot for one Solana token: the fair
+   * reference price an exit quote is checked against, plus decimals so a UI
+   * amount can be converted to base units.
+   */
+  public async getTokenMarketBasics(mint: string): Promise<{
+    mint: string
+    symbol: string
+    name: string
+    decimals: number | null
+    priceUsd: number | null
+    liquidityUsd: number | null
+    dataSource: DataSourceMode
+  }> {
+    const { data, mode } = await this.fetchOnchain<{
+      data?: {
+        attributes?: {
+          name?: string
+          symbol?: string
+          decimals?: number | string
+          price_usd?: string
+          total_reserve_in_usd?: string
+        }
+      }
+    }>(`/networks/solana/tokens/${mint}`, 30_000)
+    const attr = data?.data?.attributes
+    const decimals = parseNum(attr?.decimals)
+    let priceUsd = parseNum(attr?.price_usd)
+    if (priceUsd === null) {
+      // Second CoinGecko source (separate rate bucket): coin-level token price by contract.
+      const apiKey = this.getApiKey()
+      const base = apiKey ? CG_PRO_BASE : CG_PUBLIC_BASE
+      const tp = await this.fetchJson<Record<string, { usd?: number }>>(
+        `${base}/simple/token_price/solana?contract_addresses=${mint}&vs_currencies=usd`,
+        apiKey ? { 'x-cg-pro-api-key': apiKey } : {},
+        8_000,
+        `tp:${mint}`,
+        30_000,
+      )
+      const entry = tp ? (tp[mint] ?? tp[mint.toLowerCase()]) : undefined
+      priceUsd = parseNum(entry?.usd)
+    }
+    return {
+      mint,
+      symbol: attr?.symbol ?? 'TOKEN',
+      name: attr?.name ?? 'Unknown token',
+      decimals: decimals !== null && decimals >= 0 && decimals <= 18 ? Math.round(decimals) : null,
+      priceUsd,
+      liquidityUsd: parseNum(attr?.total_reserve_in_usd),
+      dataSource: mode,
+    }
   }
 
   public async getSkrOverview(): Promise<SkrOverview> {

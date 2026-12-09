@@ -7,8 +7,18 @@ import {
   CoinGeckoProxyService,
   FEATURED_TOKENS,
 } from './coingecko.js'
+import {
+  USDC_MINT,
+  assessExitQuote,
+  buildJupiterSwapTransaction,
+  fetchJupiterQuote,
+  fetchMintDecimalsRpc,
+  toBaseUnits,
+  type ExitQuoteResponse,
+} from './exit.js'
 import { POCKETPULSE_ICON_PNG_BASE64 } from './icon.js'
 import {
+  DEFAULT_MAINNET_RPC,
   isValidSolanaAddress,
   lookupPrimarySkrDomainServer,
   resolveSkrDomainServer,
@@ -75,6 +85,7 @@ export function createApp(getEnv: () => BackendEnv = () => process.env as Backen
         'GET /api/v1/skr/overview',
         'GET /api/v1/skr/resolve/:domain',
         'GET /api/v1/skr/reverse/:addr',
+        'GET /api/v1/exit/quote?mint=&usd=|amount=&user=',
         'POST /api/v1/alerts/evaluate',
         'POST /api/v1/seeker/verify-sgt',
       ],
@@ -181,6 +192,109 @@ export function createApp(getEnv: () => BackendEnv = () => process.env as Backen
     const shield = await cg.getTokenShield(mint)
     c.header('Cache-Control', 'public, max-age=30')
     return c.json(shield)
+  })
+
+  // Exit to USDC: Jupiter route checked against CoinGecko's onchain reference price.
+  // Query: mint, and either usd (USD value to sell) or amount (UI token amount);
+  // optional user (wallet pubkey) to also receive an unsigned swap transaction.
+  app.get('/api/v1/exit/quote', async (c) => {
+    const mint = (c.req.query('mint') ?? '').trim()
+    const user = (c.req.query('user') ?? '').trim()
+    const usd = Number(c.req.query('usd') ?? '')
+    const amount = Number(c.req.query('amount') ?? '')
+    const slippageBps = Math.min(500, Math.max(10, Math.round(Number(c.req.query('slippageBps') ?? '100')) || 100))
+
+    if (!isValidSolanaAddress(mint)) {
+      return c.json({ error: 'Invalid Solana token mint address.' }, 400)
+    }
+    if (mint === USDC_MINT) {
+      return c.json({ error: 'This token is already USDC.' }, 400)
+    }
+    if (user && !isValidSolanaAddress(user)) {
+      return c.json({ error: 'Invalid wallet address.' }, 400)
+    }
+    const hasUsd = Number.isFinite(usd) && usd > 0
+    const hasAmount = Number.isFinite(amount) && amount > 0
+    if (!hasUsd && !hasAmount) {
+      return c.json({ error: 'Provide a positive "usd" or "amount".' }, 400)
+    }
+    if (hasUsd && usd > 1_000_000) {
+      return c.json({ error: 'Exit size too large for a quote.' }, 400)
+    }
+
+    const basics = await cg.getTokenMarketBasics(mint)
+    if (basics.decimals === null) {
+      basics.decimals = await fetchMintDecimalsRpc(
+        getEnv().SOLANA_MAINNET_RPC_URL?.trim() || DEFAULT_MAINNET_RPC,
+        mint,
+      )
+    }
+    if (basics.decimals === null) {
+      return c.json({ error: 'CoinGecko has no decimals for this token yet; cannot size the exit.' }, 404)
+    }
+    let amountIn = hasAmount ? amount : 0
+    if (!hasAmount) {
+      if (!basics.priceUsd || basics.priceUsd <= 0) {
+        return c.json({ error: 'CoinGecko has no price for this token; enter a token amount instead.' }, 404)
+      }
+      amountIn = usd / basics.priceUsd
+    }
+    const amountBase = toBaseUnits(amountIn, basics.decimals)
+    if (amountBase <= 0n) {
+      return c.json({ error: 'Exit amount rounds to zero.' }, 400)
+    }
+
+    let quote
+    try {
+      quote = await fetchJupiterQuote({ inputMint: mint, amountBaseUnits: amountBase, slippageBps })
+    } catch (err) {
+      return c.json({ error: err instanceof Error ? err.message : 'No route' }, 502)
+    }
+
+    const assessment = assessExitQuote({
+      quote,
+      inputDecimals: basics.decimals,
+      referencePriceUsd: basics.priceUsd,
+      symbol: basics.symbol,
+    })
+
+    let swapTransaction: string | null = null
+    let lastValidBlockHeight: number | null = null
+    if (user) {
+      try {
+        const built = await buildJupiterSwapTransaction(quote, user)
+        swapTransaction = built.swapTransaction
+        lastValidBlockHeight = built.lastValidBlockHeight
+      } catch (err) {
+        return c.json({ error: err instanceof Error ? err.message : 'Swap build failed' }, 502)
+      }
+    }
+
+    const amountInUi = Number(quote.inAmount) / 10 ** basics.decimals
+    const response: ExitQuoteResponse = {
+      ...assessment,
+      mint,
+      symbol: basics.symbol,
+      name: basics.name,
+      amountIn: amountInUi,
+      amountInBaseUnits: quote.inAmount,
+      valueAtReferenceUsd: basics.priceUsd !== null ? basics.priceUsd * amountInUi : null,
+      liquidityUsd: basics.liquidityUsd,
+      routeLabels: Array.from(
+        new Set(quote.routePlan.map((r) => r.swapInfo?.label).filter((l): l is string => !!l)),
+      ),
+      slippageBps,
+      swapTransaction,
+      lastValidBlockHeight,
+      userPublicKey: user || null,
+      network: 'solana-mainnet',
+      referenceSource: basics.dataSource,
+      routeSource: 'jupiter-lite-api',
+      fetchedAt: new Date().toISOString(),
+      attribution: 'Reference price: Data by CoinGecko API (https://www.coingecko.com/en/api). Route: Jupiter.',
+    }
+    c.header('Cache-Control', 'no-store')
+    return c.json(response)
   })
 
   app.post('/api/v1/alerts/evaluate', async (c) => {

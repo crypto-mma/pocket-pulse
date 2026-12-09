@@ -182,7 +182,23 @@ export function computeShieldScore(input: ShieldScoreInput): ShieldScoreOutput {
     }
   }
 
-  const clamped = Math.max(0, Math.min(100, Math.round(score)))
+  // Compound risk: a live mint authority on a supply the top 10 already dominate
+  // means insiders can both print and dump. Treat it as a danger, not two warnings.
+  if (input.mintAuthority === 'yes' && input.top10Pct !== null && input.top10Pct >= 50) {
+    score -= 12
+    signals.push({
+      key: 'supply_control',
+      label: 'Insider Supply Control',
+      status: 'danger',
+      detail: `Mint authority is live and the top 10 hold ${input.top10Pct.toFixed(1)}% — insiders can mint and dump.`,
+    })
+  }
+
+  let clamped = Math.max(0, Math.min(100, Math.round(score)))
+  // Any danger signal caps the grade at C: a token cannot look "healthy" with a red flag.
+  if (signals.some((sig) => sig.status === 'danger')) {
+    clamped = Math.min(clamped, 69)
+  }
   let grade: ShieldGrade = 'F'
   let riskSummary = 'Critical risk signals detected — inspect before trading.'
   if (clamped >= 85) {
@@ -196,7 +212,12 @@ export function computeShieldScore(input: ShieldScoreInput): ShieldScoreOutput {
     riskSummary = 'Mixed risk profile — monitor whale concentration and guardrails.'
   } else if (clamped >= 40) {
     grade = 'D'
-    riskSummary = 'Elevated risk — set strict profit-lock and drain guardrails.'
+    riskSummary = 'Elevated risk — keep size small and set an exit alert.'
+  }
+
+  const dangers = signals.filter((sig) => sig.status === 'danger').map((sig) => sig.label.toLowerCase())
+  if (dangers.length > 0) {
+    riskSummary = `${riskSummary} Red flags: ${dangers.join(', ')}.`
   }
 
   return {
