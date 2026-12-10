@@ -1,6 +1,6 @@
 # Demo video script (v1.1.1, emulator cut)
 
-- **Published video (verified accessible without login):** [https://youtu.be/0AdhztKw8IQ](https://youtu.be/0AdhztKw8IQ)
+- **Published video (verified accessible without login):** [https://youtu.be/HIW47oECmfw](https://youtu.be/HIW47oECmfw)
 - **Format:** 1920x1080, 30 fps, H.264 + AAC, 2:47. The video has burned-in English captions, ElevenLabs `jd-ko` English narration, and calm background music. Local render artifacts stay untracked in ignored `artifacts/`.
 - **Recorded on:** Android Emulator (Pixel 6, API 34) with the official Mobile Wallet Adapter **Fake Wallet** (`com.solana.mobilewalletadapter.fakewallet`), app cluster **devnet**. One continuous `adb screenrecord` take (`artifacts/pocketpulse-demo-raw-take.mp4`, 2:33), trimmed and paced at 1.0x to 1.5x in edit; nothing is staged or mocked in the app.
 - **APK in the video:** the installed `com.pocketpulse.solana` 1.1.1 pulled from the emulator has SHA-256 `9c68ee8e8f6fd40cdd78169cecc1eefa970e47f7e3ee663811309aca91eacfce`, identical to `pocketpulse-v1.1.1.apk` on the GitHub release v1.1.1.

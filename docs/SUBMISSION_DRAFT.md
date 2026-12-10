@@ -14,7 +14,7 @@ Account Policy: `HUMAN_ONLY` (JD must submit directly via JD's human Superteam E
 *(Signed release APK, `CN=PocketPulse, OU=SolanaMobile`, 0 CoinGecko API keys in the bundle. SHA-256 `9c68ee8e8f6fd40cdd78169cecc1eefa970e47f7e3ee663811309aca91eacfce` is listed in the release notes and verified by `/.well-known/assetlinks.json`.)*
 
 ## Field 3: Demo Video (<= 3 minutes showing real wallet flow)
-`https://youtu.be/0AdhztKw8IQ`
+`https://youtu.be/HIW47oECmfw`
 *(2:47, 1920x1080, verified accessible without login. The video has ElevenLabs `jd-ko` English narration, calm background music, and burned-in English captions. Recorded in one continuous take on Android Emulator + Fake Wallet on devnet with nothing broadcast and an honest frame badge on every frame: live CoinGecko Pulse, MWA connect (`Verification successful`), guardrail alert, [Exit to USDC], fair exit `-0.02%`, Fake Wallet signs the real Jupiter swap without sending, wallet decline shows "nothing was sold", and Token Shield grades SKR as D `53/100`. Script and scope: `docs/DEMO_SCRIPT.md`.)*
 
 ## Field 4: Project Name and One-Line Pitch
