@@ -7,10 +7,10 @@ Account Policy: `HUMAN_ONLY` (JD must submit directly via JD's human Superteam E
 ---
 
 ## Field 1: Public GitHub Repository
-`https://github.com/f-lab-jd/pocket-pulse`
+`https://github.com/crypto-mma/pocket-pulse`
 
 ## Field 2: Link to Installable APK
-`https://github.com/f-lab-jd/pocket-pulse/releases/download/v1.1.1/pocketpulse-v1.1.1.apk`
+`https://github.com/crypto-mma/pocket-pulse/releases/download/v1.1.1/pocketpulse-v1.1.1.apk`
 *(Signed release APK, `CN=PocketPulse, OU=SolanaMobile`, 0 CoinGecko API keys in the bundle. SHA-256 `9c68ee8e8f6fd40cdd78169cecc1eefa970e47f7e3ee663811309aca91eacfce` is listed in the release notes and verified by `/.well-known/assetlinks.json`.)*
 
 ## Field 3: Demo Video (<= 3 minutes showing real wallet flow)

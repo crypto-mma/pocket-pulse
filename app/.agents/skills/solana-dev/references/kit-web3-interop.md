@@ -1,6 +1,6 @@
 ---
 title: Kit ↔ web3.js Interop
-description: How to handle legacy web3.js code — web3.js v3 (Kit internals, 3.0.0 since Oct 2026) is the migration target; defer migration mechanics to the official migration skill.
+description: How to handle legacy web3.js code - web3.js v3 (Kit internals, 3.0.0 since Oct 2026) is the migration target; defer migration mechanics to the official migration skill.
 ---
 
 # Kit ↔ web3.js Interop
@@ -29,7 +29,7 @@ The [3.0.0 release notes](https://github.com/solana-foundation/solana-web3.js/bl
 Because v3 is built on Kit, the seams are shared types rather than conversion shims:
 
 - `PublicKey` is a deprecated alias of v3's `Address` class.
-- A v3 `Keypair` structurally satisfies Kit's `KeyPairSigner` — it can be passed directly to Kit APIs, Kit plugins, and Codama-generated clients.
+- A v3 `Keypair` structurally satisfies Kit's `KeyPairSigner` - it can be passed directly to Kit APIs, Kit plugins, and Codama-generated clients.
 
 The migration skill covers the rest (async signing, `bigint` RPC numerics, removed APIs, commitment defaults).
 

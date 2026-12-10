@@ -63,7 +63,7 @@ export ANDROID_HOME="$HOME/Library/Android/sdk"
 export PATH="$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator"
 ```
 
-Restart the shell before rebuilding — an inherited environment is a common reason a fix
+Restart the shell before rebuilding - an inherited environment is a common reason a fix
 appears not to work. Per-project alternative, which does not depend on the shell at all:
 
 ```bash
@@ -116,7 +116,7 @@ npx solana-mobile@latest playground
 If the playground cannot connect either, the problem is the wallet or the device setup rather
 than the app. A physical Android device with a real wallet installed works too.
 
-Anything gated on the Seeker Genesis Token needs a real Seeker device — an emulator cannot
+Anything gated on the Seeker Genesis Token needs a real Seeker device - an emulator cannot
 hold one. See the `seeker-genesis-token` skill.
 
 ## Dialogs and animations keep interrupting an emulator run
@@ -131,7 +131,7 @@ npx solana-mobile@latest emu tune -y
 
 Tuning is opt-in. `emu start` and `emu create --start` apply it only when passed `--tune`, and
 `-y` skips the tweak picker, which would otherwise block an unattended run. Use `device tune`
-instead for a physical phone — `emu tune` refuses non-emulator serials.
+instead for a physical phone - `emu tune` refuses non-emulator serials.
 
 ## The app cannot reach a server running on this machine
 
@@ -152,7 +152,7 @@ a device that joined later.
 
 1. Enable Developer Options and USB debugging on the device.
 2. Accept the debugging prompt when it appears.
-3. Confirm with `adb devices` — the device should be `device`, not `unauthorized`.
+3. Confirm with `adb devices` - the device should be `device`, not `unauthorized`.
 
 If it stays `unauthorized`, revoke USB debugging authorizations on the device and reconnect.
 

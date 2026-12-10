@@ -17,15 +17,15 @@ description: Authoritative Solana learning platforms, documentation, tooling ref
 
 ## Transaction v1 / Larger Transactions (SIMD-0385)
 - [Larger Transaction Sizes upgrade guide](https://solana.com/upgrades/larger-transaction-sizes)
-- [SIMD-0385 — transaction v1 format](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0385-transaction-v1.md)
-- [SIMD-0296 — larger transactions](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0296-larger-transactions.md)
-- [transaction-v1-examples](https://github.com/solana-foundation/transaction-v1-examples) (runnable Rust, TypeScript, Python, Go — send, decode, read blocks, index over gRPC; `ts/kit-plugins` shows v1 through a kit plugin client, `ts/wallet-table` lists which wallets sign v1)
+- [SIMD-0385 - transaction v1 format](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0385-transaction-v1.md)
+- [SIMD-0296 - larger transactions](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0296-larger-transactions.md)
+- [transaction-v1-examples](https://github.com/solana-foundation/transaction-v1-examples) (runnable Rust, TypeScript, Python, Go - send, decode, read blocks, index over gRPC; `ts/kit-plugins` shows v1 through a kit plugin client, `ts/wallet-table` lists which wallets sign v1)
 - [Agave releases](https://github.com/anza-xyz/agave/releases) (4.2.2 activated `enable_tx_v1` on mainnet, 2026-09-15)
 
 ## Modern JS/TS SDK
 - [@solana/kit Repository](https://github.com/anza-xyz/kit)
 - [Solana Kit Docs](https://www.solanakit.com/) (createClient, plugins, getting started)
-- [Kit Plugins Repository](https://github.com/anza-xyz/kit-plugins) (rpc, signer, wallet, litesvm, instruction-plan — rpc/litesvm 0.19+ plan transaction v1, wallet 0.20+ reports wallet v1 support)
+- [Kit Plugins Repository](https://github.com/anza-xyz/kit-plugins) (rpc, signer, wallet, litesvm, instruction-plan - rpc/litesvm 0.19+ plan transaction v1, wallet 0.20+ reports wallet v1 support)
 - [Solana Kit Docs](https://www.solanakit.com/docs)
 
 ## web3.js v3 (classic API on Kit internals)
@@ -110,7 +110,7 @@ Well-built production programs to read for structure and conventions:
 ## Performance and Optimization
 - [Solana Optimized Programs](https://github.com/Laugharne/solana_optimized_programs)
 - [sBPF Assembly SDK (blueshift)](https://github.com/blueshift-gg/sbpf)
-- [sbpf (deanmlittle) — write/optimize programs in sBPF assembly](https://github.com/deanmlittle/sbpf)
+- [sbpf (deanmlittle) - write/optimize programs in sBPF assembly](https://github.com/deanmlittle/sbpf)
 - [Doppler Oracle (21 CU)](https://github.com/blueshift-gg/doppler)
 
 ## Cryptography Primer

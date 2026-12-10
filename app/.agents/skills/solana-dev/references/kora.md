@@ -1,6 +1,6 @@
 ---
 title: Kora (Gasless Transactions / Fee Sponsorship)
-description: Kora paymaster — when to use it, operator quick start, security controls, and links to the full docs.
+description: Kora paymaster - when to use it, operator quick start, security controls, and links to the full docs.
 ---
 
 # Kora

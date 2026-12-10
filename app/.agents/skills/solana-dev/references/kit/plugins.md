@@ -5,7 +5,7 @@ description: Solana Kit plugin architecture, all-in-one RPC/LiteSVM plugins, sig
 
 # Solana Kit Plugins & Client Composition
 
-Kit clients are built by chaining `.use(plugin)` calls onto `createClient()`. Each plugin extends the client with new properties or methods. Plugins that depend on others (e.g., RPC needs a payer) must come after their dependencies — TypeScript enforces this.
+Kit clients are built by chaining `.use(plugin)` calls onto `createClient()`. Each plugin extends the client with new properties or methods. Plugins that depend on others (e.g., RPC needs a payer) must come after their dependencies - TypeScript enforces this.
 
 ## Contents
 
@@ -39,7 +39,7 @@ const client = createClient()
 await client.sendTransaction([myInstruction]);
 ```
 
-`solanaRpc` installs an RPC connection, RPC subscriptions, minimum-balance computation, transaction planner, and transaction executor in one call. It requires a `payer` to be set first — `signer()` covers that and the identity role at the same time. Reach for the role-specific `payer()` + `identity()` only when fees and authority must come from different keypairs.
+`solanaRpc` installs an RPC connection, RPC subscriptions, minimum-balance computation, transaction planner, and transaction executor in one call. It requires a `payer` to be set first - `signer()` covers that and the identity role at the same time. Reach for the role-specific `payer()` + `identity()` only when fees and authority must come from different keypairs.
 
 **`solanaRpc` options:**
 
@@ -62,13 +62,13 @@ import { signer, signerFromFile } from '@solana/kit-plugin-signer';
 
 const transactionConfig = { version: 1 } as const;
 
-// Mainnet — type-narrowed; airdrop is NOT exposed
+// Mainnet - type-narrowed; airdrop is NOT exposed
 const main = createClient().use(signer(s)).use(solanaMainnetRpc({ rpcUrl: '...', transactionConfig }));
 
-// Devnet — defaults to https://api.devnet.solana.com, includes airdrop
+// Devnet - defaults to https://api.devnet.solana.com, includes airdrop
 const dev = createClient().use(signer(s)).use(solanaDevnetRpc({ transactionConfig }));
 
-// Local — defaults to http://127.0.0.1:8899, includes airdrop
+// Local - defaults to http://127.0.0.1:8899, includes airdrop
 const local = await createClient()
   .use(signerFromFile('~/.config/solana/id.json'))
   .use(solanaLocalRpc({ transactionConfig }));
@@ -110,7 +110,7 @@ npm install @solana/kit @solana/kit-plugin-rpc @solana/kit-plugin-signer @solana
 import { createClient } from '@solana/kit';
 import { surfpool } from '@solana/surfpool/kit';
 
-// Embedded surfnet on dynamic ports — async, so await the chain
+// Embedded surfnet on dynamic ports - async, so await the chain
 const client = await createClient().use(surfpool());
 
 client.payer;      // pre-funded KeyPairSigner, no airdrop plugin needed
@@ -118,14 +118,14 @@ client.cheatcodes; // typed surfnet_* RPC (prefix stripped, responses unwrapped)
 client.surfnet;    // native Surfnet handle
 
 await client.sendTransaction([myInstruction]);
-client.surfnet.stop(); // wire into afterAll — teardown is not automatic
+client.surfnet.stop(); // wire into afterAll - teardown is not automatic
 ```
 
-`surfpool()` brings its own signer, so it needs no `generatedSigner()`. Passing `surfpool({ rpcUrl })` attaches to a running `surfpool start` instead of booting one — that form is synchronous and requires a `payer` already on the client. Full reference: [../surfpool/kit-plugin.md](../surfpool/kit-plugin.md).
+`surfpool()` brings its own signer, so it needs no `generatedSigner()`. Passing `surfpool({ rpcUrl })` attaches to a running `surfpool start` instead of booting one - that form is synchronous and requires a `payer` already on the client. Full reference: [../surfpool/kit-plugin.md](../surfpool/kit-plugin.md).
 
 ### Browser Wallet Client (`@solana/kit-plugin-wallet`)
 
-Wallet Standard-based wallet connection as a Kit plugin — the wallet fills the signer role(s) instead of a keypair:
+Wallet Standard-based wallet connection as a Kit plugin - the wallet fills the signer role(s) instead of a keypair:
 
 ```bash
 npm install @solana/kit @solana/kit-plugin-rpc @solana/kit-plugin-wallet
@@ -150,7 +150,7 @@ await client.wallet.connect(wallets[0]);
 // Check the wallet signs v1 before sending it one
 const { connected } = client.wallet.getState();
 if (!connected?.supportedTransactionVersions.has(1)) {
-  throw new Error('Wallet does not support transaction v1 yet — route through a version: 0 client');
+  throw new Error('Wallet does not support transaction v1 yet - route through a version: 0 client');
 }
 
 // The connected wallet is now the payer/identity
@@ -159,7 +159,7 @@ await client.sendTransaction([myInstruction]);
 
 `supportedTransactionVersions` (0.20+) is the intersection of what the wallet accepts across its signing features; a wallet that predates versioned transactions reports `Set(['legacy'])`. See [transactions-v1.md](../transactions-v1.md#wallets).
 
-Variants mirror the signer plugin roles: `walletSigner` (both roles), `walletPayer`, `walletIdentity`, plus `walletWithoutSigner` for discovery/connection state only. In React apps, use the hooks from `@solana/kit-plugin-wallet/react` together with `ClientProvider` from `@solana/react` — see [react.md](react.md).
+Variants mirror the signer plugin roles: `walletSigner` (both roles), `walletPayer`, `walletIdentity`, plus `walletWithoutSigner` for discovery/connection state only. In React apps, use the hooks from `@solana/kit-plugin-wallet/react` together with `ClientProvider` from `@solana/react` - see [react.md](react.md).
 
 ---
 
@@ -176,10 +176,10 @@ See [overview.md](overview.md#client-api) for the full surface (`client.rpc`, `c
 ## Signer Plugins (`@solana/kit-plugin-signer`)
 
 Kit clients hold two signer roles:
-- **`payer`** — pays fees and rent
-- **`identity`** — wallet/authority for application accounts
+- **`payer`** - pays fees and rent
+- **`identity`** - wallet/authority for application accounts
 
-In most apps both roles are the same keypair, so **default to the `signer*` variants** — they install one keypair into both slots in one call. Use the role-specific `payer*` / `identity*` variants only when fees and authority come from different keypairs (e.g., gasless flows, treasury accounts, multisig).
+In most apps both roles are the same keypair, so **default to the `signer*` variants** - they install one keypair into both slots in one call. Use the role-specific `payer*` / `identity*` variants only when fees and authority come from different keypairs (e.g., gasless flows, treasury accounts, multisig).
 
 | Variant | Sets |
 |---|---|
@@ -189,7 +189,7 @@ In most apps both roles are the same keypair, so **default to the `signer*` vari
 
 | Plugin | Behavior |
 |---|---|
-| `signer(s)` / `payer(s)` / `identity(s)` | Install an existing `TransactionSigner` (including a Solana Keychain signer — see [keychain.md](../keychain.md)) |
+| `signer(s)` / `payer(s)` / `identity(s)` | Install an existing `TransactionSigner` (including a Solana Keychain signer - see [keychain.md](../keychain.md)) |
 | `generatedSigner()` / `generatedPayer()` / `generatedIdentity()` | Async; generate a new keypair |
 | `generatedSignerWithSol(amount)` / `generatedPayerWithSol(amount)` / `generatedIdentityWithSol(amount)` | Async; generate + airdrop. Requires an airdrop function already on the client (for low-level composition, install `rpcAirdrop()` first). |
 | `signerFromFile(path)` / `payerFromFile(path)` / `identityFromFile(path)` | Async; load keypair from a JSON file |
@@ -255,14 +255,14 @@ const client = await createClient()
 Plugins that depend on others must come after their dependencies. TypeScript enforces this:
 
 ```ts
-// ✅ Correct — signer + rpc before planner/executor
+// ✅ Correct - signer + rpc before planner/executor
 createClient()
   .use(signer(mySigner))
   .use(rpc(url))
   .use(rpcTransactionPlanner())
   .use(planAndSendTransactions());
 
-// ❌ Type error — solanaRpc requires payer
+// ❌ Type error - solanaRpc requires payer
 createClient()
   .use(solanaRpc({ rpcUrl: url }))
   .use(signer(mySigner));
@@ -270,7 +270,7 @@ createClient()
 
 ### Async Plugins
 
-Some plugins are async (e.g., `signerFromFile`, `generatedSigner`, `generatedSignerWithSol`). The `.use()` method handles awaiting automatically — `await` the final client:
+Some plugins are async (e.g., `signerFromFile`, `generatedSigner`, `generatedSignerWithSol`). The `.use()` method handles awaiting automatically - `await` the final client:
 
 ```ts
 const client = await createClient()
@@ -287,13 +287,13 @@ const client = await createClient()
 | Package | Plugins | Purpose |
 |---------|---------|---------|
 | `@solana/kit-plugin-rpc` | `solanaRpc`, `solanaMainnetRpc`, `solanaDevnetRpc`, `solanaLocalRpc`, `rpc`, `solanaRpcConnection`, `rpcAirdrop`, `rpcGetMinimumBalance`, `rpcTransactionPlanner`, `rpcTransactionPlanExecutor` | RPC connectivity + tx planning/execution |
-| `@solana/kit-plugin-signer` | `signer*` (default — sets both roles), `payer*`, `identity*` (role-specific); each comes in plain, `generated*`, `*WithSol`, `*FromFile`, and `airdrop*` forms | Signer management |
+| `@solana/kit-plugin-signer` | `signer*` (default - sets both roles), `payer*`, `identity*` (role-specific); each comes in plain, `generated*`, `*WithSol`, `*FromFile`, and `airdrop*` forms | Signer management |
 | `@solana/kit-plugin-wallet` | `walletSigner`, `walletPayer`, `walletIdentity`, `walletWithoutSigner` | Browser wallet connection (Wallet Standard); adds `client.wallet` |
 | `@solana/kit-plugin-litesvm` | `litesvm`, `litesvmConnection`, `litesvmAirdrop`, `litesvmTransactionPlanner`, `litesvmTransactionPlanExecutor` | In-memory test environment |
 | `@solana/kit-plugin-instruction-plan` | `planAndSendTransactions`, `transactionPlanner`, `transactionPlanExecutor` | Instruction batching + sending sugar (bundled into `solanaRpc`; install directly only for custom low-level composition) |
 | `@solana/surfpool/kit` | `surfpool`, `surfnetCheatcodes`, `createSurfnetCheatcodesRpc` | Embedded (or attached) Surfnet test environment; adds `client.cheatcodes`, `client.surfnet`, `client.rpcUrl`, `client.wsUrl` |
 
-**Deprecated — do not install:** `@solana/kit-plugins` (umbrella), `@solana/kit-plugin-airdrop` (use `rpcAirdrop` / `litesvmAirdrop`), `@solana/kit-plugin-payer` (use `@solana/kit-plugin-signer`), `@solana/kit-client-rpc` / `@solana/kit-client-litesvm` (use the all-in-one plugins above).
+**Deprecated - do not install:** `@solana/kit-plugins` (umbrella), `@solana/kit-plugin-airdrop` (use `rpcAirdrop` / `litesvmAirdrop`), `@solana/kit-plugin-payer` (use `@solana/kit-plugin-signer`), `@solana/kit-client-rpc` / `@solana/kit-client-litesvm` (use the all-in-one plugins above).
 
 ### Program Plugins
 
@@ -310,7 +310,7 @@ const client = await createClient()
   .use(solanaLocalRpc())
   .use(tokenProgram());
 
-// Fluent API — auto-derives ATAs, defaults payer from client
+// Fluent API - auto-derives ATAs, defaults payer from client
 await client.token.instructions
   .transferToATA({ mint, authority: ownerSigner, recipient, amount: 50n, decimals: 2 })
   .sendTransaction();
@@ -368,9 +368,9 @@ function myRpcPlugin() {
   });
 }
 
-// ✅ Works — rpc installed first
+// ✅ Works - rpc installed first
 createClient().use(rpc(url)).use(myRpcPlugin());
 
-// ❌ Type error — rpc not present
+// ❌ Type error - rpc not present
 createClient().use(myRpcPlugin());
 ```

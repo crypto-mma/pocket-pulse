@@ -37,7 +37,7 @@ await SeekerConnect.configure({
 
 **`identity.uri` must be an `https` URL.** Mobile Wallet Adapter requires an absolute,
 hierarchical URI, and the Seeker wallet ends the session on a custom scheme such as
-`myapp://` — the user sees "The wallet session ended" on every connect. Do not reuse the
+`myapp://` - the user sees "The wallet session ended" on every connect. Do not reuse the
 Expo `scheme` from `app.json`. The wallet shows the URI's host in its consent sheet.
 
 | Option | Required | Notes |
@@ -100,7 +100,7 @@ import { SeekerConnectButton } from '@solana-mobile/seeker-connect-react-native'
 A native view: **give it a height in `style`**, or it renders at zero size, since React
 Native cannot measure it. The design height is 56. Props: `variant` (`connect`, the
 default, or `sign-in`), `theme` (`light` or `dark`; follows the system when unset),
-`enabled`, and `onPress`. It is presentation only — wire `onPress` to `connect()` or
+`enabled`, and `onPress`. It is presentation only - wire `onPress` to `connect()` or
 `signIn()` yourself.
 
 Use it as the one dedicated control that starts the connection. Other actions (sign,

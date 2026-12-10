@@ -19,7 +19,7 @@ import { SYSTEM_PROGRAM_ADDRESS } from '@solana-program/system';
 
 ### Nonce
 
-Durable nonces replace blockhash lifetimes — use for offline signing or delayed submission.
+Durable nonces replace blockhash lifetimes - use for offline signing or delayed submission.
 
 ```ts
 import { fetchNonce, getNonceSize } from '@solana-program/system';

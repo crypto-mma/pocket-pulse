@@ -7,8 +7,8 @@ description: Kit-native React bindings from @solana/react (ClientProvider, typed
 
 Two packages cover React apps:
 
-1. **`@solana/react` (8+)** — Kit client bindings: `ClientProvider`, `useClient`, `useClientCapability`, data hooks (`useAction`, `useRequest`, `useSubscription`, `useTrackedData`), and adapters for SWR (`@solana/react/swr`) and TanStack Query (`@solana/react/query`).
-2. **`@solana/kit-plugin-wallet/react`** — wallet connection hooks (see below).
+1. **`@solana/react` (8+)** - Kit client bindings: `ClientProvider`, `useClient`, `useClientCapability`, data hooks (`useAction`, `useRequest`, `useSubscription`, `useTrackedData`), and adapters for SWR (`@solana/react/swr`) and TanStack Query (`@solana/react/query`).
+2. **`@solana/kit-plugin-wallet/react`** - wallet connection hooks (see below).
 
 > **Deprecation note:** the older Wallet Standard hooks that shipped in `@solana/react` (`SelectedWalletAccountContextProvider`, `useSelectedWalletAccount`, `useSignIn` / `useSignMessage` / `useSignTransaction` / `useSignAndSendTransaction`, `useWalletAccount*Signer`) are being superseded by the wallet-plugin hooks and will be deprecated. Do not use them in new code.
 
@@ -35,7 +35,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 }
 ```
 
-Always pass your client type to `useClient` — as of `@solana/react` 7.1+, the `TClient` type parameter is required, so a bare `useClient()` fails to compile:
+Always pass your client type to `useClient` - as of `@solana/react` 7.1+, the `TClient` type parameter is required, so a bare `useClient()` fails to compile:
 
 ```tsx
 import { useClient } from '@solana/react';
@@ -43,7 +43,7 @@ import type { AppClient } from '@/app/providers';
 
 function Balance({ address }: { address: Address }) {
   const client = useClient<AppClient>();
-  // client.rpc, client.wallet, client.sendTransaction — all typed
+  // client.rpc, client.wallet, client.sendTransaction - all typed
   // data hooks: useRequest / useSubscription / useTrackedData / useAction
   // or use the SWR / TanStack Query adapters for caching + revalidation
 }
@@ -58,7 +58,7 @@ function Balance({ address }: { address: Address }) {
 | `useTrackedData` | One-shot read seeded into a subscription, slot-deduped |
 | `useAction` | Wrap async actions (send, connect) with pending/error state |
 
-For caching, revalidation, and request dedup, prefer the framework adapters: `@solana/react/swr` (`useRequestSWR`, `useSubscriptionSWR`, `useTrackedDataSWR`) and `@solana/react/query` (`useRequestQuery`, `useSubscriptionQuery`, `useTrackedDataQuery`). Both are optional peer deps — install `swr` or `@tanstack/react-query` yourself.
+For caching, revalidation, and request dedup, prefer the framework adapters: `@solana/react/swr` (`useRequestSWR`, `useSubscriptionSWR`, `useTrackedDataSWR`) and `@solana/react/query` (`useRequestQuery`, `useSubscriptionQuery`, `useTrackedDataQuery`). Both are optional peer deps - install `swr` or `@tanstack/react-query` yourself.
 
 As of `@solana/react` 7.1+, `useSubscriptionQuery` / `useTrackedDataQuery` (the TanStack Query adapters) surface a new error, `SOLANA_ERROR__SUBSCRIBABLE__STREAM_CLOSED_WITHOUT_ERROR`, when the underlying stream store closes in an error state with a nullish payload. The SWR adapters are unaffected.
 
@@ -91,10 +91,10 @@ function useBalance(accountAddress: Address) {
 ```
 
 - `data` is the `SolanaRpcResponse` envelope: `data.value` and `data.context.slot`.
-- The `spec` must be memoized — identity drives teardown/re-run. Pass `null` (for the spec, or the SWR key) to disable.
+- The `spec` must be memoized - identity drives teardown/re-run. Pass `null` (for the spec, or the SWR key) to disable.
 - `useTrackedDataSWR` returns SWR's `{ data, error }` only. If you need a `refresh()` button or per-attempt `getAbortSignal` timeouts, use plain `useTrackedData`, which returns `{ data, error, refresh, status }` (`'loading' | 'loaded' | 'error' | 'disabled'`).
-- If the spec changes but the SWR key doesn't, the connection stays bound to the original spec — bump the key to swap specs.
-- In a multi-cluster app, include the cluster in the key and derive it from the same source that built the client — see the note in [../frontend.md](../frontend.md).
+- If the spec changes but the SWR key doesn't, the connection stays bound to the original spec - bump the key to swap specs.
+- In a multi-cluster app, include the cluster in the key and derive it from the same source that built the client - see the note in [../frontend.md](../frontend.md).
 
 ### useAction
 
@@ -110,10 +110,10 @@ const { dispatch, dispatchAsync, data, error, isRunning, reset } = useAction(
 );
 ```
 
-- `dispatch` returns `void` and never throws — the variant for `onClick`. `dispatchAsync` resolves the value or rejects.
+- `dispatch` returns `void` and never throws - the variant for `onClick`. `dispatchAsync` resolves the value or rejects.
 - Dispatching while a call is in flight aborts the first via its `AbortSignal`. Awaiters of the superseded `dispatchAsync` see an `AbortError`, filterable with `isAbortError`, importable directly from `@solana/kit` (7.1+ re-exports `@solana/promises`). Sticking to `dispatch` where you can avoids the question entirely.
 - `data` and `error` persist through subsequent `running` states for stale-while-revalidate UX; only `reset()` clears `data`.
-- `fn` is held in a ref pointing at the latest render's closure — no deps array.
+- `fn` is held in a ref pointing at the latest render's closure - no deps array.
 
 Most of the wallet plugin's action hooks (`useConnect`, `useDisconnect`, `useSignIn`, `useSignMessage`) are built on this and expose the same shape.
 
@@ -132,11 +132,11 @@ return <span>{payer ? `Paying with ${payer.address}` : 'No payer'}</span>;
 ```
 
 - When the client advertises `subscribeToPayer` / `subscribeToIdentity`, the hook subscribes so the returned signer always reflects the latest value. Otherwise it falls back to a one-time read.
-- **Gotcha:** if reading the underlying value throws — as the wallet plugin does for `payer`/`identity` when it owns those roles and no wallet is connected — the hook surfaces `undefined` rather than throwing.
+- **Gotcha:** if reading the underlying value throws - as the wallet plugin does for `payer`/`identity` when it owns those roles and no wallet is connected - the hook surfaces `undefined` rather than throwing.
 
 ### usePlanTransaction / usePlanTransactions / useSendTransaction / useSendTransactions
 
-Wrap a client's transaction planning/sending capabilities as `useAction`-style reactive actions — same `dispatch` / `dispatchAsync` / `data` / `error` / `isRunning` shape as `useAction`.
+Wrap a client's transaction planning/sending capabilities as `useAction`-style reactive actions - same `dispatch` / `dispatchAsync` / `data` / `error` / `isRunning` shape as `useAction`.
 
 | Hook | Wraps | `dispatch` args | Resolves with |
 |------|-------|------------------|----------------|
@@ -179,7 +179,7 @@ Requires `@solana/kit-plugin-wallet` 0.20+ (0.14+ for the hooks alone; 0.20 adds
 | `useWalletStatus(client)` | `'pending' \| 'disconnected' \| 'connecting' \| 'connected' \| 'disconnecting' \| 'reconnecting'` |
 | `useIsWalletReady(client)` | `false` during discovery warm-up, then `true` |
 
-**Action hooks** (built on `useAction` — expose `dispatch` + pending/error state):
+**Action hooks** (built on `useAction` - expose `dispatch` + pending/error state):
 
 | Hook | Wraps |
 |------|-------|
@@ -188,9 +188,9 @@ Requires `@solana/kit-plugin-wallet` 0.20+ (0.14+ for the hooks alone; 0.20 adds
 | `useSignIn(client)` | Sign-In-With-Solana (`client.wallet.signIn(wallet, input)`) |
 | `useSignMessage(client)` | `client.wallet.signMessage(message)` |
 
-`useSelectAccount(client)` is the exception: switching accounts is synchronous, so it returns the bound `selectAccount(account)` function directly rather than an `ActionResult` — there is no `dispatch` to destructure.
+`useSelectAccount(client)` is the exception: switching accounts is synchronous, so it returns the bound `selectAccount(account)` function directly rather than an `ActionResult` - there is no `dispatch` to destructure.
 
-**Component:** `WalletReadyGate` — takes `client` as a prop, renders `fallback` until wallet discovery settles.
+**Component:** `WalletReadyGate` - takes `client` as a prop, renders `fallback` until wallet discovery settles.
 
 ```tsx
 import {

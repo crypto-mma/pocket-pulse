@@ -40,20 +40,20 @@ IDL housekeeping and the program code upgrade are **independent tracks** that ca
 
 ### Before deploying v1 (old program still live)
 
-A1. **Re-publish IDL to the new v1 location** *(v1 CLI)* — `anchor idl init` / `anchor idl upgrade`, or use `program-metadata` CLI directly (see §5).
-A2. **Update and publish clients** — update any clients that fetch the on-chain IDL to read from the new v1 location, then deploy them.
+A1. **Re-publish IDL to the new v1 location** *(v1 CLI)* - `anchor idl init` / `anchor idl upgrade`, or use `program-metadata` CLI directly (see §5).
+A2. **Update and publish clients** - update any clients that fetch the on-chain IDL to read from the new v1 location, then deploy them.
 A3. **Close legacy IDL accounts** *(v0.32 CLI)* on every cluster (see §5). Deploying the v1 binary or upgrading the CLI first makes this impossible.
-> **Client notice:** for minimal downtime, follow this order — new IDL first, then clients, then close legacy accounts. Clients depending on the old location will continue to work until A3.
+> **Client notice:** for minimal downtime, follow this order - new IDL first, then clients, then close legacy accounts. Clients depending on the old location will continue to work until A3.
 
 ### Program code upgrade (requires v1 CLI)
 
-0. **Update toolchain** — bring Anchor CLI, AVM, and Solana CLI to the required versions first (see §0).
-1. **Audit** — run `cargo check` with bumped deps and collect all errors before fixing anything.
-2. **Fix compile errors in order** — deps → CPI context → duplicate accounts → `declare_program!` renames → multiple `#[error_code]` blocks → `Context` lifetime annotations.
-3. **`anchor build`** — confirms Rust is clean.
-4. **Update TS** — rename package imports, rerun `yarn install` / `npm install`.
-5. **Run tests** — `anchor test` (surfpool) or `anchor test -- --features some-feature`.
-6. **Deploy** — `anchor deploy`.
+0. **Update toolchain** - bring Anchor CLI, AVM, and Solana CLI to the required versions first (see §0).
+1. **Audit** - run `cargo check` with bumped deps and collect all errors before fixing anything.
+2. **Fix compile errors in order** - deps → CPI context → duplicate accounts → `declare_program!` renames → multiple `#[error_code]` blocks → `Context` lifetime annotations.
+3. **`anchor build`** - confirms Rust is clean.
+4. **Update TS** - rename package imports, rerun `yarn install` / `npm install`.
+5. **Run tests** - `anchor test` (surfpool) or `anchor test -- --features some-feature`.
+6. **Deploy** - `anchor deploy`.
 
 ---
 
@@ -84,7 +84,7 @@ avm install 1.0.0
 avm use 1.0.0
 ```
 
-**Without AVM** — install `anchor-cli` directly:
+**Without AVM** - install `anchor-cli` directly:
 ```bash
 cargo install --git https://github.com/otter-sec/anchor --tag v1.0.0 anchor-cli --locked
 ```
@@ -123,13 +123,13 @@ members = ["programs/*"]
 resolver = "2"          # required for edition 2021 members
 ```
 
-Without `resolver = "2"`, Cargo uses the v1 feature resolver, which unifies features across all targets. This causes spurious dependency conflicts and unexpected feature activation when mixing Solana/Anchor crates — manifesting as duplicate type errors or missing trait implementations that disappear once the resolver is set correctly. Any workspace containing at least one `edition = "2021"` crate should have this set.
-- The `cargo update` workarounds for 0.32 (`base64ct --precise 1.6.0`, `constant_time_eq --precise 0.4.1`, `blake3 --precise 1.5.5`) are no longer needed — remove them.
+Without `resolver = "2"`, Cargo uses the v1 feature resolver, which unifies features across all targets. This causes spurious dependency conflicts and unexpected feature activation when mixing Solana/Anchor crates - manifesting as duplicate type errors or missing trait implementations that disappear once the resolver is set correctly. Any workspace containing at least one `edition = "2021"` crate should have this set.
+- The `cargo update` workarounds for 0.32 (`base64ct --precise 1.6.0`, `constant_time_eq --precise 0.4.1`, `blake3 --precise 1.5.5`) are no longer needed - remove them.
 - If you transitively depended on `solana-sdk` for signing, use `solana-signer` directly.
 
 See [compatibility-matrix.md](../compatibility-matrix.md) for the full Anchor v1 ↔ Solana CLI version table.
 
-**Dev dependencies — `litesvm` / `anchor-litesvm`:**
+**Dev dependencies - `litesvm` / `anchor-litesvm`:**
 
 When you bump `solana-*` crates to `^3`, also bump `litesvm` in `[dev-dependencies]`. The correct version depends on which minor series of the granular `solana-*` crates your workspace resolves to:
 
@@ -141,18 +141,18 @@ When you bump `solana-*` crates to `^3`, also bump `litesvm` in `[dev-dependenci
 | `0.13+` | Agave 4.x | `solana-program-runtime ^4`; see the [compatibility matrix](../compatibility-matrix.md#litesvm-rust-crate--version-selection) for 0.13–0.18 |
 
 ```toml
-# [dev-dependencies] — pick the row that matches your solana-* versions
+# [dev-dependencies] - pick the row that matches your solana-* versions
 litesvm = "0.8.2"   # solana-* ~3.0
 # litesvm = "0.9.1"  # solana-* ~3.1–3.3 (solana-hash 4.0, solana-vote-interface 5.0)
 
 # If using the Anchor wrapper:
 anchor-litesvm = "0.3"   # requires anchor-lang ^1.0.0 and litesvm ^0.8.2
-# anchor-litesvm = "0.4" # requires anchor-lang ^1.0.0 and litesvm ^0.11.0 — no release yet for litesvm 0.13+
+# anchor-litesvm = "0.4" # requires anchor-lang ^1.0.0 and litesvm ^0.11.0 - no release yet for litesvm 0.13+
 ```
 
-> **Tip:** run `cargo tree -d` after bumping — a duplicate `solana-*` in the dependency tree at two incompatible minor versions is the most common sign you've picked the wrong `litesvm` version.
+> **Tip:** run `cargo tree -d` after bumping - a duplicate `solana-*` in the dependency tree at two incompatible minor versions is the most common sign you've picked the wrong `litesvm` version.
 
-**`package.json` [TS] — full package rename table:**
+**`package.json` [TS] - full package rename table:**
 
 | Before (`@coral-xyz/…`) | After (`@anchor-lang/…`) |
 |-------------------------|--------------------------|
@@ -222,7 +222,7 @@ pub fn transfer_tokens(ctx: Context<TransferTokens>, amount: u64) -> Result<()> 
     token::transfer(cpi_ctx, amount)
 }
 
-// After (v1) — program ID as first argument; program field removed from struct
+// After (v1) - program ID as first argument; program field removed from struct
 #[derive(Accounts)]
 pub struct TransferTokens<'info> {
     #[account(mut)]
@@ -259,10 +259,10 @@ Well-known IDs: `Token::id()`, `System::id()`, `system_program::ID`. For externa
 Anchor now rejects instructions where the same account appears more than once as mutable.
 
 ```
-error: duplicate mutable account `vault` — use `dup` constraint if intentional
+error: duplicate mutable account `vault` - use `dup` constraint if intentional
 ```
 
-**Option A — prevent aliasing with a constraint (accidental duplication):**
+**Option A - prevent aliasing with a constraint (accidental duplication):**
 ```rust
 #[account(
     mut,
@@ -271,7 +271,7 @@ error: duplicate mutable account `vault` — use `dup` constraint if intentional
 pub token_b: Account<'info, TokenAccount>,
 ```
 
-**Option B — allow intentional duplication:**
+**Option B - allow intentional duplication:**
 ```rust
 #[account(mut, dup)]
 pub destination: Account<'info, TokenAccount>,
@@ -306,7 +306,7 @@ The feature and attribute are gone. Use `#[instruction(discriminator = <const>)]
 # Before (Cargo.toml)
 anchor-lang = { version = "0.32.1", features = ["interface-instructions"] }
 
-# After — feature removed entirely
+# After - feature removed entirely
 anchor-lang = "1.0.0"
 ```
 
@@ -315,7 +315,7 @@ anchor-lang = "1.0.0"
 #[interface(spl_transfer_hook_interface::execute)]
 pub fn transfer_hook(ctx: Context<TransferHook>, amount: u64) -> Result<()> { Ok(()) }
 
-// After — use the interface crate's discriminator constant directly
+// After - use the interface crate's discriminator constant directly
 #[instruction(discriminator = spl_transfer_hook_interface::instruction::ExecuteInstruction::SPL_DISCRIMINATOR)]
 pub fn transfer_hook(ctx: Context<TransferHook>, amount: u64) -> Result<()> { Ok(()) }
 ```
@@ -324,9 +324,9 @@ pub fn transfer_hook(ctx: Context<TransferHook>, amount: u64) -> Result<()> { Ok
 
 ## 5. Close legacy IDL accounts and re-publish [DEPLOY]
 
-> **⚠️ Do this just before deploying the v1 binary.** Once a v1 binary is live, the legacy IDL instructions are gone — rent in those accounts becomes permanently inaccessible.
+> **⚠️ Do this just before deploying the v1 binary.** Once a v1 binary is live, the legacy IDL instructions are gone - rent in those accounts becomes permanently inaccessible.
 
-**Step 1 — close the legacy IDL account on every cluster:**
+**Step 1 - close the legacy IDL account on every cluster:**
 
 > This must be run with the **Anchor CLI v0.32** while the **v0.32 binary is still deployed**. The v1 CLI's `idl` commands target the Program Metadata program and cannot interact with legacy IDL accounts. Upgrading the CLI before closing means you lose the ability to recover that rent.
 
@@ -336,11 +336,11 @@ anchor idl close --provider.cluster devnet <PROGRAM_ID>
 anchor idl close --provider.cluster mainnet-beta <PROGRAM_ID>
 ```
 
-**Step 2** — deploy the v1 binary: `anchor deploy`.
+**Step 2** - deploy the v1 binary: `anchor deploy`.
 
-**Step 3 — re-publish the IDL via Program Metadata.**
+**Step 3 - re-publish the IDL via Program Metadata.**
 
-Two options — pick one:
+Two options - pick one:
 
 **Option A: Anchor CLI** (resolved from workspace, no program ID needed):
 ```bash
@@ -362,7 +362,7 @@ Option B is useful when you want to push an updated IDL without going through a 
 
 ## 6. Update `AccountInfo` usage [WARNING]
 
-Using raw `AccountInfo<'info>` in `#[derive(Accounts)]` now emits a compile-time warning. These are warnings, not errors — migration can be incremental.
+Using raw `AccountInfo<'info>` in `#[derive(Accounts)]` now emits a compile-time warning. These are warnings, not errors - migration can be incremental.
 
 | Old | New |
 |-----|-----|
@@ -375,7 +375,7 @@ Using raw `AccountInfo<'info>` in `#[derive(Accounts)]` now emits a compile-time
 In anchor v1, `.clone()` on `UncheckedAccount<'info>` returns `UncheckedAccount<'info>`, not `AccountInfo<'info>`. Any function or CPI account struct that expects `AccountInfo<'info>` will now fail:
 
 ```rust
-// Error: mismatched types — expected AccountInfo<'_>, found UncheckedAccount<'_>
+// Error: mismatched types - expected AccountInfo<'_>, found UncheckedAccount<'_>
 let ctx_accounts = MyCpiAccounts {
     some_account: ctx.accounts.some_unchecked.clone(),
     ..
@@ -400,7 +400,7 @@ grep -rn "\.clone()" --include="*.rs" . | grep "UncheckedAccount\|merkle_tree\|t
 
 Anchor and Solana derive macros emit code gated on cfg flags (`anchor-debug`, `custom-heap`, `custom-panic`) that Rust's `unexpected_cfgs` lint doesn't know about. This produces a wall of warnings after a clean build.
 
-**Option A — declare them as features in each program's `[features]`** (more targeted, recommended):
+**Option A - declare them as features in each program's `[features]`** (more targeted, recommended):
 
 ```toml
 # programs/my_program/Cargo.toml
@@ -408,12 +408,12 @@ Anchor and Solana derive macros emit code gated on cfg flags (`anchor-debug`, `c
 anchor-debug = []
 custom-heap = []
 custom-panic = []
-# keep your existing features — add these alongside them
+# keep your existing features - add these alongside them
 ```
 
 Declaring them as features tells Cargo they are valid cfg values, so the compiler stops warning about them without blanket-suppressing the entire `unexpected_cfgs` lint.
 
-**Option B — suppress workspace-wide via lints** (blunter, but simpler for large workspaces):
+**Option B - suppress workspace-wide via lints** (blunter, but simpler for large workspaces):
 
 ```toml
 # Cargo.toml (workspace root)
@@ -429,7 +429,7 @@ Then opt every program crate into the workspace lints:
 workspace = true
 ```
 
-> **Note on Option B:** Do not use the `check-cfg` list form (`check-cfg = ['cfg(anchor-debug)', ...]`) — cfg names containing hyphens are rejected by the compiler with `invalid '--check-cfg' argument`. Use `level = "allow"` without the list.
+> **Note on Option B:** Do not use the `check-cfg` list form (`check-cfg = ['cfg(anchor-debug)', ...]`) - cfg names containing hyphens are rejected by the compiler with `invalid '--check-cfg' argument`. Use `level = "allow"` without the list.
 
 ```bash
 # find all program Cargo.toml files that still need updating
@@ -443,10 +443,10 @@ grep -rL "workspace = true" programs/*/Cargo.toml
 External account types (e.g. SPL Token `Mint`, `TokenAccount`) are no longer inlined in the generated IDL. Clients that relied on your IDL to deserialize third-party accounts must now use those programs' own clients.
 
 ```typescript
-// Before — type came from your program's IDL automatically
+// Before - type came from your program's IDL automatically
 const mintAccount = await program.account.mint.fetch(mintAddress);
 
-// After — use the token program's own client
+// After - use the token program's own client
 import { getMint } from "@solana/spl-token";
 const mintAccount = await getMint(connection, mintAddress);
 ```
@@ -458,7 +458,7 @@ const mintAccount = await getMint(connection, mintAddress);
 `anchor test` and `anchor localnet` now use **surfpool** by default.
 
 ```toml
-# Anchor.toml — opt out to standard validator
+# Anchor.toml - opt out to standard validator
 [tooling]
 validator = "solana"
 
@@ -475,7 +475,7 @@ Add to `.gitignore`:
 .surfpool/
 ```
 
-CI — surfpool must be installed explicitly:
+CI - surfpool must be installed explicitly:
 ```yaml
 - name: Install surfpool
   run: curl -sL https://run.surfpool.run/ | bash
@@ -503,12 +503,12 @@ Keep the `solana` CLI install step only if you use it directly (keypair generati
 
 **Remove `[registry]` from `Anchor.toml`:**
 ```toml
-# Before — remove this entire section
+# Before - remove this entire section
 [registry]
 url = "https://anchor.projectserum.com"
 ```
 
-**Remove `arch` build options from `Anchor.toml`** (if present — `arch = "sbf"` etc. are no longer recognised):
+**Remove `arch` build options from `Anchor.toml`** (if present - `arch = "sbf"` etc. are no longer recognised):
 ```bash
 grep -n "arch" Anchor.toml
 ```
@@ -522,7 +522,7 @@ grep -n "arch" Anchor.toml
 Having more than one `#[error_code]` block in a single program is now a compile-time error. Merge all error enums into one.
 
 ```rust
-// Before — two separate blocks compiled fine
+// Before - two separate blocks compiled fine
 #[error_code]
 pub enum InitError {
     AlreadyInitialized,
@@ -533,7 +533,7 @@ pub enum UpdateError {
     InvalidAmount,
 }
 
-// After — single merged enum
+// After - single merged enum
 #[error_code]
 pub enum MyProgramError {
     AlreadyInitialized,
@@ -605,14 +605,14 @@ error: cannot find attribute `borsh` in this scope
 **Fix**: If the explicit discriminants match the default ordinal values (0, 1, 2, …), simply remove them. The serialized layout is identical.
 
 ```rust
-// Before — conflicts with anchor derive macros
+// Before - conflicts with anchor derive macros
 #[derive(AnchorSerialize, AnchorDeserialize)]
 pub enum MyType {
     Variant1 = 0,
     Variant2 = 1,
 }
 
-// After — remove explicit discriminants; borsh ordinal encoding is the same
+// After - remove explicit discriminants; borsh ordinal encoding is the same
 #[derive(AnchorSerialize, AnchorDeserialize)]
 pub enum MyType {
     Variant1,
@@ -645,13 +645,13 @@ In anchor v0.31, `anchor_lang::solana_program` re-exported the full `solana-prog
 | `instruction::Instruction` | `anchor_lang::solana_program::instruction::Instruction` | `solana_program::instruction::Instruction` |
 | `program::invoke_signed` | `anchor_lang::solana_program::program::invoke_signed` | `solana_program::program::invoke_signed` |
 
-**`system_instruction` quirk:** `system_instruction` is *not* accessible as `solana_program::system_instruction` in SDK 3.x when you depend on `solana-program` directly — that sub-module was removed from the crate root. However, it is still re-exported by Anchor: `anchor_lang::solana_program::system_instruction` continues to work. Use that path rather than importing from `solana_program` directly.
+**`system_instruction` quirk:** `system_instruction` is *not* accessible as `solana_program::system_instruction` in SDK 3.x when you depend on `solana-program` directly - that sub-module was removed from the crate root. However, it is still re-exported by Anchor: `anchor_lang::solana_program::system_instruction` continues to work. Use that path rather than importing from `solana_program` directly.
 
 ```rust
 // Fails in SDK 3.x with direct solana-program dep
 use solana_program::system_instruction;
 
-// Works — Anchor still re-exports it
+// Works - Anchor still re-exports it
 use anchor_lang::solana_program::system_instruction;
 ```
 
@@ -718,7 +718,7 @@ In anchor v1, the first argument to `CpiContext::new` / `CpiContext::new_with_si
 CpiContext::new(ctx.accounts.system_program.to_account_info(), cpi_accounts)
 CpiContext::new_with_signer(ctx.accounts.system_program.to_account_info(), cpi_accounts, signer_seeds)
 
-// After — pass the program's Pubkey directly
+// After - pass the program's Pubkey directly
 CpiContext::new(System::id(), cpi_accounts)
 CpiContext::new_with_signer(System::id(), cpi_accounts, signer_seeds)
 // or use the constant
@@ -739,7 +739,7 @@ error[E0277]: the trait bound `SplAccountCompression: anchor_lang::Id` is not sa
 error[E0277]: `Program<'info, T>: anchor_lang::Id` not satisfied
 ```
 
-### Step 1 — identify affected crates
+### Step 1 - identify affected crates
 
 ```bash
 cargo tree 2>&1 | grep -E "anchor-lang|anchor-spl" | sort -u
@@ -747,7 +747,7 @@ cargo tree 2>&1 | grep -E "anchor-lang|anchor-spl" | sort -u
 
 Look for any dependency still pulling in `anchor-lang 0.x`. Each such crate needs to be updated before your workspace will compile.
 
-### Step 2 — check for an updated release
+### Step 2 - check for an updated release
 
 For each affected crate, check whether the upstream maintainer has already published an anchor v1-compatible version:
 
@@ -757,7 +757,7 @@ cargo search <crate-name>
 
 Or check the crate's repository for a release or branch targeting anchor v1. If a compatible version exists, bump the version specifier in `Cargo.toml` and you're done.
 
-### Step 3 — update the crate yourself (if you own the repo)
+### Step 3 - update the crate yourself (if you own the repo)
 
 If you control the affected crate in a separate repository, apply the same migration steps from this guide to that crate first (deps, CPI context, borsh, SDK API changes), publish or reference it via a git dep, then return here.
 
@@ -766,11 +766,11 @@ If you control the affected crate in a separate repository, apply the same migra
 my-cpi-crate = { git = "https://github.com/my-org/my-cpi-crate", branch = "anchor-v1" }
 ```
 
-### Step 4 (last resort) — vendor the crate locally
+### Step 4 (last resort) - vendor the crate locally
 
 If no update is available and you don't control the upstream repo, vendor a minimal local copy. Create a `vendor/` crate that uses `declare_program!` against the program's IDL JSON, add it as a workspace member, and point your workspace dependency to the path.
 
-> **Do not use `[patch]`** for workspace members — cargo will see two versions of the same crate and report `multiple 'crate-name' packages in this workspace`. Use `path = ...` in `[workspace.dependencies]` instead.
+> **Do not use `[patch]`** for workspace members - cargo will see two versions of the same crate and report `multiple 'crate-name' packages in this workspace`. Use `path = ...` in `[workspace.dependencies]` instead.
 
 Apply the standard anchor v1 fixes to any vendored source (realloc → resize, try_to_vec → borsh::to_vec, CpiContext::new, etc.) as you go.
 
@@ -792,7 +792,7 @@ use spl_token::solana_program::instruction::Instruction;   // wrong Instruction 
 use spl_token::ID;                                         // wrong Pubkey type
 ```
 
-### Preferred fix — migrate to the interface crates
+### Preferred fix - migrate to the interface crates
 
 The interface crates (`spl-token-interface`, `spl-token-2022-interface`, `spl-associated-token-account-interface`) are slim, solana-program-3.x-compatible crates that expose the IDs, instruction builders, and account types you need without dragging in the old SDK version.
 
@@ -845,7 +845,7 @@ use spl_associated_token_account_interface::ID as ATA_PROGRAM_ID;
 use spl_associated_token_account_interface::get_associated_token_address;
 ```
 
-### Fallback — use `anchor_spl` re-exports
+### Fallback - use `anchor_spl` re-exports
 
 If you only need program IDs, ATAs, or account structs and don't call instruction builders directly, `anchor_spl` re-exports compatible versions and requires no extra dependency entry:
 
@@ -868,14 +868,14 @@ grep -rn "spl-token\|spl-token-2022\|spl-associated-token-account" --include="Ca
 
 Worth adopting during migration:
 
-- **`Migration<'info, From, To>`** — safe account schema migrations between layouts.
-- **`LazyAccount`** — heap-allocated read-only access, auto-optimized for unit-variant enums and empty arrays.
-- **Relaxed seeds syntax** — PDA seeds accept richer Rust expressions beyond literals and `.as_ref()`.
-- **`FnMut` event closures** — event listeners now accept `FnMut`, allowing mutable captures.
-- **Generic `Program<'info>`** — usable without a type parameter for executable-only validation when the concrete program type is not statically known: `pub program: Program<'info>`.
-- **`declare_program!` without `anchor_lang`** — `anchor_client` alone is now sufficient for client-side `declare_program!` usage; no need to pull in `anchor_lang` as a dependency.
-- **Owner re-checked on `.reload()`** — `account.reload()` now re-validates the account owner the same as initial load. Programs that previously reloaded accounts owned by a different program will now error.
-- **`common::close` accepts references** — no need to call `.to_account_info()` at every `common::close(...)` call site.
-- **`Owners` in prelude** — `anchor_lang::prelude::Owners` is re-exported; remove any manual `use` statement for it.
-- **Borsh 1.5.7** — both Rust and TypeScript Borsh implementations upgraded. Ensure your `borsh` entry in `Cargo.toml` is compatible.
-- **Lifecycle hooks** — add a `[hooks]` section to `Anchor.toml` to run shell commands at `pre_build`, `post_build`, `pre_test`, `post_test`, `pre_deploy`, `post_deploy`.
+- **`Migration<'info, From, To>`** - safe account schema migrations between layouts.
+- **`LazyAccount`** - heap-allocated read-only access, auto-optimized for unit-variant enums and empty arrays.
+- **Relaxed seeds syntax** - PDA seeds accept richer Rust expressions beyond literals and `.as_ref()`.
+- **`FnMut` event closures** - event listeners now accept `FnMut`, allowing mutable captures.
+- **Generic `Program<'info>`** - usable without a type parameter for executable-only validation when the concrete program type is not statically known: `pub program: Program<'info>`.
+- **`declare_program!` without `anchor_lang`** - `anchor_client` alone is now sufficient for client-side `declare_program!` usage; no need to pull in `anchor_lang` as a dependency.
+- **Owner re-checked on `.reload()`** - `account.reload()` now re-validates the account owner the same as initial load. Programs that previously reloaded accounts owned by a different program will now error.
+- **`common::close` accepts references** - no need to call `.to_account_info()` at every `common::close(...)` call site.
+- **`Owners` in prelude** - `anchor_lang::prelude::Owners` is re-exported; remove any manual `use` statement for it.
+- **Borsh 1.5.7** - both Rust and TypeScript Borsh implementations upgraded. Ensure your `borsh` entry in `Cargo.toml` is compatible.
+- **Lifecycle hooks** - add a `[hooks]` section to `Anchor.toml` to run shell commands at `pre_build`, `post_build`, `pre_test`, `post_test`, `pre_deploy`, `post_deploy`.

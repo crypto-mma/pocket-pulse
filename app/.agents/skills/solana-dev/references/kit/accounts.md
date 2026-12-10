@@ -42,7 +42,7 @@ import { fetchMint, fetchMaybeMint } from '@solana-program/token';
 
 // Throws if not found
 const mint = await fetchMint(rpc, mintAddress);
-// mint.data.decimals, mint.data.supply — fully typed
+// mint.data.decimals, mint.data.supply - fully typed
 
 // Returns null if not found
 const maybeMint = await fetchMaybeMint(rpc, mintAddress);

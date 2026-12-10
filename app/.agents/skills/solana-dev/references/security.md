@@ -414,7 +414,7 @@ Add both checks to your `TryFrom` account validation alongside signer and owner 
 
 > Source: [@0xcastle_chain Token-2022 Security Checklist thread](https://x.com/0xcastle_chain/status/2031497044775366770)
 
-Token-2022 is not an upgrade to SPL Token. It's a different program with different rules. Transfer fees taken in-flight. Permanent delegates with unlimited authority. Mint accounts that can be closed and reopened. Memo requirements that revert silent transfers. Every extension rewrites assumptions the old SPL model never had to make. Most teams copy old SPL patterns into new Token-2022 code — that's where the criticals live.
+Token-2022 is not an upgrade to SPL Token. It's a different program with different rules. Transfer fees taken in-flight. Permanent delegates with unlimited authority. Mint accounts that can be closed and reopened. Memo requirements that revert silent transfers. Every extension rewrites assumptions the old SPL model never had to make. Most teams copy old SPL patterns into new Token-2022 code - that's where the criticals live.
 
 ---
 
@@ -422,7 +422,7 @@ Token-2022 is not an upgrade to SPL Token. It's a different program with differe
 
 **Risk**: Token-2022 lets a mint charge fees on every transfer. The fee is deducted from the receiver's end, not the sender's.
 
-**Attack**: You send 100. The receiver gets 80. Your protocol logs 100 received. Now the user withdraws 100. The vault sends 100 and pays another 20 in fees. Vault balance: down 20. Protocol didn't lose a trade — it lost money on bookkeeping.
+**Attack**: You send 100. The receiver gets 80. Your protocol logs 100 received. Now the user withdraws 100. The vault sends 100 and pays another 20 in fees. Vault balance: down 20. Protocol didn't lose a trade - it lost money on bookkeeping.
 
 **Prevention**: Every instruction that moves a fee-bearing token needs delta-aware accounting. Pre-calculate the fee. Or measure balance before and after. Never assume 1:1.
 
@@ -434,7 +434,7 @@ Token-2022 is not an upgrade to SPL Token. It's a different program with differe
 
 **Attack**: The difference is often just 1 token unit. But in high-volume protocols, a 1-unit rounding difference per transaction across millions of transfers becomes a real accounting drain.
 
-**Prevention**: If your contract uses both methods interchangeably — you have a bug. Use `transfer_checked_with_fee` and specify the exact expected fee. `calculate_fee` computes fee based on the sent amount; `calculate_inverse_fee` computes fee based on the received amount.
+**Prevention**: If your contract uses both methods interchangeably - you have a bug. Use `transfer_checked_with_fee` and specify the exact expected fee. `calculate_fee` computes fee based on the sent amount; `calculate_inverse_fee` computes fee based on the received amount.
 
 ---
 
@@ -443,14 +443,14 @@ Token-2022 is not an upgrade to SPL Token. It's a different program with differe
 **Risk**: If a mint has the Permanent Delegate extension, that delegate can transfer or burn ANY amount from ANY token account. No approval needed. No signature from the account owner.
 
 **Attack**:
-1. Mint has Permanent Delegate extension set — one address controls ALL accounts holding this mint.
-2. Protocol accepts token deposits — vault holds user funds in token accounts for this mint.
-3. Protocol never validates delegate authority — no check whether the delegate is trusted.
-4. Delegate burns all user balances silently — entire TVL gone, no transaction from users needed.
+1. Mint has Permanent Delegate extension set - one address controls ALL accounts holding this mint.
+2. Protocol accepts token deposits - vault holds user funds in token accounts for this mint.
+3. Protocol never validates delegate authority - no check whether the delegate is trusted.
+4. Delegate burns all user balances silently - entire TVL gone, no transaction from users needed.
 
 This is not an exploit. It is a feature being misused.
 
-**Prevention**: Your protocol's vault holds user funds in a token account for that mint. The permanent delegate can drain it to zero. Legally. On-chain. This isn't theoretical — it's a feature. If your protocol accepts deposits of a token with a permanent delegate and doesn't validate trust in that authority — the entire TVL is at risk.
+**Prevention**: Your protocol's vault holds user funds in a token account for that mint. The permanent delegate can drain it to zero. Legally. On-chain. This isn't theoretical - it's a feature. If your protocol accepts deposits of a token with a permanent delegate and doesn't validate trust in that authority - the entire TVL is at risk.
 
 ---
 
@@ -458,7 +458,7 @@ This is not an exploit. It is a feature being misused.
 
 **Risk**: Token-2022 lets mints be closed via the MintCloseAuthority extension. A closed mint can be recreated at the same address with different extensions.
 
-**Attack**: An attacker creates token accounts while the mint has no extensions. Mint gets closed and reinitialized with NonTransferable or TransferFee. Those old token accounts still work — with the old rules. Soulbound tokens that aren't soulbound. Transfer fees that could brick deposit related flows by causing all transactions to fail. KYC-frozen mints bypassed by accounts created before the freeze was set. Additionally, if the mint’s decimals are changed, it could result in incorrect accounting.
+**Attack**: An attacker creates token accounts while the mint has no extensions. Mint gets closed and reinitialized with NonTransferable or TransferFee. Those old token accounts still work - with the old rules. Soulbound tokens that aren't soulbound. Transfer fees that could brick deposit related flows by causing all transactions to fail. KYC-frozen mints bypassed by accounts created before the freeze was set. Additionally, if the mint’s decimals are changed, it could result in incorrect accounting.
 
 **Prevention**: Checking if a mint currently has no close authority is not enough. You need to verify it was never reinitialized.
 
@@ -474,30 +474,30 @@ This is not an exploit. It is a feature being misused.
 - `ConfidentialTransferFeeAmount.withheld_amount == 0`
 - CPI Guard destination must be the account owner if called via CPI
 
-Miss any one of these and your close instruction reverts. If that close is part of a larger flow — the entire operation fails.
+Miss any one of these and your close instruction reverts. If that close is part of a larger flow - the entire operation fails.
 
 **Prevention**: Use the `.closable()` method on each extension. Don't hand-roll the check.
 
 ---
 
-### Stop Using `transfer` — Use `transfer_checked`
+### Stop Using `transfer` - Use `transfer_checked`
 
 **Risk**: The old `transfer` instruction is deprecated in Token-2022. If the token account has a Transfer Hook or Transfer Fee extension, calling `transfer` instead of `transfer_checked` returns `MintRequiredForTransfer` and your instruction fails silently.
 
 **Prevention**:
 
 ```rust
-// BAD: anchor_spl::token::transfer — breaks with Token-2022 extensions
-// GOOD: anchor_spl::token_interface — handles all Token-2022 extensions
+// BAD: anchor_spl::token::transfer - breaks with Token-2022 extensions
+// GOOD: anchor_spl::token_interface - handles all Token-2022 extensions
 ```
 
-`transfer_checked` requires the mint account and decimals. `transfer_checked_with_fee` adds the expected fee amount. If your Anchor program still imports `anchor_spl::token::transfer` for Token-2022 mints — it's broken. Use `anchor_spl::token_interface` for anything that might touch Token-2022.
+`transfer_checked` requires the mint account and decimals. `transfer_checked_with_fee` adds the expected fee amount. If your Anchor program still imports `anchor_spl::token::transfer` for Token-2022 mints - it's broken. Use `anchor_spl::token_interface` for anything that might touch Token-2022.
 
 ---
 
 ### Transfer Hook Security Surface
 
-**Risk**: Transfer hooks run custom program logic on every transfer. Powerful — and dangerous.
+**Risk**: Transfer hooks run custom program logic on every transfer. Powerful - and dangerous.
 
 **Prevention**: If you're writing a transfer hook and mutating PDA state, validate all three:
 - The mint calling your hook is one you actually support. Otherwise any mint can invoke your program and access your PDAs.
@@ -514,7 +514,7 @@ One missing check = one critical.
 
 **Prevention**: Always verify the bidirectional reference: `mint.metadata_pointer` → metadata address AND `metadata.mint` → mint address. If the pointer is one-directional, the metadata is spoofed.
 
-**Memo Transfer Risk**: If your protocol transfers to user-owned accounts — check if Memo Transfer is enabled on the destination. If it is and you don't prepend a Memo instruction, the transfer reverts. Silent DoS if you're not checking for it.
+**Memo Transfer Risk**: If your protocol transfers to user-owned accounts - check if Memo Transfer is enabled on the destination. If it is and you don't prepend a Memo instruction, the transfer reverts. Silent DoS if you're not checking for it.
 
 ---
 
@@ -522,7 +522,7 @@ One missing check = one critical.
 
 **Risk**: SPL Token accounts are always 165 bytes. Token-2022 accounts vary based on extensions.
 
-**Attack**: Hardcoding 0.00203928 SOL for rent will fail the moment the account needs extension space. If a backend keeper creates token accounts for users and the user controls the space parameter — the keeper overpays rent. Financial loss vector.
+**Attack**: Hardcoding 0.00203928 SOL for rent will fail the moment the account needs extension space. If a backend keeper creates token accounts for users and the user controls the space parameter - the keeper overpays rent. Financial loss vector.
 
 **Prevention**: Use `getMinimumBalanceForRentExemptAccountWithExtensions`. Calculate dynamically. Every time. Don't have keepers create token accounts for users if avoidable.
 
@@ -548,7 +548,7 @@ Vectors beyond the core categories above: composition and CPI hazards, ordering 
 
 ### Unvalidated `remaining_accounts`
 
-**Risk**: `remaining_accounts` bypasses Anchor's `#[derive(Accounts)]` validation entirely — nothing is checked for you.
+**Risk**: `remaining_accounts` bypasses Anchor's `#[derive(Accounts)]` validation entirely - nothing is checked for you.
 
 **Prevention**: For every account you pull from `remaining_accounts`, manually verify owner, discriminator, PDA seeds, and data relationships, and assert the expected account count before iterating.
 
@@ -580,7 +580,7 @@ Vectors beyond the core categories above: composition and CPI hazards, ordering 
 
 ### TOCTOU (Bait-and-Switch)
 
-**Risk**: State read at check-time differs from use-time — e.g. an offer's terms change between when a user reads them and when their acceptance lands.
+**Risk**: State read at check-time differs from use-time - e.g. an offer's terms change between when a user reads them and when their acceptance lands.
 
 **Prevention**: Encode precise parameters into the taking instruction ("accept offer at account X for ≥ 100 SOL"), not vague references to current state. The tx fails rather than executing at unexpected terms.
 
@@ -596,7 +596,7 @@ Vectors beyond the core categories above: composition and CPI hazards, ordering 
 
 ### Donation Attacks
 
-**Risk**: Your instructions are never the only way funds arrive — anyone can transfer tokens to, or add lamports to, your accounts. Inferring balances from raw `token_account.amount` lets an attacker skew your accounting.
+**Risk**: Your instructions are never the only way funds arrive - anyone can transfer tokens to, or add lamports to, your accounts. Inferring balances from raw `token_account.amount` lets an attacker skew your accounting.
 
 **Prevention**: Track deposits with independent internal counters. Handle sudden unexplained balance increases defensively; never derive protocol state from raw account balances.
 
@@ -604,7 +604,7 @@ Vectors beyond the core categories above: composition and CPI hazards, ordering 
 
 ### On-Chain Randomness
 
-**Risk**: Blockchains are deterministic — true on-chain randomness is impossible. Attackers can predict block hashes, manipulate seed account values, and revert transactions with unfavorable outcomes.
+**Risk**: Blockchains are deterministic - true on-chain randomness is impossible. Attackers can predict block hashes, manipulate seed account values, and revert transactions with unfavorable outcomes.
 
 **Prevention**: Use an external verifiable random oracle (e.g. VRF), or design the mechanism to not need randomness at all.
 
@@ -614,7 +614,7 @@ Vectors beyond the core categories above: composition and CPI hazards, ordering 
 
 **Risk**: Every rounding site is a value leak if it rounds the wrong way. Consistent adversarial rounding drains a protocol over many transactions.
 
-**Prevention**: Audit each rounding site and round in the protocol's favor — down on amounts the protocol pays out, up on amounts users owe.
+**Prevention**: Audit each rounding site and round in the protocol's favor - down on amounts the protocol pays out, up on amounts users owe.
 
 ---
 
@@ -622,7 +622,7 @@ Vectors beyond the core categories above: composition and CPI hazards, ordering 
 
 **Risk**: `as` casts silently truncate (e.g. `u64 as u32`), corrupting financial values.
 
-**Prevention**: For narrowing conversions use `TryFrom` / `try_from` and map the error to a program error — `From` / `Into` only exist for widening conversions, so there is no infallible `u64 → u32`. If you must use `as`, prove mathematically that truncation cannot occur for the value's real range.
+**Prevention**: For narrowing conversions use `TryFrom` / `try_from` and map the error to a program error - `From` / `Into` only exist for widening conversions, so there is no infallible `u64 → u32`. If you must use `as`, prove mathematically that truncation cannot occur for the value's real range.
 
 ---
 
@@ -630,7 +630,7 @@ Vectors beyond the core categories above: composition and CPI hazards, ordering 
 
 **Risk**: Composing with an upgradeable external program means its authority can change its behavior out from under you.
 
-**Prevention**: Prefer non-upgradeable versions of dependencies. When calling an upgradeable program, pass the minimum privileges — read-only accounts wherever possible.
+**Prevention**: Prefer non-upgradeable versions of dependencies. When calling an upgradeable program, pass the minimum privileges - read-only accounts wherever possible.
 
 ---
 
@@ -646,13 +646,13 @@ Vectors beyond the core categories above: composition and CPI hazards, ordering 
 
 **Risk**: An observer can insert a transaction just before the victim's. Beyond the obvious trading case, this includes **initialization frontrunning**: an attacker initializes an account at the target address with different settings just before the victim, who then keeps using it thinking it holds their settings.
 
-**Prevention**: Any instruction whose result depends on outside state, or that creates an account at an address someone else could reach first, is a frontrunning surface. Pin expected outcomes into the instruction (see TOCTOU), and don't assume an account you "just initialized" carries your settings — re-check.
+**Prevention**: Any instruction whose result depends on outside state, or that creates an account at an address someone else could reach first, is a frontrunning surface. Pin expected outcomes into the instruction (see TOCTOU), and don't assume an account you "just initialized" carries your settings - re-check.
 
 ---
 
 ### Malicious / Observing RPC
 
-**Risk**: By default a signed transaction goes to an RPC node before it reaches the leader — a mempool-like vantage point. A malicious RPC can observe, delay, or sandwich your transaction (bundling its own buys/sells around yours without touching your signature) for worse execution.
+**Risk**: By default a signed transaction goes to an RPC node before it reaches the leader - a mempool-like vantage point. A malicious RPC can observe, delay, or sandwich your transaction (bundling its own buys/sells around yours without touching your signature) for worse execution.
 
 **Prevention**: Use trusted RPCs (and strong SWQoS nodes for landing). As a program author, assume any instruction can be frontrun/sandwiched and design to minimize the user's downside (slippage bounds, pinned terms).
 
@@ -660,7 +660,7 @@ Vectors beyond the core categories above: composition and CPI hazards, ordering 
 
 ### Stale Account State Around CPIs
 
-**Risk**: Programs work on a deserialized copy of accounts and only write back at instruction end. A CPI sees **on-chain** state, not your working copy — and after a CPI your working copy does **not** reflect the callee's writes unless you reload.
+**Risk**: Programs work on a deserialized copy of accounts and only write back at instruction end. A CPI sees **on-chain** state, not your working copy - and after a CPI your working copy does **not** reflect the callee's writes unless you reload.
 
 **Prevention**: Before a CPI where the callee must read your changes, serialize your writes first. After a CPI that mutates accounts you then read, `reload()` them. Missing either produces silent accounting bugs.
 
@@ -668,7 +668,7 @@ Vectors beyond the core categories above: composition and CPI hazards, ordering 
 
 ### Unsafe Arbitrary Invoke
 
-**Risk**: Programs that invoke a user-supplied program (multisig/DAO proposals, some flashloans, bridges/VMs) pass through the parent call's signatures — including the user's wallet signature — to the callee with both `invoke` and `invoke_signed`.
+**Risk**: Programs that invoke a user-supplied program (multisig/DAO proposals, some flashloans, bridges/VMs) pass through the parent call's signatures - including the user's wallet signature - to the callee with both `invoke` and `invoke_signed`.
 
 **Prevention**: Don't pass accounts you don't want mutated into the CPI at all; when you must, mark them read-only. Block (or tightly restrict) the user supplying your own program as the callee (self-reentrancy) by inspecting the proposed call's program ID and instruction data before executing.
 
@@ -707,43 +707,43 @@ When an AI agent is generating or executing Solana code on the user's behalf:
 
 Each question names the vector section it maps to.
 
-- **Missing Owner Checks** — Can an attacker pass a fake account that passes validation?
-- **Missing Signer Checks** — Can an attacker call this instruction without proper authorization?
-- **Arbitrary CPI Attacks** — Can an attacker substitute a malicious program for CPI targets?
-- **Reinitialization Attacks** — Can an attacker reinitialize an existing account?
-- **PDA Sharing Vulnerabilities** — Can an attacker exploit shared PDAs across users?
-- **Type Cosplay Attacks** — Can an attacker pass an account of a different type with a compatible layout?
-- **Duplicate Mutable Accounts** — Can an attacker pass the same account for multiple parameters?
-- **Revival Attacks** — Can an attacker revive a closed account in the same transaction?
-- **Data Matching Vulnerabilities** — Can an attacker exploit mismatches between stored and provided data?
-- **Transfer Fee Accounting** — Does the protocol correctly handle Token-2022 transfer fees in all accounting paths?
-- **calculate_fee vs calculate_inverse_fee Rounding** — Is the right fee helper used for the direction of the calculation?
-- **Permanent Delegate Authority** — Can an attacker exploit permanent delegate authority to drain token accounts?
-- **Mint Close and Reinitialization Attacks** — Can an attacker close and reinitialize a mint to bypass extension rules?
-- **Token Account Closure Conditions** — Is every extension's closure condition checked before closing a token account?
-- **Stop Using `transfer` — Use `transfer_checked`** — Is the protocol using `transfer_checked` for all Token-2022 token movements?
-- **Transfer Hook Security Surface** — Is the mint's transfer hook program treated as untrusted code in the transfer path?
-- **Metadata Spoofing and Memo Requirements** — Is on-chain metadata trusted for identity, and are destination memo requirements handled?
-- **Don't Hardcode Token Account Rent** — Is token account rent calculated dynamically from the extension set?
-- **Sysvar Spoofing** — Can an attacker pass a fake sysvar account (Clock, Rent, SlotHashes)?
-- **Bump Canonicalization** — Does PDA creation store and validate the canonical bump?
-- **Lamport Griefing (Pre-funded PDA)** — Can an attacker pre-fund a PDA to grief initialization?
-- **Missing Writable / Read-Only Enforcement (Hardening)** — Are accounts that must be read-only protected from being passed as writable?
-- **Unvalidated `remaining_accounts`** — Is every account pulled from `remaining_accounts` manually validated (owner, discriminator, seeds, count)?
-- **Self-Reentrancy (A → A)** — Can a self-CPI observe or corrupt half-updated state?
-- **Log Injection / Spoofing** — Does any critical logic parse program logs instead of events?
-- **Slot / Epoch Boundary Exploitation** — Do any value-bearing transitions hang on slot/epoch boundaries an attacker could game?
-- **TOCTOU (Bait-and-Switch)** — Are taking-instruction terms pinned precisely to prevent bait-and-switch?
-- **Pool Squatting / Graduation Frontrunning** — Can a pool/account be squatted at a predictable derived address before your program creates it?
-- **Donation Attacks** — Does any accounting infer balances from raw token/lamport amounts?
-- **On-Chain Randomness** — Does any mechanism rely on on-chain randomness?
-- **Rounding Direction** — Does every rounding site round in the protocol's favor?
-- **Unchecked Type Casts** — Are there unchecked `as` casts that could truncate financial values?
-- **Upgradeable Dependency Risk** — Does the program compose with an upgradeable external program that could change behavior under it, and are those CPIs given minimum privileges?
-- **`unsafe` Rust Blocks** — Is every `unsafe` block minimal, documented, and sound on alignment/bounds?
-- **Frontrunning (Trading and Initialization)** — Can an instruction be frontrun, including initialization frontrunning of a target address?
-- **Malicious / Observing RPC** — Does the program assume a benign RPC (no sandwich/observation protection for users)?
-- **Stale Account State Around CPIs** — Are accounts reloaded after CPIs, and writes serialized before CPIs that read them?
-- **Unsafe Arbitrary Invoke** — When invoking a user-supplied program, are non-mutated accounts withheld or read-only, and self-reentrancy blocked?
-- **Transient Account Owner Spoofing** — Is any account trusted as a type based only on a point-in-time owner check?
-- **Hidden Backdoors (Trust Minimization)** — Is every author-side rug vector closed — upgrade authority, hard-coded caps the admin cannot exceed, reviewed dependencies, no backdoor paths in test modules, reproducible builds?
+- **Missing Owner Checks** - Can an attacker pass a fake account that passes validation?
+- **Missing Signer Checks** - Can an attacker call this instruction without proper authorization?
+- **Arbitrary CPI Attacks** - Can an attacker substitute a malicious program for CPI targets?
+- **Reinitialization Attacks** - Can an attacker reinitialize an existing account?
+- **PDA Sharing Vulnerabilities** - Can an attacker exploit shared PDAs across users?
+- **Type Cosplay Attacks** - Can an attacker pass an account of a different type with a compatible layout?
+- **Duplicate Mutable Accounts** - Can an attacker pass the same account for multiple parameters?
+- **Revival Attacks** - Can an attacker revive a closed account in the same transaction?
+- **Data Matching Vulnerabilities** - Can an attacker exploit mismatches between stored and provided data?
+- **Transfer Fee Accounting** - Does the protocol correctly handle Token-2022 transfer fees in all accounting paths?
+- **calculate_fee vs calculate_inverse_fee Rounding** - Is the right fee helper used for the direction of the calculation?
+- **Permanent Delegate Authority** - Can an attacker exploit permanent delegate authority to drain token accounts?
+- **Mint Close and Reinitialization Attacks** - Can an attacker close and reinitialize a mint to bypass extension rules?
+- **Token Account Closure Conditions** - Is every extension's closure condition checked before closing a token account?
+- **Stop Using `transfer` - Use `transfer_checked`** - Is the protocol using `transfer_checked` for all Token-2022 token movements?
+- **Transfer Hook Security Surface** - Is the mint's transfer hook program treated as untrusted code in the transfer path?
+- **Metadata Spoofing and Memo Requirements** - Is on-chain metadata trusted for identity, and are destination memo requirements handled?
+- **Don't Hardcode Token Account Rent** - Is token account rent calculated dynamically from the extension set?
+- **Sysvar Spoofing** - Can an attacker pass a fake sysvar account (Clock, Rent, SlotHashes)?
+- **Bump Canonicalization** - Does PDA creation store and validate the canonical bump?
+- **Lamport Griefing (Pre-funded PDA)** - Can an attacker pre-fund a PDA to grief initialization?
+- **Missing Writable / Read-Only Enforcement (Hardening)** - Are accounts that must be read-only protected from being passed as writable?
+- **Unvalidated `remaining_accounts`** - Is every account pulled from `remaining_accounts` manually validated (owner, discriminator, seeds, count)?
+- **Self-Reentrancy (A → A)** - Can a self-CPI observe or corrupt half-updated state?
+- **Log Injection / Spoofing** - Does any critical logic parse program logs instead of events?
+- **Slot / Epoch Boundary Exploitation** - Do any value-bearing transitions hang on slot/epoch boundaries an attacker could game?
+- **TOCTOU (Bait-and-Switch)** - Are taking-instruction terms pinned precisely to prevent bait-and-switch?
+- **Pool Squatting / Graduation Frontrunning** - Can a pool/account be squatted at a predictable derived address before your program creates it?
+- **Donation Attacks** - Does any accounting infer balances from raw token/lamport amounts?
+- **On-Chain Randomness** - Does any mechanism rely on on-chain randomness?
+- **Rounding Direction** - Does every rounding site round in the protocol's favor?
+- **Unchecked Type Casts** - Are there unchecked `as` casts that could truncate financial values?
+- **Upgradeable Dependency Risk** - Does the program compose with an upgradeable external program that could change behavior under it, and are those CPIs given minimum privileges?
+- **`unsafe` Rust Blocks** - Is every `unsafe` block minimal, documented, and sound on alignment/bounds?
+- **Frontrunning (Trading and Initialization)** - Can an instruction be frontrun, including initialization frontrunning of a target address?
+- **Malicious / Observing RPC** - Does the program assume a benign RPC (no sandwich/observation protection for users)?
+- **Stale Account State Around CPIs** - Are accounts reloaded after CPIs, and writes serialized before CPIs that read them?
+- **Unsafe Arbitrary Invoke** - When invoking a user-supplied program, are non-mutated accounts withheld or read-only, and self-reentrancy blocked?
+- **Transient Account Owner Spoofing** - Is any account trusted as a type based only on a point-in-time owner check?
+- **Hidden Backdoors (Trust Minimization)** - Is every author-side rug vector closed - upgrade authority, hard-coded caps the admin cannot exceed, reviewed dependencies, no backdoor paths in test modules, reproducible builds?

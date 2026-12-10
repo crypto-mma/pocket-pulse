@@ -57,7 +57,7 @@ Repo: [anza-xyz/pinocchio](https://github.com/anza-xyz/pinocchio)
 
 ## Pinocchio 0.11 Migration Notes
 
-0.11.0 introduced **mutable `AccountView` references** — APIs that mutate account state now require `&mut`:
+0.11.0 introduced **mutable `AccountView` references** - APIs that mutate account state now require `&mut`:
 
 - `assign`, `close`, and `try_borrow_mut` take `&mut AccountView` (previously `&self` with unsafe `borrow_unchecked_mut`-style interior mutation)
 - `process_instruction` receives `&mut [AccountView]` instead of `&[AccountView]`
@@ -156,7 +156,7 @@ use pinocchio::{
 Define in `src/utils/macros.rs`:
 
 ```rust
-// Runtime length check — returns InvalidInstructionData
+// Runtime length check - returns InvalidInstructionData
 macro_rules! require_len {
     ($data:expr, $len:expr) => {
         if $data.len() < $len {
@@ -165,7 +165,7 @@ macro_rules! require_len {
     };
 }
 
-// Runtime length check — returns InvalidAccountData
+// Runtime length check - returns InvalidAccountData
 macro_rules! require_account_len {
     ($data:expr, $len:expr) => {
         if $data.len() < $len {
@@ -188,7 +188,7 @@ macro_rules! assert_no_padding {
     ($t:ty, $expected:expr) => {
         const _: () = assert!(
             core::mem::size_of::<$t>() == $expected,
-            "struct size mismatch — check for unexpected padding"
+            "struct size mismatch - check for unexpected padding"
         );
     };
 }
@@ -245,7 +245,7 @@ pub trait AccountSerialize: Discriminator + Versioned {
     }
 }
 
-// Marker traits — no methods
+// Marker traits - no methods
 pub trait InstructionAccounts<'a> {}
 
 // Marker trait for data structs; LEN is the expected byte length of instruction data
@@ -511,7 +511,7 @@ assert_no_padding!(Config, Config::DATA_LEN);
 
 ### Explicit Padding and Versioning
 
-Reserve bytes for future fields to avoid breaking account layout changes. Remember: the `discriminator` and `version` bytes live in the 2-byte prefix managed by `AccountSerialize`/`AccountDeserialize` — the struct itself contains only the data payload:
+Reserve bytes for future fields to avoid breaking account layout changes. Remember: the `discriminator` and `version` bytes live in the 2-byte prefix managed by `AccountSerialize`/`AccountDeserialize` - the struct itself contains only the data payload:
 
 ```rust
 #[repr(C)]
@@ -699,7 +699,7 @@ pub fn process_batch(mut accounts: &mut [AccountView], mut data: &[u8]) -> Progr
 
 ### Simple logging
 
-For debug output or non-critical events where truncation is acceptable, use `solana-program-log` (pinocchio's own log module is being removed in favour of this crate — see [anza-xyz/pinocchio#261](https://github.com/anza-xyz/pinocchio/pull/261)):
+For debug output or non-critical events where truncation is acceptable, use `solana-program-log` (pinocchio's own log module is being removed in favour of this crate - see [anza-xyz/pinocchio#261](https://github.com/anza-xyz/pinocchio/pull/261)):
 
 ```rust
 use solana_program_log::log;
@@ -794,7 +794,7 @@ pub mod tests;
 
 See [testing.md](../testing.md) for detailed testing patterns with Mollusk and LiteSVM.
 
-For local network testing and deployment, Surfpool v1.4.0+ auto-detects Pinocchio projects — `surfpool start` scaffolds deployment runbooks for them.
+For local network testing and deployment, Surfpool v1.4.0+ auto-detects Pinocchio projects - `surfpool start` scaffolds deployment runbooks for them.
 
 ## Build & Deployment
 
@@ -832,17 +832,17 @@ cargo update blake3 --precise 1.5.5
 - [ ] Check for duplicate mutable accounts
 
 ### PDA Safety
-- [ ] Derive canonical bump with `find_program_address` at init — never trust user-supplied bumps
+- [ ] Derive canonical bump with `find_program_address` at init - never trust user-supplied bumps
 - [ ] Store canonical bump in account data and validate on every use via `PdaAccount::validate_self`
-- [ ] Only transfer the lamport deficit on init — not the full rent amount (lamport griefing)
+- [ ] Only transfer the lamport deficit on init - not the full rent amount (lamport griefing)
 
 ### Sysvars (Pinocchio has no implicit validation)
-- [ ] Use `Clock::get()?` and `Rent::get()?` — never accept sysvars as passed-in accounts
+- [ ] Use `Clock::get()?` and `Rent::get()?` - never accept sysvars as passed-in accounts
 
 ### Data & Arithmetic
 - [ ] Use `require_len!` before parsing instruction data
 - [ ] Use checked math (`checked_add`, `checked_sub`, etc.)
 
 ### Account Lifecycle
-- [ ] Close accounts with `account.close()` — this transfers ownership back to the system program
+- [ ] Close accounts with `account.close()` - this transfers ownership back to the system program
 - [ ] Discriminator check on every read prevents type cosplay attacks

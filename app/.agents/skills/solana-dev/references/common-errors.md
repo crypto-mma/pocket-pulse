@@ -64,7 +64,7 @@ error[E0635]: unknown feature `proc_macro_span_shrink`
 **Cause:** Anchor 0.30.x uses a `time` crate version incompatible with Rust ≥1.80 ([anchor#3143](https://github.com/coral-xyz/anchor/pull/3143)).
 
 **Solutions:**
-1. **Use AVM** — it auto-selects `rustc 1.79.0` for Anchor < 0.31 ([anchor#3315](https://github.com/coral-xyz/anchor/pull/3315))
+1. **Use AVM** - it auto-selects `rustc 1.79.0` for Anchor < 0.31 ([anchor#3315](https://github.com/coral-xyz/anchor/pull/3315))
 2. **Pin Rust version:**
    ```bash
    rustup install 1.79.0
@@ -433,13 +433,13 @@ const message = await estimateAndSetResourceLimitsFactory(estimateResourceLimits
 );
 ```
 
-The estimate is the exact cost of one simulated run with no margin. Add headroom and round the data size up to the next 32 KiB page — an account created between simulation and send jumps from 0 to at least 64 bytes.
+The estimate is the exact cost of one simulated run with no margin. Add headroom and round the data size up to the next 32 KiB page - an account created between simulation and send jumps from 0 to at least 64 bytes.
 
 ### JSON-RPC error `-32015` / "Transaction version (1) is not supported"
 
 **Cause:** `maxSupportedTransactionVersion` is absent or set to `0` on `getTransaction`, `getBlock`, or `blockSubscribe`. The parameter is a ceiling, not a hint.
 
-**Fix:** Pass the JSON **integer** `1`. On `getBlock` this matters twice over — a single v1 transaction fails the *entire block*, with no partial result. `blockSubscribe` emits `block: null` and stops advancing.
+**Fix:** Pass the JSON **integer** `1`. On `getBlock` this matters twice over - a single v1 transaction fails the *entire block*, with no partial result. `blockSubscribe` emits `block: null` and stops advancing.
 
 ### `Version 1 transactions are not yet supported by rpcTransactionPlanner`
 
@@ -463,7 +463,7 @@ The estimate is the exact cost of one simulated run with no margin. Add headroom
 
 **Cause:** Deriving the budget by scanning instructions for the ComputeBudget program. On v1 those values live in the message config, so the scan finds nothing and reports zero **without erroring**. Over gRPC there is no version gate at all, so nothing signals the problem.
 
-**Fix:** Read `transactionConfig` (JSON-RPC) or `Message.config` (gRPC). Discriminate on `config` presence, never on the `versioned` boolean — it is `true` for both v0 and v1. Bump `yellowstone-grpc-proto` to 12.6.0+, the geyser plugin to 15.1.1+, or `@triton-one/yellowstone-grpc` to 6.0.0+; older stubs drop field 7 silently.
+**Fix:** Read `transactionConfig` (JSON-RPC) or `Message.config` (gRPC). Discriminate on `config` presence, never on the `versioned` boolean - it is `true` for both v0 and v1. Bump `yellowstone-grpc-proto` to 12.6.0+, the geyser plugin to 15.1.1+, or `@triton-one/yellowstone-grpc` to 6.0.0+; older stubs drop field 7 silently.
 
 ---
 
@@ -477,7 +477,7 @@ cause: litesvm.linux-x64-gnu.node: undefined symbol: __isoc23_strtol
 
 **Root cause:** the old LiteSVM 0.5.0 npm binary was compiled against GLIBC 2.38+. The `__isoc23_strtol` symbol was introduced in GLIBC 2.38 (C23 standard functions), so systems with GLIBC < 2.38 (Ubuntu 22.04, Debian 12, etc.) could not load it.
 
-**Verified on:** Debian 12 (GLIBC 2.36) with `litesvm` 0.5.0 — Jan 2026
+**Verified on:** Debian 12 (GLIBC 2.36) with `litesvm` 0.5.0 - Jan 2026
 
 **Solutions:**
 1. **Upgrade `litesvm`** to the current 1.x (1.6.0 as of Oct 2026). Its gnu binaries are cross-built on Ubuntu 22.04 runners, and musl builds (`litesvm-linux-{x64,arm64}-musl`) ship alongside them. Delete `node_modules` and the lockfile entry so the right optional binary is installed.
@@ -519,7 +519,7 @@ Error: Cannot find module './litesvm.linux-x64-gnu.node'
 
 **Root cause:** Solana CLI 2.2.x downloads platform-tools v1.48 (~516MB compressed, ~2GB extracted). On systems with limited root partition space (<3GB free in `~/.cache/solana/`), extraction can fail silently, leaving a corrupted toolchain (e.g., `rust/` directory missing `rustc` binary).
 
-**Verified on:** Debian 12, Solana CLI 2.2.16, root partition 9.7GB with 2.1GB free — Jan 2026
+**Verified on:** Debian 12, Solana CLI 2.2.16, root partition 9.7GB with 2.1GB free - Jan 2026
 
 **Solutions:**
 1. **Run with `--force-tools-install`:**
@@ -559,7 +559,7 @@ WARNING: `@coral-xyz/anchor` version(^0.32.1) and the current CLI version(0.30.1
 
 **Root cause:** Using Anchor CLI 0.30.1 with `anchor-lang = "0.32.1"` in Cargo.toml. The build **succeeds** but prints warnings.
 
-**Verified on:** Debian 12, Anchor CLI 0.30.1 building anchor-lang 0.32.1 — builds and generates IDL correctly — Jan 2026
+**Verified on:** Debian 12, Anchor CLI 0.30.1 building anchor-lang 0.32.1 - builds and generates IDL correctly - Jan 2026
 
 **Impact:** Builds work. IDL generation works. But subtle runtime issues may occur with IDL format differences between 0.30 and 0.32.
 
@@ -608,8 +608,8 @@ Caused by:
 **Why existing repos break:** Projects without a `Cargo.lock` (or with a stale one) resolve to the latest crate versions at build time, pulling in edition2024-requiring releases. This is especially common in CI environments.
 
 **Verified on:**
-- Debian 12, Solana CLI 2.2.16, platform-tools v1.48 — Jan 30, 2026
-- GitHub Actions (ubuntu-latest), Solana stable 3.0.14, Cargo 1.84.0 — Jan 31, 2026
+- Debian 12, Solana CLI 2.2.16, platform-tools v1.48 - Jan 30, 2026
+- GitHub Actions (ubuntu-latest), Solana stable 3.0.14, Cargo 1.84.0 - Jan 31, 2026
 
 ### Solutions
 
@@ -635,7 +635,7 @@ base64ct = "=1.7.3"
 # Force-add if .gitignore excludes it
 git add -f Cargo.lock
 ```
-This is the single most effective prevention — a committed lockfile prevents cargo from resolving to newer breaking versions.
+This is the single most effective prevention - a committed lockfile prevents cargo from resolving to newer breaking versions.
 
 **4. For monorepos with per-project Cargo.lock files (e.g., program-examples):**
 Each Anchor project that has its own `Cargo.toml` outside the workspace needs its own `Cargo.lock`. Generate and pin for each:
@@ -652,7 +652,7 @@ done
 git add -f **/Cargo.lock
 ```
 
-**5. Wait for platform-tools update** — a future platform-tools version will ship a cargo that supports edition2024. Track at [anza-xyz/platform-tools](https://github.com/anza-xyz/platform-tools/releases).
+**5. Wait for platform-tools update** - a future platform-tools version will ship a cargo that supports edition2024. Track at [anza-xyz/platform-tools](https://github.com/anza-xyz/platform-tools/releases).
 
 ### `Could not find specification for target "sbpf-solana-solana"` with `--tools-version`
 ```
@@ -662,7 +662,7 @@ Run `rustc --print target-list` for a list of built-in targets
 
 **Root cause:** Using `cargo build-sbf --tools-version v1.43` with Solana CLI 2.2.16. The CLI generates `--target sbpf-solana-solana` but platform-tools v1.43 only knows older target triples (e.g., `sbf-solana-solana`). The SBPF target rename happened between v1.43 and v1.48.
 
-**Verified on:** Debian 12, Solana CLI 2.2.16 — Jan 30, 2026
+**Verified on:** Debian 12, Solana CLI 2.2.16 - Jan 30, 2026
 
 **Solution:** Don't downgrade platform-tools below your CLI's default version. Use the default tools version (v1.48 for CLI 2.2.16).
 
@@ -677,20 +677,20 @@ Environment: Rust 1.93, Solana CLI 2.2.16, Anchor CLI 0.30.1, Node 22.22.0, GLIB
 | Anchor CLI/crate mismatch | `anchor build` (CLI 0.30.1 / anchor-lang 0.32.1) | ⚠️ PASS with warnings | Builds succeed; prints version mismatch warnings |
 | cargo build-sbf (native) | `cargo build-sbf` on hello-solana, counter, transfer-sol, create-account, checking-accounts | ✅ PASS | All build after platform-tools v1.48 installed correctly |
 | solana-bankrun (GLIBC 2.36) | `npm install solana-bankrun && require('solana-bankrun')` | ✅ PASS | `start` function available, works on GLIBC 2.36 |
-| litesvm npm (GLIBC 2.36) | `npm install litesvm && require('litesvm')` | ❌ FAIL | `undefined symbol: __isoc23_strtol` — requires GLIBC ≥2.38 |
+| litesvm npm (GLIBC 2.36) | `npm install litesvm && require('litesvm')` | ❌ FAIL | `undefined symbol: __isoc23_strtol` - requires GLIBC ≥2.38 |
 | @solana/web3.js CJS | `require('@solana/web3.js')` | ✅ PASS | Keypair, Connection etc. available |
 | @solana/web3.js ESM | `import * as web3 from '@solana/web3.js'` | ✅ PASS | Full ESM support on Node 22 |
 | @solana/kit ESM | `import('@solana/kit')` | ✅ PASS | ESM-only, works on Node 22 |
 | @coral-xyz/anchor CJS | `require('@coral-xyz/anchor')` | ✅ PASS | Program, Provider etc. available |
 | @coral-xyz/anchor ESM | `import * as anchor from '@coral-xyz/anchor'` | ✅ PASS | Full ESM support on Node 22 |
 | IDL generation | `anchor idl build` (from program dir) | ✅ PASS | Generates valid JSON IDL with CLI 0.30.1 |
-| Cargo duplicate deps | `cargo tree -d` on program-examples | ⚠️ INFO | 2295 lines of duplicate deps (ahash, base64, borsh, curve25519-dalek, ed25519-dalek, etc.) — normal for Solana workspace |
+| Cargo duplicate deps | `cargo tree -d` on program-examples | ⚠️ INFO | 2295 lines of duplicate deps (ahash, base64, borsh, curve25519-dalek, ed25519-dalek, etc.) - normal for Solana workspace |
 | Platform tools corruption | `cargo build-sbf` on fresh install | ❌ FAIL then PASS | Initial corruption due to disk space; fixed with `--force-tools-install` on adequate disk |
 
 ### Key Findings
-1. **litesvm 0.5.0 npm was broken on Debian 12** (GLIBC 2.36) — upgrade to litesvm 1.x, which ships cross-built gnu and musl binaries
-2. **solana-bankrun loaded** on GLIBC 2.36, but it is now deprecated — do not adopt it for new work
-3. **Platform-tools v1.48 needs ~2GB disk** for extraction — symlink `~/.cache/solana/` to a larger partition if root is small
-4. **Anchor CLI 0.30.1 successfully builds anchor-lang 0.32.1** — warnings only, no errors
+1. **litesvm 0.5.0 npm was broken on Debian 12** (GLIBC 2.36) - upgrade to litesvm 1.x, which ships cross-built gnu and musl binaries
+2. **solana-bankrun loaded** on GLIBC 2.36, but it is now deprecated - do not adopt it for new work
+3. **Platform-tools v1.48 needs ~2GB disk** for extraction - symlink `~/.cache/solana/` to a larger partition if root is small
+4. **Anchor CLI 0.30.1 successfully builds anchor-lang 0.32.1** - warnings only, no errors
 5. **Node 22 has full ESM+CJS support** for all Solana JS packages tested
 6. **Cargo duplicate dependencies are normal** in Solana monorepos (borsh 0.9/0.10/1.x, curve25519-dalek 3.x/4.x, etc.)

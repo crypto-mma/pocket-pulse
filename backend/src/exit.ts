@@ -1,7 +1,7 @@
 import type { DataSourceMode } from './types.js'
 
 /**
- * "Exit to USDC" — the action an alert should lead to.
+ * "Exit to USDC": the action an alert should lead to.
  *
  * The question this answers is personal: how much of *my* position does selling right now
  * cost me? The USDC a Jupiter route would pay is compared with what the same amount is worth
@@ -135,7 +135,7 @@ export function assessExitQuote(params: {
     plainLanguage = `Selling this size costs you ${costText}. A smaller exit costs less.`
   } else {
     verdict = 'costly'
-    plainLanguage = `Expensive exit: you would receive ${usd(expectedUsdcOut)} for ${params.symbol} worth ${usd(valueAtRef)} at CoinGecko's price — a ${usd(executionCostUsd)} cost. Sell a smaller part.`
+    plainLanguage = `Expensive exit: you would receive ${usd(expectedUsdcOut)} for ${params.symbol} worth ${usd(valueAtRef)} at CoinGecko's price (a ${usd(executionCostUsd)} cost). Sell a smaller part.`
   }
   if (falling) {
     plainLanguage += ` ${params.symbol} is down ${Math.abs(params.change24hPct ?? 0).toFixed(0)}% in 24h, so waiting is a risk too.`

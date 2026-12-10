@@ -1,6 +1,6 @@
 ---
 title: Tokens
-description: How tokens work on Solana — SPL Token vs Token-2022, mints and token accounts, ATAs, authorities, delegation and checked instructions, then how Token-2022 extensions are laid out, initialized and controlled.
+description: How tokens work on Solana - SPL Token vs Token-2022, mints and token accounts, ATAs, authorities, delegation and checked instructions, then how Token-2022 extensions are laid out, initialized and controlled.
 ---
 
 # Tokens

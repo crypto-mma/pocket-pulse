@@ -6,7 +6,7 @@ description: Scaffold, configure, and troubleshoot Solana Mobile apps for Androi
 # Solana Mobile projects
 
 Set up and maintain Solana Mobile apps. The `solana-mobile` CLI does the scaffolding,
-environment checks, and emulator management — prefer it over hand-rolled setup.
+environment checks, and emulator management - prefer it over hand-rolled setup.
 
 Run it without installing:
 
@@ -26,15 +26,15 @@ reuse an older cached version.
 | `emulator` (`emu`) | [Creating and running emulators](#manage-android-emulators) |
 | `localnet` | [A local validator the device can reach](#run-a-local-validator) |
 | `playground` | [Testing a wallet without building an app](#test-a-wallet-without-an-app) |
-| `templates` | Maintaining a template repository — template authors only |
+| `templates` | Maintaining a template repository - template authors only |
 | `webshell` | Wrapping an existing web app in an Android WebView shell |
 
-Every flag of every command: [references/cli.md](references/cli.md). Do not guess at flags —
+Every flag of every command: [references/cli.md](references/cli.md). Do not guess at flags -
 the CLI ships its own help, and `--help` on any command is authoritative.
 
 ## Non-negotiable constraint
 
-**Mobile Wallet Adapter requires a development build. Expo Go will not work** — MWA depends
+**Mobile Wallet Adapter requires a development build. Expo Go will not work** - MWA depends
 on native Android modules that Expo Go does not bundle. If someone reports wallet
 connection failing in Expo Go, that is the cause; there is no workaround, they need
 `expo run:android`.
@@ -84,7 +84,7 @@ these are the templates the CLI maintains most actively.
 
 Reach for `expo-web3js-*` only when the user is deliberately continuing an existing
 `@solana/web3.js` codebase, or asks for it by name. If they ask without a reason, say kit is the
-better starting point before going along with it — a new app on web3.js starts life needing a
+better starting point before going along with it - a new app on web3.js starts life needing a
 migration.
 
 `expo-kit-minimal` is the clearest reference for how the kit pieces fit together, and worth
@@ -101,7 +101,7 @@ reading even when building on a different template.
 | `expo-web3js-minimal` | web3.js | Legacy bare starting point |
 
 Template ids are also accepted in full `gh:solana-mobile/templates/mobile/<name>` form.
-Re-run `--list-templates` rather than trusting this table if a template seems missing — the
+Re-run `--list-templates` rather than trusting this table if a template seems missing - the
 catalog ships with the CLI, not with this skill.
 
 ### After scaffolding
@@ -149,7 +149,7 @@ npx solana-mobile@latest emu create local_phone --device pixel_9
 ### Prepare a fresh emulator
 
 A newly created AVD is not ready for wallet work: it is not running, its first-run dialogs are
-still armed, and it has no wallet app. Boot it tuned, then install one — in that order, since
+still armed, and it has no wallet app. Boot it tuned, then install one - in that order, since
 `device install` needs a booted device to install onto:
 
 ```bash
@@ -158,13 +158,13 @@ npx solana-mobile@latest device install fakewallet
 ```
 
 `--tune` disables the animations, first-run dialogs, lock screen, and notifications that
-otherwise sit on top of the app on a fresh AVD. Tuning is opt-in — `emu start` and
-`emu create --start` apply it only when passed `--tune` — and in that form it is
+otherwise sit on top of the app on a fresh AVD. Tuning is opt-in - `emu start` and
+`emu create --start` apply it only when passed `--tune` - and in that form it is
 non-interactive, which is what makes it the one to reach for in a script. `emu create` takes
 `--start --tune` to do all of this at creation time.
 
 `device install fakewallet` puts the Mobile Wallet Adapter test wallet on the running emulator.
-Without a wallet app, MWA has nothing to hand off to and connect silently does nothing — the
+Without a wallet app, MWA has nothing to hand off to and connect silently does nothing - the
 most common cause of "connect does nothing on the emulator".
 
 Anything gated on the Seeker Genesis Token still needs a real Seeker device; an emulator cannot
@@ -189,7 +189,7 @@ machine is reachable from a USB-connected phone. Prefer it to hand-written `adb 
 `device tune` and `emu tune` apply the same tweaks but differ in two ways, and the second one
 bites in scripts. `device tune` accepts physical devices, takes `--device <serial>` or `--all`,
 and falls back to the only connected device. `emu tune` refuses non-emulator serials, takes the
-AVD name or serial as a positional argument, and opens a picker whenever it is given none — even
+AVD name or serial as a positional argument, and opens a picker whenever it is given none - even
 with exactly one emulator running, and even under `-y`, which skips the tweak prompt and not the
 emulator one. Name the target in anything unattended: `emu tune local_phone -y`.
 
@@ -203,9 +203,9 @@ npx solana-mobile@latest localnet check
 `localnet start` gets a validator serving on the host and forwards its ports to every connected
 device, so the app reaches `localhost:8899` as if the validator ran on the device. It reuses a
 localnet container it already started, attaches to a validator already answering on those ports
-— a native one, needing no Docker at all — and starts a container only when neither is there.
+- a native one, needing no Docker at all - and starts a container only when neither is there.
 `check`
-verifies reachability from each device — which is the question to ask when an app cannot see a
+verifies reachability from each device - which is the question to ask when an app cannot see a
 validator that is plainly running on this machine.
 
 `localnet forward` re-applies the forwards after plugging in a new device, and `logs`, `status`,
@@ -224,26 +224,26 @@ mainnet needs your own `--url` because the public endpoint rejects browser-origi
 
 **Use this to split an app bug from a setup bug.** If the playground cannot sign either, the
 problem is the wallet or the device, not the code being debugged. It needs an MWA wallet
-installed — `device install fakewallet` if there is none.
+installed - `device install fakewallet` if there is none.
 
 ## Reference material
 
-- [references/cli.md](references/cli.md) — every `solana-mobile` command and flag, including
+- [references/cli.md](references/cli.md) - every `solana-mobile` command and flag, including
   `templates` and `webshell`
-- [references/add-to-existing-app.md](references/add-to-existing-app.md) — wiring Solana
+- [references/add-to-existing-app.md](references/add-to-existing-app.md) - wiring Solana
   into an Expo app that already exists: crypto polyfill, providers, dependencies
-- [references/troubleshooting.md](references/troubleshooting.md) — build, polyfill, and
+- [references/troubleshooting.md](references/troubleshooting.md) - build, polyfill, and
   emulator failures with known causes
 
 ## Related skills
 
-- `solana-mobile-wallet` — connecting wallets, signing, sending transactions
-- `solana-mobile-publishing` — signing a release APK and shipping to the dApp Store
-- `seeker-genesis-token` — verifying Seeker device ownership
-- `seeker-domains` — `.skr` domain name resolution
+- `solana-mobile-wallet` - connecting wallets, signing, sending transactions
+- `solana-mobile-publishing` - signing a release APK and shipping to the dApp Store
+- `seeker-genesis-token` - verifying Seeker device ownership
+- `seeker-domains` - `.skr` domain name resolution
 
-For general non-mobile Solana work — Anchor or Pinocchio programs, Codama client generation,
-testing, security review — use the Solana Foundation's `solana-dev` skill instead. `create`
+For general non-mobile Solana work - Anchor or Pinocchio programs, Codama client generation,
+testing, security review - use the Solana Foundation's `solana-dev` skill instead. `create`
 installs it into `.agents/skills/solana-dev/`, so a scaffolded project already has it.
 
 ## Links

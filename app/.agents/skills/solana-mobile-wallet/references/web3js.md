@@ -1,8 +1,8 @@
 # Legacy web3.js stack reference
 
 **Only use this file when the project's Solana client is already `@solana/web3.js`, or the user
-asked for it directly.** Anything else — a new app, a project with no Solana client yet, a kit
-project gaining a wallet feature — belongs on kit. See [kit.md](kit.md).
+asked for it directly.** Anything else - a new app, a project with no Solana client yet, a kit
+project gaining a wallet feature - belongs on kit. See [kit.md](kit.md).
 
 Being here is not a reason to migrate mid-task either. Match what the project has, ship the
 feature, and raise migration separately if it looks worthwhile. The
@@ -71,7 +71,7 @@ const { account, connect, disconnect, connection, signAndSendTransaction } = use
 | `accounts` | `Account[] \| null` | |
 | `connect` | `() => Promise<Account>` | |
 | `disconnect` | `() => Promise<void>` | |
-| `connection` | `Connection` | web3.js connection — kit exposes `client` instead |
+| `connection` | `Connection` | web3.js connection - kit exposes `client` instead |
 | `signAndSendTransaction` | `(tx, minContextSlot: number) => Promise<TransactionSignature>` | Second argument required; the signature is a base58 string, not bytes |
 | `signTransaction` | `(tx) => Promise<tx>` | Sign without broadcasting |
 | `signMessage` | `(msg: Uint8Array) => Promise<Uint8Array>` | |
@@ -106,7 +106,7 @@ export function ConnectButton() {
       if (account) await disconnect()
       else await connect()
     } catch (error) {
-      // Dismissing the wallet picker lands here — a normal outcome, not a crash.
+      // Dismissing the wallet picker lands here - a normal outcome, not a crash.
       console.error(error)
     }
   }
@@ -169,12 +169,12 @@ Points that matter:
 - **Submission is not confirmation, and a resolved `confirmTransaction` is not a success.**
   `signAndSendTransaction` returns once the wallet has submitted. `confirmTransaction` resolves
   with `RpcResponseAndContext<SignatureResult>` and only rejects on timeout or block-height
-  expiry — a transaction that landed and then failed resolves normally with `value.err` set.
+  expiry - a transaction that landed and then failed resolves normally with `value.err` set.
   Confirm against the same blockhash and `lastValidBlockHeight` the transaction was signed with,
   then check `value.err`, or a failed transfer reads as a completed one.
 - **`signAndSendTransaction` needs `minContextSlot`.** Use
   `getLatestBlockhashAndContext()` rather than `getLatestBlockhash()` so you get the
-  blockhash and its slot from one call — the two must agree or the wallet rejects the
+  blockhash and its slot from one call - the two must agree or the wallet rejects the
   payload.
 - **Use the hook's `connection`.** Constructing `new Connection(...)` separately gives you a
   client pointed at a possibly different cluster than the wallet authorized against.
@@ -202,12 +202,12 @@ Avoid `btoa(String.fromCharCode(...bytes))`. Spreading a large array into argume
 
 `signIn` behaves the same here as on kit: it authorizes and proves wallet ownership in one round
 trip. The payload and the rules around it are identical across both stacks, so
-[kit.md](kit.md#sign-in-with-solana) is the full account — only the imports differ.
+[kit.md](kit.md#sign-in-with-solana) is the full account - only the imports differ.
 
 The part that does not change with the stack: **as soon as a backend grants anything based on
 the result, the minimal payload is not enough.** Without a server-issued, single-use `nonce` the
 signature is replayable, and without a `domain` it could have been farmed by another site. Build
-the full payload — `domain`, `nonce`, `issuedAt`, `expirationTime`, `uri`, `version` — and
+the full payload - `domain`, `nonce`, `issuedAt`, `expirationTime`, `uri`, `version` - and
 verify the signature server-side against the address that signed. The `seeker-genesis-token`
 skill covers the verification half.
 
@@ -225,7 +225,7 @@ Worth doing when you touch this code substantially. The rough shape:
    falling back to kit's `pipe` builders where you need fee-payer or lifetime control.
 5. `account.address` becomes a branded string rather than a `PublicKey`, so drop the
    `.toString()` calls. Stop using `account.publicKey`, which is deprecated here too.
-6. Lamport values become `bigint`. Audit every arithmetic site — mixing `bigint` and `number`
+6. Lamport values become `bigint`. Audit every arithmetic site - mixing `bigint` and `number`
    throws at runtime rather than coercing, so this is where a sloppy migration breaks.
 
 See [kit.md](kit.md) for the target shapes, and

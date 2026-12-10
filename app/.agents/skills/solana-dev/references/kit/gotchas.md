@@ -9,12 +9,12 @@ Common type errors and runtime pitfalls with their fixes.
 
 ## Plugin Client Gotchas
 
-### Plugin Ordering — Type Error
+### Plugin Ordering - Type Error
 
 **Cause:** Plugins installed before their dependencies. `solanaRpc` / `solanaLocalRpc` / `solanaDevnetRpc` / `litesvm` all require a `payer` to be installed first; low-level `rpcTransactionPlanner` / `rpcTransactionPlanExecutor` require `rpc` and `payer`.
 
 ```ts
-// ❌ Type error — solanaRpc requires payer
+// ❌ Type error - solanaRpc requires payer
 createClient()
   .use(solanaRpc({ rpcUrl: url }))
   .use(signer(mySigner));
@@ -30,7 +30,7 @@ createClient()
 **Cause:** Some plugins (e.g., `signerFromFile`, `generatedSigner`, `generatedSignerWithSol`) are async, and `.use()` automatically threads the promise through the chain.
 
 ```ts
-// ❌ Runtime error — client is a Promise, not a client
+// ❌ Runtime error - client is a Promise, not a client
 const client = createClient()
   .use(signerFromFile('./id.json'))
   .use(solanaLocalRpc());
@@ -84,7 +84,7 @@ assertIsTransactionMessageWithBlockhashLifetime(message);
 **Cause:** Fee payer set as address, not signer.
 
 ```ts
-// ❌ Type error — fee payer is address only
+// ❌ Type error - fee payer is address only
 setTransactionMessageFeePayer(address, message);
 
 // ✅ Fix: Use signer version
@@ -175,7 +175,7 @@ const decoded = decodeAccount(account, decoder);
 
 ### Blockhash expired after CU estimation
 
-**Cause:** Simulation takes time, blockhash ages out. Only applies to manual pipeline — plugin clients handle this automatically.
+**Cause:** Simulation takes time, blockhash ages out. Only applies to manual pipeline - plugin clients handle this automatically.
 
 ```ts
 // ❌ Blockhash may expire
@@ -198,7 +198,7 @@ await signAndSendTransactionMessageWithSigners(message);
 ```ts
 const account = await fetchEncodedAccount(rpc, address);
 if (!account.exists) {
-  // Handle missing account — may need to create it first
+  // Handle missing account - may need to create it first
 }
 ```
 
@@ -213,7 +213,7 @@ Full reference: [transactions-v1.md](../transactions-v1.md).
 **Cause:** `transactionConfig.version` defaults to `0` when omitted. The version is a property of the client assembly, not of `sendTransaction`.
 
 ```ts
-// ❌ Plans version 0 — 1232-byte limit, ComputeBudget instructions
+// ❌ Plans version 0 - 1232-byte limit, ComputeBudget instructions
 createClient().use(signer(s)).use(solanaRpc({ rpcUrl }));
 
 // ✅ Fix: say so on the RPC (or litesvm) plugin
@@ -254,7 +254,7 @@ pnpm add @solana/kit@^8.0.0
 **Cause:** Unset v1 config fields budget **zero**, not a default. Only `heapSize` falls back (32 KiB).
 
 ```ts
-// ❌ Zero CU and zero loaded-accounts bytes — cannot run
+// ❌ Zero CU and zero loaded-accounts bytes - cannot run
 createTransactionMessage({ version: 1 });
 // ❌ Same failure through a plugin client that was told not to estimate
 solanaRpc({ rpcUrl, transactionConfig: { version: 1, estimateResourceLimits: false } });
@@ -267,7 +267,7 @@ const message = await estimateAndSetResourceLimitsFactory(estimateResourceLimits
 );
 ```
 
-The estimate has no margin, and an account created between simulation and send is a step change from 0 to 64+ bytes — add headroom, rounding data size up to the next 32 KiB page.
+The estimate has no margin, and an account created between simulation and send is a step change from 0 to 64+ bytes - add headroom, rounding data size up to the next 32 KiB page.
 
 ### `setTransactionMessageComputeUnitPrice` type error on a v1 message
 
@@ -281,7 +281,7 @@ setTransactionMessageComputeUnitPrice(250_000n, v1Message);
 setTransactionMessagePriorityFeeLamports(5_000n, v1Message);
 ```
 
-`setTransactionMessageConfig` is the mirror image — v1-only, rejected on legacy/v0.
+`setTransactionMessageConfig` is the mirror image - v1-only, rejected on legacy/v0.
 
 ### Priority fee or CU limit reads as 0 for some transactions
 
@@ -293,7 +293,7 @@ getTransactionMessageComputeUnitLimit(message);            // any version
 getTransactionMessagePriorityFeeLamports(v1Message);       // v1 only
 ```
 
-Over gRPC, discriminate on `Message.config` presence — never on the `versioned` boolean, which is `true` for both v0 and v1.
+Over gRPC, discriminate on `Message.config` presence - never on the `versioned` boolean, which is `true` for both v0 and v1.
 
 ---
 
@@ -317,6 +317,6 @@ Over gRPC, discriminate on `Message.config` presence — never on the `versioned
 | RPC URL wrapper issues | Use raw URL strings instead of `devnet()`/`mainnet()` |
 | `version: 1` throws on plugin client | Build v1 with the manual `pipe()` and `@solana/kit` 8 |
 | `createTransactionMessage({ version: 1 })` type error | Upgrade to `@solana/kit` 8.0.0+ |
-| v1 `MaxLoadedAccountsDataSizeExceeded` | Unset v1 limits are **zero** — set CU limit and loaded-accounts size explicitly |
+| v1 `MaxLoadedAccountsDataSizeExceeded` | Unset v1 limits are **zero** - set CU limit and loaded-accounts size explicitly |
 | `setTransactionMessageComputeUnitPrice` rejected on v1 | Use `setTransactionMessagePriorityFeeLamports` (total lamports, not per-CU) |
 | Priority fee / CU limit reads as 0 | v1 keeps them in `message.config`, not ComputeBudget instructions |

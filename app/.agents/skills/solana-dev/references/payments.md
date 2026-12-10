@@ -16,7 +16,7 @@ Use this guidance when the user asks about:
 Build payment flows directly on `@solana/kit` + `@solana-program/*`:
 
 - SOL transfers: `getTransferSolInstruction` from `@solana-program/system`
-- Token transfers: the `tokenProgram()` plugin from `@solana-program/token` (`client.token` — `transferToATA` auto-derives and creates the recipient ATA)
+- Token transfers: the `tokenProgram()` plugin from `@solana-program/token` (`client.token` - `transferToATA` auto-derives and creates the recipient ATA)
 - Payment correlation: attach a memo (`@solana-program/memo`) or a unique reference account to locate settlement for an order. Neither prevents a second transfer in a separately signed transaction.
 - Confirmation: track signature status to the commitment level your UX needs (`confirmed` for UI feedback, `finalized` for irreversible fulfillment)
 
@@ -40,7 +40,7 @@ Use Kora when users shouldn't need SOL: sponsored fees, fees paid in USDC or ano
 - Confirm settlement by querying chain state, not by trusting client-side callbacks.
 - Handle partial failures gracefully (transaction sent but not confirmed).
 - Provide clear error messages for common failure modes (insufficient balance, rejected signature).
-- Test settlement logic against Surfpool — set up buyer/merchant token accounts with `surfnet_setTokenAccount` and assert post-transaction balances (see [testing.md](testing.md)).
+- Test settlement logic against Surfpool - set up buyer/merchant token accounts with `surfnet_setTokenAccount` and assert post-transaction balances (see [testing.md](testing.md)).
 
 ## References
 

@@ -20,7 +20,7 @@ description: A testing pyramid for Solana programs using LiteSVM and Mollusk for
 ## Testing Pyramid
 
 1. **Unit tests (fast, in-process)**: LiteSVM or Mollusk
-2. **Integration tests (realistic state, full RPC)**: Surfpool — CLI-spawned or embedded via the `@solana/surfpool` SDK
+2. **Integration tests (realistic state, full RPC)**: Surfpool - CLI-spawned or embedded via the `@solana/surfpool` SDK
 3. **Cluster smoke tests**: devnet/testnet/mainnet as needed
 
 Surfpool is the centerpiece for integration testing: sub-second startup, lazy mainnet forking, 26 `surfnet_*` cheatcodes, transaction profiling, and an embeddable SDK so tests need no external daemon.
@@ -77,7 +77,7 @@ Upgrading from 0.14: 0.17 removes `LiteSVM::get_feature_set` and the `internal-t
 
 ### TypeScript Setup (Kit litesvm plugin)
 
-Use `@solana/kit` (8.x) with the LiteSVM plugin — the same client API as production code, backed by an in-process SVM instead of an RPC:
+Use `@solana/kit` (8.x) with the LiteSVM plugin - the same client API as production code, backed by an in-process SVM instead of an RPC:
 
 ```bash
 npm i --save-dev litesvm @solana/kit-plugin-litesvm @solana/kit-plugin-signer
@@ -91,7 +91,7 @@ import { airdropSigner, generatedSigner } from '@solana/kit-plugin-signer';
 import { getTransferSolInstruction } from '@solana-program/system';
 
 const client = await createClient()
-    .use(generatedSigner())      // async — await the final client
+    .use(generatedSigner())      // async - await the final client
     .use(litesvm())
     .use(airdropSigner(lamports(1_000_000_000n)));
 
@@ -106,7 +106,7 @@ const ix = getTransferSolInstruction({
 await client.sendTransaction([ix]);
 ```
 
-Do not use `@solana/web3.js` v1-style imports (`Connection`, `PublicKey`) in new test code — Kit is the standard client.
+Do not use `@solana/web3.js` v1-style imports (`Connection`, `PublicKey`) in new test code - Kit is the standard client.
 
 ### Advanced LiteSVM Features (Rust)
 
@@ -233,7 +233,7 @@ MolluskComputeUnitBencher::new(mollusk)
 
 ## Integration Tests: Surfpool
 
-Surfpool (repo: [solana-foundation/surfpool](https://github.com/solana-foundation/surfpool), docs: [docs.surfpool.run](https://docs.surfpool.run)) provides a local surfnet — a drop-in replacement for `solana-test-validator` with lazy mainnet forking and 26 cheatcode RPC methods.
+Surfpool (repo: [solana-foundation/surfpool](https://github.com/solana-foundation/surfpool), docs: [docs.surfpool.run](https://docs.surfpool.run)) provides a local surfnet - a drop-in replacement for `solana-test-validator` with lazy mainnet forking and 26 cheatcode RPC methods.
 
 ### When to Use Surfpool
 
@@ -253,16 +253,16 @@ curl -sL https://run.surfpool.run/ | bash
 surfpool update
 ```
 
-> **Warning:** Never run `cargo install surfpool` — the crates.io name is squatted by an unrelated crate. To build from source, clone the repo and run `cargo surfpool-install`. The `txtx/taps` Homebrew tap is stale (pinned to v1.0.0); don't use it.
+> **Warning:** Never run `cargo install surfpool` - the crates.io name is squatted by an unrelated crate. To build from source, clone the repo and run `cargo surfpool-install`. The `txtx/taps` Homebrew tap is stale (pinned to v1.0.0); don't use it.
 
 ### Two Ways to Run
 
 1. **CLI-spawned**: `NO_DNA=1 surfpool start` (or `--ci --daemon` in CI). Tests connect to `http://127.0.0.1:8899`.
-2. **Embedded SDK** (v1.2.0+): run a full surfnet in-process from the test file itself — no daemon, no port conflicts (dynamic ports). npm: `@solana/surfpool` (1.6.1); Rust: `surfpool-sdk = "1.6.1"`.
+2. **Embedded SDK** (v1.2.0+): run a full surfnet in-process from the test file itself - no daemon, no port conflicts (dynamic ports). npm: `@solana/surfpool` (1.6.1); Rust: `surfpool-sdk = "1.6.1"`.
 
 Prefer the embedded SDK for test suites: each suite owns its surfnet lifecycle and CI needs no service orchestration.
 
-In TypeScript, reach for the **Kit plugin** at `@solana/surfpool/kit` rather than driving the `Surfnet` class by hand. One `.use(surfpool())` boots the surfnet, wires a pre-funded payer and the full RPC stack, and installs a typed `client.cheatcodes` RPC — no hand-rolled JSON-RPC helper.
+In TypeScript, reach for the **Kit plugin** at `@solana/surfpool/kit` rather than driving the `Surfnet` class by hand. One `.use(surfpool())` boots the surfnet, wires a pre-funded payer and the full RPC stack, and installs a typed `client.cheatcodes` RPC - no hand-rolled JSON-RPC helper.
 
 ### Full Example: Kit + Embedded Surfpool (vitest)
 
@@ -292,7 +292,7 @@ import { getTransferSolInstruction } from '@solana-program/system';
 const USDC_MINT = address('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v');
 
 // Embedded surfnet on dynamic ports, pre-funded payer, typed cheatcodes.
-// Async in embedded mode — await the chain.
+// Async in embedded mode - await the chain.
 const client = await createClient().use(surfpool());
 
 afterAll(() => client.surfnet.stop());       // idempotent graceful shutdown
@@ -360,11 +360,11 @@ describe('deposit flow', () => {
 
 Notes:
 - Cheatcode method names drop the `surfnet_` prefix and responses come back unwrapped from their `{ context, value }` envelope. Integers parse as `bigint`, so `u64` values survive past 2^53.
-- `client.surfnet.stop()` is idempotent — always wire it into `afterAll` so failed runs don't leak processes. Nothing disposes a module-scoped client for you.
-- Pass `surfpool({ rpcUrl })` to attach to an already-running `surfpool start` instead of booting one — that form is synchronous and needs a `payer` already on the client.
+- `client.surfnet.stop()` is idempotent - always wire it into `afterAll` so failed runs don't leak processes. Nothing disposes a module-scoped client for you.
+- Pass `surfpool({ rpcUrl })` to attach to an already-running `surfpool start` instead of booting one - that form is synchronous and needs a `payer` already on the client.
 - npm package `@solana/surfpool` ships native binaries (napi-rs) for macOS x64/arm64 and Linux x64 GNU. Embedded mode needs one; attach mode does not.
 
-Full plugin reference — entry points, configuration, attach mode, codec-based account seeding: [surfpool/kit-plugin.md](surfpool/kit-plugin.md).
+Full plugin reference - entry points, configuration, attach mode, codec-based account seeding: [surfpool/kit-plugin.md](surfpool/kit-plugin.md).
 
 Rust equivalent with `surfpool-sdk`:
 
@@ -379,7 +379,7 @@ let surfnet = Surfnet::builder()
 
 ### Mainnet-Fork Testing
 
-`surfpool start` forks mainnet by default — any account or program your test touches is lazily fetched from the remote RPC and cached locally. No `--clone` lists.
+`surfpool start` forks mainnet by default - any account or program your test touches is lazily fetched from the remote RPC and cached locally. No `--clone` lists.
 
 ```bash
 NO_DNA=1 surfpool start                       # mainnet fork (default)
@@ -390,7 +390,7 @@ NO_DNA=1 surfpool start --rpc-url https://my-rpc-provider.com
 - **Live accounts**: `surfnet_streamAccount` re-fetches an account from the remote on every access (pass `{"includeOwnedAccounts": true}` to cascade); `surfnet_streamAccounts` registers several at once; `surfnet_offlineAccount` pins an account so it is never re-fetched.
 - **Oracle/protocol scenarios**: `surfnet_registerScenario` schedules account overrides on a slot timeline using built-in templates (Pyth, Switchboard, Raydium, Kamino, Drift, ...). Example: set BTC/USD to $67,500 with template `pyth_btcusd` and values `{"price_message.price_value": 67500}`. Use `fetchBeforeUse` on an override to refresh from the live feed before applying deltas.
 - **Snapshots**: `surfnet_exportSnapshot` (with sysvar/feature-gate filters since v1.4.0) captures forked state to JSON; reload deterministically with `surfpool start --snapshot ./snap.json`.
-- **Snapshot → offline unit-test fixtures**: with `{"scope": {"preTransaction": "<signature>"}}`, `surfnet_exportSnapshot` returns the state of every account a transaction touched *as it was before execution*. Run the flow once against a fork, export the pre-state, and load those accounts into LiteSVM/Mollusk to replay the instruction as a deterministic, offline unit test — see [surfpool/cheatcodes.md](surfpool/cheatcodes.md#surfnet_exportsnapshot).
+- **Snapshot → offline unit-test fixtures**: with `{"scope": {"preTransaction": "<signature>"}}`, `surfnet_exportSnapshot` returns the state of every account a transaction touched *as it was before execution*. Run the flow once against a fork, export the pre-state, and load those accounts into LiteSVM/Mollusk to replay the instruction as a deterministic, offline unit test - see [surfpool/cheatcodes.md](surfpool/cheatcodes.md#surfnet_exportsnapshot).
 
 ### Anchor Projects
 
@@ -404,15 +404,15 @@ NO_DNA=1 surfpool start --legacy-anchor-compatibility --anchor-test-config-path 
 
 ## Cluster Smoke Tests
 
-Keep a small suite that runs against devnet before releases: deploy, exercise one happy path per instruction, verify explorer-visible effects. Use Kit with `solanaRpc({ rpcUrl })` pointed at devnet and a funded keypair via `signerFromFile('~/.config/solana/id.json')`. These are slow and flaky by nature — never gate PRs on them.
+Keep a small suite that runs against devnet before releases: deploy, exercise one happy path per instruction, verify explorer-visible effects. Use Kit with `solanaRpc({ rpcUrl })` pointed at devnet and a funded keypair via `signerFromFile('~/.config/solana/id.json')`. These are slow and flaky by nature - never gate PRs on them.
 
 ## Fuzz Testing
 
-Fuzzing generates large volumes of randomized inputs and programmatically asserts the program still behaves correctly — surfacing edge cases, logic errors, and economic attack vectors that hand-written tests miss. Solana programs take two input surfaces: **instruction data** (easy to vary within constraints) and **accounts** (the hard part — you must synthesize valid account structures with varied ownership, balances, and data layouts).
+Fuzzing generates large volumes of randomized inputs and programmatically asserts the program still behaves correctly - surfacing edge cases, logic errors, and economic attack vectors that hand-written tests miss. Solana programs take two input surfaces: **instruction data** (easy to vary within constraints) and **accounts** (the hard part - you must synthesize valid account structures with varied ownership, balances, and data layouts).
 
-- **[Trident](https://ackee.xyz/trident/docs/latest/)** (Ackee) — the dedicated Solana fuzzing framework: generates instruction sequences targeting potential vulnerabilities, with account-state modeling built in. Start here for program-level fuzzing.
-- **[Crucible](https://github.com/asymmetric-research/crucible)** (Asymmetric Research) — High-performance Solana Program Fuzzer written in Rust with LibAFL/LiteSVM backend with sBPF edge coverage and state coverage.
-- **libFuzzer** via [`cargo-fuzz`](https://rust-fuzz.github.io/book/cargo-fuzz.html) — coverage-guided, mutation-based fuzzing for Rust functions without the full Solana runtime. Good for pure helpers (math, parsing); `cargo fuzz init` generates targets that link `libfuzzer-sys` directly, no C shim required.
+- **[Trident](https://ackee.xyz/trident/docs/latest/)** (Ackee) - the dedicated Solana fuzzing framework: generates instruction sequences targeting potential vulnerabilities, with account-state modeling built in. Start here for program-level fuzzing.
+- **[Crucible](https://github.com/asymmetric-research/crucible)** (Asymmetric Research) - High-performance Solana Program Fuzzer written in Rust with LibAFL/LiteSVM backend with sBPF edge coverage and state coverage.
+- **libFuzzer** via [`cargo-fuzz`](https://rust-fuzz.github.io/book/cargo-fuzz.html) - coverage-guided, mutation-based fuzzing for Rust functions without the full Solana runtime. Good for pure helpers (math, parsing); `cargo fuzz init` generates targets that link `libfuzzer-sys` directly, no C shim required.
 
 Most effective setups combine **coverage-guided** fuzzing (prioritize inputs hitting untested paths) with **transaction-sequence** fuzzing (chains of instructions mirroring real user flows). Start with one critical instruction type and expand; even an overnight run often finds edge cases manual tests missed.
 
@@ -436,8 +436,8 @@ tests/
 
 Two options:
 
-1. **Embedded SDK (preferred)** — no daemon to manage; `vitest` runs `Surfnet.start()` per suite on dynamic ports.
-2. **CLI daemon** — `NO_DNA=1 surfpool start --ci --daemon` (`--ci` disables TUI, Studio, profiling, and logs; `--daemon` is Linux-only).
+1. **Embedded SDK (preferred)** - no daemon to manage; `vitest` runs `Surfnet.start()` per suite on dynamic ports.
+2. **CLI daemon** - `NO_DNA=1 surfpool start --ci --daemon` (`--ci` disables TUI, Studio, profiling, and logs; `--daemon` is Linux-only).
 
 Run surfpool-backed suites serially. The solana-foundation/pay-kit pattern uses a dedicated vitest config:
 
@@ -465,7 +465,7 @@ jobs:
       - name: Run unit tests
         run: cargo test-sbf
 
-  # Embedded SDK: @solana/surfpool ships its own native binaries —
+  # Embedded SDK: @solana/surfpool ships its own native binaries -
   # no Surfpool CLI install step needed.
   integration-tests:
     runs-on: ubuntu-latest
@@ -491,7 +491,7 @@ Always prefix agent-run surfpool commands with `NO_DNA=1` (see [no-dna.org](http
 
 ## Best Practices
 
-- Keep unit tests (LiteSVM/Mollusk) as the default CI gate — fast feedback
+- Keep unit tests (LiteSVM/Mollusk) as the default CI gate - fast feedback
 - Use the embedded `@solana/surfpool` SDK for integration suites; reserve the CLI daemon for local dev with Studio
 - Set up state with cheatcodes (`surfnet_setAccount`, `surfnet_setTokenAccount`) instead of long funding/minting transaction sequences
 - Use `surfnet_timeTravel` + `surfnet_pauseClock` for deterministic time-dependent tests

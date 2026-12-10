@@ -50,14 +50,14 @@ export function computeShieldScore(input: ShieldScoreInput): ShieldScoreOutput {
       key: 'mint_authority',
       label: 'Mint Authority',
       status: 'warn',
-      detail: 'Active mint authority — supply can still be minted.',
+      detail: 'Active mint authority: supply can still be minted.',
     })
   } else if (input.mintAuthority === 'no') {
     signals.push({
       key: 'mint_authority',
       label: 'Mint Authority',
       status: 'safe',
-      detail: 'Mint authority revoked — fixed supply.',
+      detail: 'Mint authority revoked: fixed supply.',
     })
   } else {
     score -= 5
@@ -75,14 +75,14 @@ export function computeShieldScore(input: ShieldScoreInput): ShieldScoreOutput {
       key: 'freeze_authority',
       label: 'Freeze Authority',
       status: 'danger',
-      detail: 'Active freeze authority — holder accounts can be frozen.',
+      detail: 'Active freeze authority: holder accounts can be frozen.',
     })
   } else if (input.freezeAuthority === 'no') {
     signals.push({
       key: 'freeze_authority',
       label: 'Freeze Authority',
       status: 'safe',
-      detail: 'Freeze authority revoked — accounts cannot be frozen.',
+      detail: 'Freeze authority revoked: accounts cannot be frozen.',
     })
   } else {
     score -= 5
@@ -101,7 +101,7 @@ export function computeShieldScore(input: ShieldScoreInput): ShieldScoreOutput {
         key: 'whale_concentration',
         label: 'Top 10 Concentration',
         status: 'danger',
-        detail: `Top 10 holders control ${input.top10Pct.toFixed(1)}% — high whale drain risk.`,
+        detail: `Top 10 holders control ${input.top10Pct.toFixed(1)}%: high whale drain risk.`,
       })
     } else if (input.top10Pct >= 45) {
       score -= 12
@@ -109,14 +109,14 @@ export function computeShieldScore(input: ShieldScoreInput): ShieldScoreOutput {
         key: 'whale_concentration',
         label: 'Top 10 Concentration',
         status: 'warn',
-        detail: `Top 10 holders control ${input.top10Pct.toFixed(1)}% — watch whale movements.`,
+        detail: `Top 10 holders control ${input.top10Pct.toFixed(1)}%: watch whale movements.`,
       })
     } else {
       signals.push({
         key: 'whale_concentration',
         label: 'Top 10 Concentration',
         status: 'safe',
-        detail: `Top 10 holders control ${input.top10Pct.toFixed(1)}% — well distributed.`,
+        detail: `Top 10 holders control ${input.top10Pct.toFixed(1)}%: well distributed.`,
       })
     }
   } else {
@@ -135,7 +135,7 @@ export function computeShieldScore(input: ShieldScoreInput): ShieldScoreOutput {
         key: 'liquidity',
         label: 'Pool Liquidity',
         status: 'danger',
-        detail: `Thin liquidity ($${Math.round(input.liquidityUsd).toLocaleString()}) — high slippage risk.`,
+        detail: `Thin liquidity ($${Math.round(input.liquidityUsd).toLocaleString()}): high slippage risk.`,
       })
     } else if (input.liquidityUsd < 250_000) {
       score -= 10
@@ -162,7 +162,7 @@ export function computeShieldScore(input: ShieldScoreInput): ShieldScoreOutput {
         key: 'gt_score',
         label: 'CoinGecko GT Score',
         status: 'danger',
-        detail: `GT Score ${input.gtScore.toFixed(1)}/100 — elevated risk.`,
+        detail: `GT Score ${input.gtScore.toFixed(1)}/100: elevated risk.`,
       })
     } else if (input.gtScore < 70) {
       score -= 5
@@ -170,14 +170,14 @@ export function computeShieldScore(input: ShieldScoreInput): ShieldScoreOutput {
         key: 'gt_score',
         label: 'CoinGecko GT Score',
         status: 'warn',
-        detail: `GT Score ${input.gtScore.toFixed(1)}/100 — moderate trust.`,
+        detail: `GT Score ${input.gtScore.toFixed(1)}/100: moderate trust.`,
       })
     } else {
       signals.push({
         key: 'gt_score',
         label: 'CoinGecko GT Score',
         status: 'safe',
-        detail: `GT Score ${input.gtScore.toFixed(1)}/100 — strong on-chain trust.`,
+        detail: `GT Score ${input.gtScore.toFixed(1)}/100: strong on-chain trust.`,
       })
     }
   }
@@ -190,7 +190,7 @@ export function computeShieldScore(input: ShieldScoreInput): ShieldScoreOutput {
       key: 'supply_control',
       label: 'Insider Supply Control',
       status: 'danger',
-      detail: `Mint authority is live and the top 10 hold ${input.top10Pct.toFixed(1)}% — insiders can mint and dump.`,
+      detail: `Mint authority is live and the top 10 hold ${input.top10Pct.toFixed(1)}%: insiders can mint and dump.`,
     })
   }
 
@@ -200,7 +200,7 @@ export function computeShieldScore(input: ShieldScoreInput): ShieldScoreOutput {
     clamped = Math.min(clamped, 69)
   }
   let grade: ShieldGrade = 'F'
-  let riskSummary = 'Critical risk signals detected — inspect before trading.'
+  let riskSummary = 'Critical risk signals detected: inspect before trading.'
   if (clamped >= 85) {
     grade = 'A'
     riskSummary = 'Strong liquidity and clean token security signals.'
@@ -209,10 +209,10 @@ export function computeShieldScore(input: ShieldScoreInput): ShieldScoreOutput {
     riskSummary = 'Healthy profile with minor concentration or authority caveats.'
   } else if (clamped >= 55) {
     grade = 'C'
-    riskSummary = 'Mixed risk profile — monitor whale concentration and guardrails.'
+    riskSummary = 'Mixed risk profile: monitor whale concentration and guardrails.'
   } else if (clamped >= 40) {
     grade = 'D'
-    riskSummary = 'Elevated risk — keep size small and set an exit alert.'
+    riskSummary = 'Elevated risk: keep size small and set an exit alert.'
   }
 
   const dangers = signals.filter((sig) => sig.status === 'danger').map((sig) => sig.label.toLowerCase())

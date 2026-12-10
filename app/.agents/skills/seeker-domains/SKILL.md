@@ -10,8 +10,8 @@ makes them a good substitute for truncated addresses in a UI.
 
 Two directions:
 
-- **Forward** — `alice.skr` to a wallet address
-- **Reverse** — a wallet address to a `.skr` name: its primary name, or else one it owns
+- **Forward** - `alice.skr` to a wallet address
+- **Reverse** - a wallet address to a `.skr` name: its primary name, or else one it owns
 
 Both live on **mainnet**, regardless of which cluster the rest of the app targets. An app on
 devnet still resolves names against mainnet.
@@ -43,11 +43,11 @@ anything heading to production.
 **Check what exists before writing a new server.** Adding an Express app beside someone's
 NestJS service is a mess to maintain.
 
-1. Look for backend dependencies in every `package.json` — `express`, `fastify`, `hono`,
+1. Look for backend dependencies in every `package.json` - `express`, `fastify`, `hono`,
    `@nestjs/core`, `koa`, or a Next.js app with API routes.
 2. Look for entry points: `server.ts`, `app.ts`, `main.ts`, `index.ts`.
 3. Look for route organisation: `routes/`, `api/`, `controllers/`.
-4. Ask if it is still ambiguous — "I see a Fastify server in `apps/api`; should the `.skr`
+4. Ask if it is still ambiguous - "I see a Fastify server in `apps/api`; should the `.skr`
    endpoints go there?"
 
 Add routes to what exists, matching its conventions for routing, validation, and error
@@ -103,7 +103,7 @@ What the package does, so you do not re-implement it:
 **The package is ESM-only.** A CommonJS server needs `"type": "module"` (or Node 22.12+, which can
 `require()` ES modules).
 
-For ANS records or avatars, which the package does not cover, use the AllDomains SDK — see the
+For ANS records or avatars, which the package does not cover, use the AllDomains SDK - see the
 links below.
 
 ## API shape
@@ -142,14 +142,14 @@ something usable, never to a blank space or a spinner that never resolves.
 
 For an Android emulator, `localhost` is the emulator itself. Reach the host machine at
 `http://10.0.2.2:3000`. On a physical device use the host's LAN IP. Hard-coding either into
-source is what breaks the app for the next person — read it from `EXPO_PUBLIC_API_URL`, and
+source is what breaks the app for the next person - read it from `EXPO_PUBLIC_API_URL`, and
 gate any emulator fallback on `__DEV__`: `EXPO_PUBLIC_*` is inlined at build time, so an
 ungated default ships a dead cleartext URL in the release APK, which Android blocks by default
-anyway. Nothing with an RPC key belongs in an `EXPO_PUBLIC_*` variable at all — that is what
+anyway. Nothing with an RPC key belongs in an `EXPO_PUBLIC_*` variable at all - that is what
 the proxy is for.
 
 The snippet above assumes the proxy. If you resolve directly from the app instead, the package
-runs under Hermes once the WebCrypto polyfill is installed — call it from the same hook in place
+runs under Hermes once the WebCrypto polyfill is installed - call it from the same hook in place
 of `fetch`.
 
 Hook, components, and the truncation helper: [references/client.md](references/client.md).
@@ -163,7 +163,7 @@ decide what your UI calls a user without a primary name by sending one that sort
 - **Prefer `getPrimarySkrDomain`**, and fall back to `getSkrDomains` only for display.
 - **Show the name beside the truncated address, not instead of it.** The address is the part
   a user can actually check.
-- **Where the label stands in for identity** — a payee, a counterparty, a moderation surface —
+- **Where the label stands in for identity** - a payee, a counterparty, a moderation surface -
   use the primary name only, and fall back to the address.
 
 ### Cache by direction
@@ -185,15 +185,15 @@ resolved address.
 
 ## Reference material
 
-- [references/server.md](references/server.md) — Express and Hono implementations, other
+- [references/server.md](references/server.md) - Express and Hono implementations, other
   frameworks, validation and error handling
-- [references/client.md](references/client.md) — resolution hook, display components,
+- [references/client.md](references/client.md) - resolution hook, display components,
   emulator networking
 
 ## Related skills
 
-- `solana-mobile-wallet` — the wallet connection supplying the address to resolve
-- `seeker-genesis-token` — verifying Seeker ownership
+- `solana-mobile-wallet` - the wallet connection supplying the address to resolve
+- `seeker-genesis-token` - verifying Seeker ownership
 
 ## Links
 

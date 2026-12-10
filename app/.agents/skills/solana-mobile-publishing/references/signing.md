@@ -32,7 +32,7 @@ cannot sign an update, and the app cannot be re-keyed, so do not shorten it.
 Put the keystore and both passwords somewhere durable and access-controlled immediately. This is
 the single unrecoverable artifact in the pipeline: losing it ends the listing's update path
 permanently, and leaking it hands over the ability to ship as you. If a CI checkout genuinely
-forces the file into the tree, add `*.keystore` to `.gitignore` as a backstop — but treat that
+forces the file into the tree, add `*.keystore` to `.gitignore` as a backstop - but treat that
 as a last resort, not the arrangement to aim for.
 
 If the app also ships to Google Play, generate a **second, different** keystore for that store.
@@ -48,7 +48,7 @@ Decide this before editing anything, because the two paths conflict.
 | Bare React Native | Use the Gradle config below |
 
 In a prebuild-managed Expo project, `android/` is generated output: any prebuild rewrites
-`build.gradle`, so a signing block added by hand disappears the next time one runs — not only on
+`build.gradle`, so a signing block added by hand disappears the next time one runs - not only on
 `--clean`. Templates scaffolded by `solana-mobile create` gitignore `/android` and run prebuild
 from `npm run android:build`, so a hand edit there survives exactly until the next build script.
 Check whether `android/` is committed and whether `.gitignore` lists it before assuming an edit
@@ -58,21 +58,21 @@ If it is generated, pick one of these rather than re-patching by hand every time
 
 | Approach | When it fits |
 | --- | --- |
-| Let EAS hold the credentials | Default choice. No Gradle edit at all — see [Expo and EAS](#expo-and-eas) |
+| Let EAS hold the credentials | Default choice. No Gradle edit at all - see [Expo and EAS](#expo-and-eas) |
 | A config plugin that patches `build.gradle` | Staying on prebuild but signing locally. `withAppBuildGradle` re-applies the edit on every prebuild, so it cannot drift |
 | Commit `android/` and stop running prebuild | You already treat the native project as source |
 
 Re-applying the patch by hand after each prebuild works for a one-off, but it is a step someone
-eventually forgets — and forgetting it does not fail the build, it produces a debug-signed
+eventually forgets - and forgetting it does not fail the build, it produces a debug-signed
 release APK.
 
 ## Gradle signing config
 
-For local signing only — see the table above.
+For local signing only - see the table above.
 
 Two things about the file you are editing, before the snippet:
 
-**Expo's generated `release` block is already signed — with the debug key.** Prebuild writes
+**Expo's generated `release` block is already signed - with the debug key.** Prebuild writes
 `signingConfig signingConfigs.debug` into the release build type, under a comment telling you to
 generate your own keystore. Leave it and you ship a release APK signed by `CN=Android Debug`,
 which `apksigner verify` passes without complaint. The line to change is that one; adding a new
@@ -101,7 +101,7 @@ android {
   buildTypes {
     release {
       signingConfig signingConfigs.dappStore
-      // minifyEnabled defaults to false here on purpose — see Release-only failures
+      // minifyEnabled defaults to false here on purpose - see Release-only failures
     }
   }
 }
@@ -110,11 +110,11 @@ android {
 The `if` is not decoration. `file(null)` throws while Gradle is still configuring the project,
 so an unset variable takes down every task including `assembleDebug`, and a build that breaks
 the moment the keystore is absent is exactly what pushes someone to hardcode the path back into
-the file. Guarded, an unset variable only leaves the release variant unsigned — caught by
+the file. Guarded, an unset variable only leaves the release variant unsigned - caught by
 `apksigner verify` and by the portal, and harmless to debug builds.
 
-The path and both passwords come from `~/.gradle/gradle.properties` — the one in your home
-directory, outside every repository — or from the environment, never from the build file.
+The path and both passwords come from `~/.gradle/gradle.properties` - the one in your home
+directory, outside every repository - or from the environment, never from the build file.
 `findProperty` also reads the project's own `gradle.properties`, and in a React Native project
 `android/gradle.properties` is committed, so putting them there is the same mistake as putting
 them in `build.gradle`. Both lookups are needed: `System.getenv` reads process environment
@@ -175,8 +175,8 @@ repository root. Output: `android/app/build/outputs/apk/release/app-release.apk`
 `$ANDROID_HOME/build-tools/<version>/`.
 
 Point it at a downloaded EAS artifact the same way. Check the printed certificate fingerprint
-against the key you intended — and check the certificate *name* too: `CN=Android Debug` means
-the signing config never took effect and the release was signed with the debug keystore. On an update this is worth doing every time — an APK signed with
+against the key you intended - and check the certificate *name* too: `CN=Android Debug` means
+the signing config never took effect and the release was signed with the debug keystore. On an update this is worth doing every time - an APK signed with
 the wrong key is rejected, the fingerprint is the only way to see that before uploading, and
 comparing the SHA-256 against the previous release is what catches a keystore that changed
 underneath you.
@@ -188,11 +188,11 @@ worst moment. In rough order of likelihood:
 
 | Symptom | Cause and fix |
 | --- | --- |
-| Crashes on launch in release, fine in debug | **If `minifyEnabled true` on the release variant:** missing ProGuard rules. Set it to `false` to confirm, then fix with `-keep` rules rather than shipping unminified. **If minification is already off** — as in the config above — ProGuard is not the cause; look at the rows below |
+| Crashes on launch in release, fine in debug | **If `minifyEnabled true` on the release variant:** missing ProGuard rules. Set it to `false` to confirm, then fix with `-keep` rules rather than shipping unminified. **If minification is already off** - as in the config above - ProGuard is not the cause; look at the rows below |
 | Wallet connection silently fails in release only | Same cause and same split. R8 strips or renames classes that Mobile Wallet Adapter and other native modules reach reflectively, so this only applies when minification is enabled |
 | `.aab` produced instead of `.apk` | `bundleRelease` instead of `assembleRelease`, or an EAS profile without `"buildType": "apk"` |
 | Upload rejected as unsigned | `signingConfig` not attached to the `release` build type |
-| `apksigner` reports `CN=Android Debug` | The release variant is still on Expo's default debug `signingConfig`, or a prebuild overwrote the edit that changed it. On an update this is fatal and unrecoverable — the key differs from the previous release |
+| `apksigner` reports `CN=Android Debug` | The release variant is still on Expo's default debug `signingConfig`, or a prebuild overwrote the edit that changed it. On an update this is fatal and unrecoverable - the key differs from the previous release |
 | Portal reports no matching app | APK package name differs from the listing. Check `expo.android.package` in `app.json` or `app.config.*` on Expo, or `applicationId` in `android/app/build.gradle` on a bare project |
 | `No space left on device` | Release native builds need far more disk than debug. Clear the Gradle and CMake caches and retry |
 
@@ -205,8 +205,8 @@ If you do enable `minifyEnabled true`, keep the classes that are resolved by nam
 -keep class com.solanamobile.** { *; }
 ```
 
-That covers Mobile Wallet Adapter itself. Any other dependency doing reflection — JSON
-serialisers binding to model classes, native modules registered by name — needs its own
+That covers Mobile Wallet Adapter itself. Any other dependency doing reflection - JSON
+serialisers binding to model classes, native modules registered by name - needs its own
 `-keep`, and the library's own docs are the source for those rules.
 
 Build the release variant and exercise a real wallet connection before submitting. Minification

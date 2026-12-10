@@ -1,15 +1,15 @@
 ---
 title: Transaction v1 (SIMD-0385 / SIMD-0296)
-description: The v1 transaction format that raises the size limit to 4096 bytes — the default for new code. Send it through @solana/kit plugin clients (transactionConfig version 1), read and index it without breaking, and fall back to manual pipe() or the Rust 4.x crates when needed.
+description: The v1 transaction format that raises the size limit to 4096 bytes - the default for new code. Send it through @solana/kit plugin clients (transactionConfig version 1), read and index it without breaking, and fall back to manual pipe() or the Rust 4.x crates when needed.
 ---
 
-# Transaction v1 — Larger Transactions
+# Transaction v1 - Larger Transactions
 
 The `v1` transaction format ([SIMD-0385](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0385-transaction-v1.md)) raises the per-transaction size limit from 1232 to 4096 bytes ([SIMD-0296](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0296-larger-transactions.md)). It unlocks ZK proofs, large multisigs, and signature schemes like BLS in a single atomic transaction.
 
 **v1 is the default for new code in this skill.** It activated on mainnet on 2026-09-15 (Agave 4.2.2). Emit v1 unless a wallet or downstream consumer cannot accept it. Readers must still handle legacy and v0 transactions.
 
-**Sending v1 is a config choice. Reading it is not optional** — any RPC or gRPC consumer that hasn't opted in breaks or silently misreports on the v1 transactions now landing in every block.
+**Sending v1 is a config choice. Reading it is not optional** - any RPC or gRPC consumer that hasn't opted in breaks or silently misreports on the v1 transactions now landing in every block.
 
 ## Contents
 
@@ -29,7 +29,7 @@ The `v1` transaction format ([SIMD-0385](https://github.com/solana-foundation/so
 
 ## Sending v1 through plugin clients (default)
 
-The skill's default client — `createClient().use(signer(…)).use(solanaRpc(…))` — builds v1 when its `transactionConfig` says so. `@solana/kit-plugin-rpc` 0.19+ and `@solana/kit-plugin-litesvm` 0.19+ plan v1 natively; the transaction version is a property of the client assembly, not of each call site.
+The skill's default client - `createClient().use(signer(…)).use(solanaRpc(…))` - builds v1 when its `transactionConfig` says so. `@solana/kit-plugin-rpc` 0.19+ and `@solana/kit-plugin-litesvm` 0.19+ plan v1 natively; the transaction version is a property of the client assembly, not of each call site.
 
 ```ts
 import { systemProgram } from '@solana-program/system';
@@ -58,16 +58,16 @@ const { context } = await client.system.instructions
 
 | Field | `version: 'legacy' \| 0` (default when omitted) | `version: 1` |
 |---|---|---|
-| Priority fee | `microLamportsPerComputeUnit` — a per-CU **price**, paid via a `SetComputeUnitPrice` instruction | `priorityFeeLamports` — a **total** in lamports, written to `message.config` |
+| Priority fee | `microLamportsPerComputeUnit` - a per-CU **price**, paid via a `SetComputeUnitPrice` instruction | `priorityFeeLamports` - a **total** in lamports, written to `message.config` |
 | Compute unit limit | provisory `SetComputeUnitLimit` instruction, estimated by the executor | provisory `config.computeUnitLimit`, estimated by the executor |
 | Loaded accounts data size | runtime default (64 MiB) | provisory `config.loadedAccountsDataSizeLimit`, estimated by the executor |
-| `estimateResourceLimits` | `true` by default | `true` by default — **keep it on**; an unset v1 limit is zero, not a default |
+| `estimateResourceLimits` | `true` by default | `true` by default - **keep it on**; an unset v1 limit is zero, not a default |
 
 The planner reserves both limits; the executor estimates them with one simulation. A planned v1 message therefore contains provisory zeroes, while the sent transaction contains measured values. Keep `estimateResourceLimits` enabled unless you deliberately set both limits yourself. Disabling it without setting them causes `MaxLoadedAccountsDataSizeExceeded`.
 
-The executor adds a safety margin to the measured compute unit limit only. The loaded accounts data size is written exactly as simulated, so an account created between simulation and landing can push the transaction over it — see [Sizing the resource limits](#sizing-the-resource-limits).
+The executor adds a safety margin to the measured compute unit limit only. The loaded accounts data size is written exactly as simulated, so an account created between simulation and landing can push the transaction over it - see [Sizing the resource limits](#sizing-the-resource-limits).
 
-`heapSize` has no planner option. A transaction that needs a larger heap goes through `setTransactionMessageConfig` on a message you plan yourself — see [Sending v1 manually with `pipe()`](#sending-v1-manually-with-pipe).
+`heapSize` has no planner option. A transaction that needs a larger heap goes through `setTransactionMessageConfig` on a message you plan yourself - see [Sending v1 manually with `pipe()`](#sending-v1-manually-with-pipe).
 
 **LiteSVM**'s planner writes the *maximum* limits (1.4M CU, 64 MiB) by default instead of estimating, and lets you override them:
 
@@ -80,7 +80,7 @@ const client = await createClient()
   .use(airdropSigner(lamports(1_000_000_000n)));
 ```
 
-**Surfpool**'s `surfpool()` plugin forwards `transactionConfig` to the `solanaLocalRpc` it wraps, so `surfpool({ transactionConfig: { version: 1 } })` plans v1 when the resolved `@solana/kit-plugin-rpc` is 0.19+. `@solana/surfpool` 1.6.1 still declares `@solana/kit-plugin-rpc ^0.18` and `@solana/kit-plugin-signer ^0.18` as optional peers, which exclude 0.19, so expect a peer-range warning until it re-pins — see [surfpool/kit-plugin.md](surfpool/kit-plugin.md).
+**Surfpool**'s `surfpool()` plugin forwards `transactionConfig` to the `solanaLocalRpc` it wraps, so `surfpool({ transactionConfig: { version: 1 } })` plans v1 when the resolved `@solana/kit-plugin-rpc` is 0.19+. `@solana/surfpool` 1.6.1 still declares `@solana/kit-plugin-rpc ^0.18` and `@solana/kit-plugin-signer ^0.18` as optional peers, which exclude 0.19, so expect a peer-range warning until it re-pins - see [surfpool/kit-plugin.md](surfpool/kit-plugin.md).
 
 `client.rpc` is an ordinary kit RPC, so reading the transaction back still needs `maxSupportedTransactionVersion: 1` and, over 1232 bytes, `encoding: 'base64'`.
 
@@ -95,7 +95,7 @@ const { connected } = client.wallet.getState();
 const canSendV1 = connected?.supportedTransactionVersions.has(1) ?? false;
 ```
 
-In React, the same set is on the value returned by `useConnectedWallet(client)`. The set is the **intersection** of the versions the wallet accepts across every signing feature it exposes (`signTransaction` and `signAndSendTransaction`), so a version is reported only if every path the signer might take accepts it. A wallet that predates versioned transactions reports `Set(['legacy'])` — test for membership, not emptiness.
+In React, the same set is on the value returned by `useConnectedWallet(client)`. The set is the **intersection** of the versions the wallet accepts across every signing feature it exposes (`signTransaction` and `signAndSendTransaction`), so a version is reported only if every path the signer might take accepts it. A wallet that predates versioned transactions reports `Set(['legacy'])` - test for membership, not emptiness.
 
 If `has(1)` is `false`, the wallet rejects a v1 signing request. Keep a `version: 0` client (or a version-0 `transactionConfig` on a second `solanaRpc` plugin) for those users rather than failing the send; the transaction has to fit in 1232 bytes on that path. See [frontend.md](frontend.md#wallet-connection) for the gating pattern, and [`transaction-v1-examples/ts/wallet-table`](https://github.com/solana-foundation/transaction-v1-examples/tree/main/ts/wallet-table) for a live table of which installed wallets advertise `1`.
 
@@ -103,7 +103,7 @@ If `has(1)` is `false`, the wallet rejects a v1 signing request. Keep a `version
 
 v1 reorders the envelope: signatures move to the **tail**, so the version byte lands at offset zero of the serialized transaction. A v1 transaction therefore starts with byte `129` (`0x81`), and infrastructure can identify the format without deserializing.
 
-This is new to v1. In legacy and v0 the signature vector comes first, so a serialized transaction starts with its signature *count* (`0x01` for the common single-signer case) — `0x80` is the v0 prefix on the **message**, which sits after the signatures. Do not sniff `0x80` at offset zero to detect v0; it isn't there.
+This is new to v1. In legacy and v0 the signature vector comes first, so a serialized transaction starts with its signature *count* (`0x01` for the common single-signer case) - `0x80` is the v0 prefix on the **message**, which sits after the signatures. Do not sniff `0x80` at offset zero to detect v0; it isn't there.
 
 The four compute-budget values also move out of `ComputeBudgetProgram` instructions and into a **message config**: a `u32` bitmask at a fixed offset, plus a positional value list carrying only the fields the mask marks present. Per kit's v1 message codec the layout is:
 
@@ -112,7 +112,7 @@ version | header(3) | configMask(u32) | lifetimeToken(32) | numInstructions(u8)
         | numStaticAccounts(u8) | staticAccounts[N×32] | configValues | instructions…
 ```
 
-So the mask is at a fixed offset, but the **values are not** — they sit after the address array, at an offset computed from `numStaticAccounts` plus a popcount of the mask. That is still dramatically cheaper than the v0 path, which requires deserializing the instruction list and scanning it for ComputeBudget instructions: the network can price a transaction from the header alone, without touching instruction data.
+So the mask is at a fixed offset, but the **values are not** - they sit after the address array, at an offset computed from `numStaticAccounts` plus a popcount of the mask. That is still dramatically cheaper than the v0 path, which requires deserializing the instruction list and scanning it for ComputeBudget instructions: the network can price a transaction from the header alone, without touching instruction data.
 
 | Limit | legacy | v0 | v1 |
 |---|---|---|---|
@@ -126,15 +126,15 @@ Dropping lookup tables costs nothing in practice: 64 inline addresses at 32 byte
 | Budget field | legacy / v0 | v1 |
 |---|---|---|
 | Compute unit limit | `SetComputeUnitLimit` instruction | `config.computeUnitLimit` |
-| Priority fee | `SetComputeUnitPrice` instruction — micro-lamports **per CU** | `config.priorityFeeLamports` — **total lamports** |
+| Priority fee | `SetComputeUnitPrice` instruction - micro-lamports **per CU** | `config.priorityFeeLamports` - **total lamports** |
 | Loaded accounts cap | `SetLoadedAccountsDataSizeLimit` instruction | `config.loadedAccountsDataSizeLimit` |
 | Heap size | `RequestHeapFrame` instruction | `config.heapSize` |
 
-`heapSize` keeps the `RequestHeapFrame` bounds: a multiple of 1024, between 32 KiB and 256 KiB. Out-of-range is a **sanitization failure** — the transaction is rejected before execution, so it never lands and never shows a program error. Kit does not validate this client-side, so porting a `RequestHeapFrame` value straight across without checking it is a silent way to build an unlandable transaction.
+`heapSize` keeps the `RequestHeapFrame` bounds: a multiple of 1024, between 32 KiB and 256 KiB. Out-of-range is a **sanitization failure** - the transaction is rejected before execution, so it never lands and never shows a program error. Kit does not validate this client-side, so porting a `RequestHeapFrame` value straight across without checking it is a silent way to build an unlandable transaction.
 
 ## Reading transactions and blocks (breaking)
 
-Pass `maxSupportedTransactionVersion: 1` — the JSON **integer** `1` — on `getTransaction`, `getBlock`, and `blockSubscribe`. Passing `0` fails on a v1 transaction exactly like omitting the parameter. Passing a **string** (`"1"`, `"legacy"`) is worse: the field is numeric, so it fails request validation with `-32602` on *every* call, v1 or not.
+Pass `maxSupportedTransactionVersion: 1` - the JSON **integer** `1` - on `getTransaction`, `getBlock`, and `blockSubscribe`. Passing `0` fails on a v1 transaction exactly like omitting the parameter. Passing a **string** (`"1"`, `"legacy"`) is worse: the field is numeric, so it fails request validation with `-32602` on *every* call, v1 or not.
 
 ```ts
 const tx = await rpc.getTransaction(signature, { maxSupportedTransactionVersion: 1 }).send();
@@ -154,8 +154,8 @@ Without the opt-in:
 | Method | Behavior on a v1 transaction |
 |---|---|
 | `getTransaction` | Fails with error `-32015` |
-| `getBlock` | **One v1 transaction fails the whole block** — no partial result |
-| `blockSubscribe` | Emits `block: null` and stops advancing — wedges on the first v1 slot |
+| `getBlock` | **One v1 transaction fails the whole block** - no partial result |
+| `blockSubscribe` | Emits `block: null` and stops advancing - wedges on the first v1 slot |
 | `getSignaturesForAddress` | Unaffected |
 
 Opted-in responses carry a `transactionConfig` object inside `message` for v1 transactions, and omit it entirely for legacy and v0. Note the RPC projection spells the fee `priorityFee` (not `priorityFeeLamports`) and spells absent fields as `null`:
@@ -177,7 +177,7 @@ Opted-in responses carry a `transactionConfig` object inside `message` for v1 tr
 
 Four ways an indexer goes quietly wrong rather than loudly failing.
 
-**1. ComputeBudget instruction scanning returns nothing.** Any pipeline deriving priority fees or CU limits by scanning instructions reports **zero for every v1 transaction, without erroring**. Read `transactionConfig` instead, and persist it — it has no v0 equivalent.
+**1. ComputeBudget instruction scanning returns nothing.** Any pipeline deriving priority fees or CU limits by scanning instructions reports **zero for every v1 transaction, without erroring**. Read `transactionConfig` instead, and persist it - it has no v0 equivalent.
 
 **2. Geyser/gRPC has no version gate at all.** There is no `maxSupportedTransactionVersion` equivalent and no version field in the protobuf. A stale consumer misreads v1 as v0 with an empty compute budget. Discriminate structurally on `Message.config` (field `7`), **in this order**:
 
@@ -212,9 +212,9 @@ match (&message.config, message.versioned) {
 |---|---|---|
 | `yellowstone-grpc-proto` (Rust) | 12.6.0 | first release whose generated code has `Message.config` |
 | `yellowstone-grpc-client` (Rust) | 13.3.0 | 12.x connects, but pair it with a 12.6.0 proto pin (see below) |
-| yellowstone-grpc geyser plugin | 15.1.1 | earlier builds downgrade v1 to v0 before it reaches the wire — no client-side fix recovers the config |
+| yellowstone-grpc geyser plugin | 15.1.1 | earlier builds downgrade v1 to v0 before it reaches the wire - no client-side fix recovers the config |
 | `@triton-one/yellowstone-grpc` (TS) | 6.0.0 | 5.x drops field 7, so a `^5.0.9` pin loses every v1 budget |
-| Go client | none | yellowstone ships pre-generated Go code that predates field 7 — generate your own from the tag's `.proto` |
+| Go client | none | yellowstone ships pre-generated Go code that predates field 7 - generate your own from the tag's `.proto` |
 
 ⚠️ `yellowstone-grpc-client` 13.3.0 only *requires* `yellowstone-grpc-proto = "12.5.0"`, which has no field 7. **Pin `yellowstone-grpc-proto = "12.6.0"` directly** and build `--locked`.
 
@@ -229,7 +229,7 @@ match (&message.config, message.versioned) {
 
 Use the manual path for durable nonces, offline or multi-party signing, `heapSize`, hand-tuned budgets, or a custom `TransactionPlanner`. It requires `@solana/kit` 8.0.0+; earlier versions do not type `createTransactionMessage({ version: 1 })`.
 
-Everything the plugin client did for you is now your job: set both resource limits (or estimate them — see [Sizing the resource limits](#sizing-the-resource-limits)), keep ComputeBudget instructions out, and simulate and send over base64.
+Everything the plugin client did for you is now your job: set both resource limits (or estimate them - see [Sizing the resource limits](#sizing-the-resource-limits)), keep ComputeBudget instructions out, and simulate and send over base64.
 
 ```ts
 import { getTransferSolInstruction } from '@solana-program/system';
@@ -272,7 +272,7 @@ assertIsTransactionWithBlockhashLifetime(transaction); // signing widens the lif
 // Version-aware: allows 4096 bytes for v1, 1232 for legacy and v0.
 assertIsTransactionWithinSizeLimit(transaction);
 
-// Simulate and surface the result before sending. base64 is mandatory —
+// Simulate and surface the result before sending. base64 is mandatory -
 // base58 stays capped at 1232 bytes whatever the transaction version.
 const simulation = await rpc
   .simulateTransaction(getBase64EncodedWireTransaction(transaction), { encoding: 'base64' })
@@ -317,8 +317,8 @@ A v1 transaction with an empty config fails at account loading with `MaxLoadedAc
 ### Three more sending changes
 
 - **Priority fee is a total, not a price.** Do not carry the per-CU multiplication across from v0.
-- **ComputeBudget instructions become no-ops.** Neither parsed nor rejected — they execute successfully doing nothing, burning 150 CU and an instruction slot. Strip them. (Kit's type system rejects the mismatched setters; `solana-go` rejects them at runtime.)
-- **Use `encoding: 'base64'`.** Submitting over 1232 bytes requires it. base58 stays capped at 1232 bytes regardless of version — deliberately not raised, on deprecation grounds — so the 4096-byte ceiling is only reachable over base64.
+- **ComputeBudget instructions become no-ops.** Neither parsed nor rejected - they execute successfully doing nothing, burning 150 CU and an instruction slot. Strip them. (Kit's type system rejects the mismatched setters; `solana-go` rejects them at runtime.)
+- **Use `encoding: 'base64'`.** Submitting over 1232 bytes requires it. base58 stays capped at 1232 bytes regardless of version - deliberately not raised, on deprecation grounds - so the 4096-byte ceiling is only reachable over base64.
 
 ## Sizing the resource limits
 
@@ -343,8 +343,8 @@ const estimateResourceLimits = estimateResourceLimitsFactory({ rpc });
 const message = await estimateAndSetResourceLimitsFactory(estimateResourceLimits)(draft);
 ```
 
-- On a v1 message, `estimateResourceLimits` returns both `computeUnitLimit` and `loadedAccountsDataSizeLimit`, and **throws if the RPC withholds `loadedAccountsDataSize`** — v1 requires it. On legacy/v0 the data size is optional.
-- The estimate is the exact cost of one simulated run, with nothing to spare. **Adding margin is the caller's job** — wrap the estimator (`estimateAndSetResourceLimitsFactory` accepts any function of that shape) if you want a buffer.
+- On a v1 message, `estimateResourceLimits` returns both `computeUnitLimit` and `loadedAccountsDataSizeLimit`, and **throws if the RPC withholds `loadedAccountsDataSize`** - v1 requires it. On legacy/v0 the data size is optional.
+- The estimate is the exact cost of one simulated run, with nothing to spare. **Adding margin is the caller's job** - wrap the estimator (`estimateAndSetResourceLimitsFactory` accepts any function of that shape) if you want a buffer.
 - Round the data size **up to the next 32 KiB page**: the block cost model charges in 32 KiB pages, so headroom below the next boundary is free.
 - **Size the data budget for accounts that don't exist yet.** Loading an account costs 64 bytes of base metadata plus its data length; a *nonexistent* account costs nothing. Creating one is a step change from 0 to at least 64 bytes, so a limit measured exactly against simulation can tip into `MaxLoadedAccountsDataSizeExceeded` if the account is created between your simulation and your send.
 - The priority fee is a pricing decision, not something simulation can measure. Set it yourself.
@@ -362,7 +362,7 @@ Three of the four budget fields route by version on their own, so existing code 
 | `setTransactionMessageComputeUnitPrice` | appends a ComputeBudget instruction | **compile error** |
 | `setTransactionMessageConfig` | **compile error** | writes every field it is given, merging |
 
-The priority fee is the exception because micro-lamports-per-CU and a total in lamports are different quantities. **Only the type system enforces this** — bypass it and the runtime attaches a `config` to a v0 message or a ComputeBudget instruction to a v1 one.
+The priority fee is the exception because micro-lamports-per-CU and a total in lamports are different quantities. **Only the type system enforces this** - bypass it and the runtime attaches a `config` to a v0 message or a ComputeBudget instruction to a v1 one.
 
 Matching readers: `getTransactionMessageComputeUnitLimit`, `getTransactionMessageHeapSize`, `getTransactionMessageLoadedAccountsDataSizeLimit` work on any version; `getTransactionMessagePriorityFeeLamports` is v1-only and `getTransactionMessageComputeUnitPrice` is legacy/v0-only.
 
@@ -372,19 +372,19 @@ Matching readers: `getTransactionMessageComputeUnitLimit`, `getTransactionMessag
 
 | Library | Status |
 |---|---|
-| `@solana/kit` | **8.0.0+** (current 8.5.0) — full support. 7.1.1 has the codecs, setters, and `maxSupportedTransactionVersion: 1`, but not the types for `createTransactionMessage({ version: 1 })` |
-| `@solana/kit-plugin-rpc` | **0.19.0+** — `solanaRpc({ transactionConfig: { version: 1 } })` plans, estimates, and sends v1. 0.18 and earlier throw `Version 1 transactions are not yet supported by rpcTransactionPlanner` |
-| `@solana/kit-plugin-litesvm` | **0.19.0+** — `litesvm({ transactionConfig: { version: 1 } })`; writes maximum limits instead of estimating |
-| `@solana/kit-plugin-wallet` | **0.20.0+** — `connected.supportedTransactionVersions` typed to include `1` (via `@solana/wallet-standard-features` 1.5) |
-| `@solana/web3.js` v3 | **`3.0.0`+** (released 2026-10-01; current 3.1.1) — `compileToV1Message`, send and read |
-| `@solana/web3.js` 1.x | **`1.99.0`** — **read only**. 1.x never builds, signs, serializes, or sends v1; migrate to kit 8 for that |
+| `@solana/kit` | **8.0.0+** (current 8.5.0) - full support. 7.1.1 has the codecs, setters, and `maxSupportedTransactionVersion: 1`, but not the types for `createTransactionMessage({ version: 1 })` |
+| `@solana/kit-plugin-rpc` | **0.19.0+** - `solanaRpc({ transactionConfig: { version: 1 } })` plans, estimates, and sends v1. 0.18 and earlier throw `Version 1 transactions are not yet supported by rpcTransactionPlanner` |
+| `@solana/kit-plugin-litesvm` | **0.19.0+** - `litesvm({ transactionConfig: { version: 1 } })`; writes maximum limits instead of estimating |
+| `@solana/kit-plugin-wallet` | **0.20.0+** - `connected.supportedTransactionVersions` typed to include `1` (via `@solana/wallet-standard-features` 1.5) |
+| `@solana/web3.js` v3 | **`3.0.0`+** (released 2026-10-01; current 3.1.1) - `compileToV1Message`, send and read |
+| `@solana/web3.js` 1.x | **`1.99.0`** - **read only**. 1.x never builds, signs, serializes, or sends v1; migrate to kit 8 for that |
 | `@anchor-lang/core` | **0.32.2 / 0.31.2** read v1 through web3.js 1.99.0. 1.x through 1.2.1 still fetch with `maxSupportedTransactionVersion: 0`; v1 support is [#4977](https://github.com/otter-sec/anchor/pull/4977) (open) |
 | Rust `solana-*` | **4.x** (`solana-message` 4.1.0 added `v1::Message`; 4.2.x adds the inherent `Message::serialize()`). Anchor programs default to the 3.x crate line; Anchor 1.2.1 can opt into 4.x with the `solana-v4` feature. The 4.x requirement is client-side |
-| Python `solders` | 0.29.0+ — read and send. Earlier releases have neither |
-| Go `solana-go` | **v2.0.0+** (`github.com/solana-foundation/solana-go/v2`, current v2.1.0) or **v1.23.0+** (`github.com/gagliardetto/solana-go`, current v1.25.0) — [PR #481](https://github.com/solana-foundation/solana-go/pull/481) adds `solana.TransactionConfig`, `solana.MessageVersionV1`, and `solana.TransactionV1Config`. Both lines need Go 1.25+ from v2.1.0 / v1.24.0 |
+| Python `solders` | 0.29.0+ - read and send. Earlier releases have neither |
+| Go `solana-go` | **v2.0.0+** (`github.com/solana-foundation/solana-go/v2`, current v2.1.0) or **v1.23.0+** (`github.com/gagliardetto/solana-go`, current v1.25.0) - [PR #481](https://github.com/solana-foundation/solana-go/pull/481) adds `solana.TransactionConfig`, `solana.MessageVersionV1`, and `solana.TransactionV1Config`. Both lines need Go 1.25+ from v2.1.0 / v1.24.0 |
 | Anza CLI / Agave | **4.2.2** is the mainnet activation release; 4.2.0+ for v1 and `maxSupportedTransactionVersion: 1` |
 
-Runnable examples in all four languages — sending, decoding, reading blocks, indexing over gRPC, plus offline and live tests: [`solana-foundation/transaction-v1-examples`](https://github.com/solana-foundation/transaction-v1-examples).
+Runnable examples in all four languages - sending, decoding, reading blocks, indexing over gRPC, plus offline and live tests: [`solana-foundation/transaction-v1-examples`](https://github.com/solana-foundation/transaction-v1-examples).
 
 ## Checking activation status
 
@@ -394,7 +394,7 @@ v1 is live on mainnet, devnet, testnet, and every local network that ships with 
 solana -u m feature status txv1aq4pp281K9um3tnPgkfX8UqtFT6wcVW3hNezGLL   # -u d / -u t / -u l
 ```
 
-Over JSON-RPC, the account is a bincode `Option<u64>` holding the activation slot — `None` (and an absent account) both mean v1 would be rejected:
+Over JSON-RPC, the account is a bincode `Option<u64>` holding the activation slot - `None` (and an absent account) both mean v1 would be rejected:
 
 ```ts
 import { address, getBase64Encoder, getOptionDecoder, getU64Decoder, isSome } from '@solana/kit';
@@ -413,8 +413,8 @@ async function isV1Active(rpc): Promise<boolean> {
 
 Both local networks enable the feature at genesis:
 
-- `solana-test-validator` (Anza CLI **4.2+**) — activates every feature at genesis
-- **Surfpool 1.5+** — see [surfpool/overview.md](surfpool/overview.md)
+- `solana-test-validator` (Anza CLI **4.2+**) - activates every feature at genesis
+- **Surfpool 1.5+** - see [surfpool/overview.md](surfpool/overview.md)
 
 Verify on either:
 
@@ -426,18 +426,18 @@ solana -u l feature status txv1aq4pp281K9um3tnPgkfX8UqtFT6wcVW3hNezGLL
 
 | Task | `@solana/kit` 8 | Rust (`solana-*` 4.x) |
 |---|---|---|
-| Send v1 from a plugin client | `solanaRpc({ transactionConfig: { version: 1, priorityFeeLamports } })` then `client.sendTransaction(…)` | — |
+| Send v1 from a plugin client | `solanaRpc({ transactionConfig: { version: 1, priorityFeeLamports } })` then `client.sendTransaction(…)` | - |
 | Build a v1 message by hand | `createTransactionMessage({ version: 1 })` | `v1::Message::try_compile_with_config` |
 | Set the whole budget | `setTransactionMessageConfig` | `v1::TransactionConfig::empty().with_*(…)` |
 | Set one field | `setTransactionMessage{ComputeUnitLimit,LoadedAccountsDataSizeLimit,HeapSize,PriorityFeeLamports}` | `.with_{compute_unit_limit,loaded_accounts_data_size_limit,heap_size,priority_fee}(…)` |
-| Reserve limit space before simulating | `fillTransactionMessageProvisoryResourceLimits` | — |
+| Reserve limit space before simulating | `fillTransactionMessageProvisoryResourceLimits` | - |
 | Measure limits by simulation | `estimateResourceLimitsFactory` | read `unitsConsumed` / `loadedAccountsDataSize` off `simulateTransaction` yourself |
-| Write measured limits back | `estimateAndSetResourceLimitsFactory` | — |
+| Write measured limits back | `estimateAndSetResourceLimitsFactory` | - |
 | Decode a transaction off the wire | `getTransactionDecoder` → `getCompiledTransactionMessageDecoder` → `decompileTransactionMessage` | `VersionedTransaction` deserialization, or `EncodedTransaction::decode` |
 | Read the config back | `message.config` on the v1 arm of `TransactionMessage` | `VersionedMessage::V1(m) => m.config` |
 | Opt in to reading v1 | `maxSupportedTransactionVersion: 1` | `max_supported_transaction_version: Some(1)` |
-| Check a wallet can sign v1 | `connected.supportedTransactionVersions.has(1)` | — |
-| Compare two configs | `areV1ConfigsEqual`, `isV1ConfigEmpty` | — |
+| Check a wallet can sign v1 | `connected.supportedTransactionVersions.has(1)` | - |
+| Compare two configs | `areV1ConfigsEqual`, `isV1ConfigEmpty` | - |
 
 Kit keeps `V1TransactionMessage` internal; pull the v1 arm out of the exported union:
 
@@ -451,11 +451,11 @@ Decompiling a v1 compiled message fetches no accounts, since v1 cannot use addre
 
 **If you read transactions:**
 
-- Set `maxSupportedTransactionVersion` to the integer `1` on `getTransaction`, `getBlock`, and `blockSubscribe`. Grep for the literal `0` too — it is just as broken as omitting it.
-- Audit for ComputeBudget instruction scanning; read `transactionConfig` instead, and persist it — it has no v0 equivalent.
+- Set `maxSupportedTransactionVersion` to the integer `1` on `getTransaction`, `getBlock`, and `blockSubscribe`. Grep for the literal `0` too - it is just as broken as omitting it.
+- Audit for ComputeBudget instruction scanning; read `transactionConfig` instead, and persist it - it has no v0 equivalent.
 - Treat `blockSubscribe`'s `block: null` with an error as a failure, not an empty block.
 - Regenerate protobuf stubs and discriminate on `config` presence, never on the `versioned` boolean.
-- Move to Agave 4.2.x-generation client dependencies (`solana-*` 4.x crates). On web3.js 1.x, upgrade to 1.99.0 — it reads v1 but cannot send it, so anything that *sends* needs `@solana/kit` 8 or web3.js v3 (3.0.0+).
+- Move to Agave 4.2.x-generation client dependencies (`solana-*` 4.x crates). On web3.js 1.x, upgrade to 1.99.0 - it reads v1 but cannot send it, so anything that *sends* needs `@solana/kit` 8 or web3.js v3 (3.0.0+).
 
 **If you send transactions:**
 
@@ -468,14 +468,14 @@ Decompiling a v1 compiled message fetches no accounts, since v1 cannot use addre
 
 **If you operate infrastructure:**
 
-- Raise QUIC stream windows to 4096 bytes — a relayer that misses this rejects oversized v1 transactions after activation.
+- Raise QUIC stream windows to 4096 bytes - a relayer that misses this rejects oversized v1 transactions after activation.
 - Verify long-term storage read paths round-trip v1 without downgrading it to v0.
 
 ## References
 
-- [SIMD-0385 — transaction v1 format](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0385-transaction-v1.md)
-- [SIMD-0296 — larger transactions](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0296-larger-transactions.md)
+- [SIMD-0385 - transaction v1 format](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0385-transaction-v1.md)
+- [SIMD-0296 - larger transactions](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0296-larger-transactions.md)
 - [Larger Transaction Sizes upgrade guide](https://solana.com/upgrades/larger-transaction-sizes)
-- [`transaction-v1-examples`](https://github.com/solana-foundation/transaction-v1-examples) — runnable Rust, TypeScript, Python, and Go
-- [`transaction-v1-examples/ts/kit-plugins`](https://github.com/solana-foundation/transaction-v1-examples/tree/main/ts/kit-plugins) — v1 through a plugin client
+- [`transaction-v1-examples`](https://github.com/solana-foundation/transaction-v1-examples) - runnable Rust, TypeScript, Python, and Go
+- [`transaction-v1-examples/ts/kit-plugins`](https://github.com/solana-foundation/transaction-v1-examples/tree/main/ts/kit-plugins) - v1 through a plugin client
 - [Agave releases](https://github.com/anza-xyz/agave/releases)

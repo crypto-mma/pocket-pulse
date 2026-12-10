@@ -35,7 +35,7 @@ import 'expo-router/entry'
 ```
 
 Point `package.json` `"main"` at `./index.js`. Getting this wrong produces signing failures
-that look like wallet bugs — the crypto calls fail before the wallet is ever reached.
+that look like wallet bugs - the crypto calls fail before the wallet is ever reached.
 
 ## Clusters and config
 
@@ -60,7 +60,7 @@ export class AppConfig {
 ```
 
 `createSolanaDevnet`, `createSolanaTestnet`, and `createSolanaLocalnet` take optional props.
-`createSolanaMainnet` requires a `url` — there is no public default worth shipping for mainnet.
+`createSolanaMainnet` requires a `url` - there is no public default worth shipping for mainnet.
 Keep any paid RPC key server-side; an `EXPO_PUBLIC_*` variable is readable from the APK.
 
 ## Reading chain data
@@ -83,10 +83,10 @@ export function useAccountGetBalance({ address }: { address: Address }) {
 ```
 
 `chain` belongs in the query key. Without it, switching cluster serves the previous network's
-cached values — which presents as a wallet bug rather than a caching one.
+cached values - which presents as a wallet bug rather than a caching one.
 
 Kit RPC calls are lazy: `client.rpc.someMethod(...)` builds a request, `.send()` executes it.
-Forgetting `.send()` leaves you holding a pending request object — nothing errors, the data is
+Forgetting `.send()` leaves you holding a pending request object - nothing errors, the data is
 simply never fetched.
 
 Balances come back as `bigint` lamports:
@@ -179,7 +179,7 @@ The expiry check deliberately runs a poll behind: `expired` is set, the loop sle
 status is read once more before it throws. A signature can surface in the status cache just after
 the height passes, and that last read is what catches it.
 
-Kit ships `waitForRecentTransactionConfirmation`, which is not usable here — it wants the whole
+Kit ships `waitForRecentTransactionConfirmation`, which is not usable here - it wants the whole
 signed `Transaction` object plus a subscriptions-backed confirmation promise, and neither send
 path produces a `Transaction`. Both give you a signature and nothing else, so this polls
 `getSignatureStatuses`.
@@ -218,7 +218,7 @@ control over one of those.
 
 It does not expose the blockhash it used, so fetch one first and confirm against that
 `lastValidBlockHeight`. `sendTransactions` fetches its own blockhash after this call, which can
-only be the same height or newer — so this bound expires at or before the real one, and never
+only be the same height or newer - so this bound expires at or before the real one, and never
 reports a dead transaction as still pending.
 
 ## Sending a transaction: the explicit path
@@ -286,7 +286,7 @@ Points that matter:
 
 - `getTransactionSigner(address, minContextSlot)` comes from `useMobileWallet()`. The
   `minContextSlot` must come from the same `getLatestBlockhash` response used for the
-  lifetime — mismatching them causes the wallet to reject the payload.
+  lifetime - mismatching them causes the wallet to reject the payload.
 - `signAndSendTransactionMessageWithSigners` returns raw bytes. Decode with
   `getBase58Decoder()` to get a signature string.
 - The `assertIsTransactionMessageWithSingleSendingSigner` call is not optional ceremony; it
@@ -318,7 +318,7 @@ if (balance < fee) {
 }
 ```
 
-Both are `bigint`, so compare them directly — no `Number()` conversion, which would lose
+Both are `bigint`, so compare them directly - no `Number()` conversion, which would lose
 precision on large balances.
 
 ## Signing a message
@@ -425,7 +425,7 @@ const output = await signIn(createSignInPayload({ ... }))
 
 The `nonce` must be generated server-side and be single-use, otherwise the signature is
 replayable and the whole exercise proves nothing. Verify the returned signature on your
-backend — see the `seeker-genesis-token` skill for the verification half.
+backend - see the `seeker-genesis-token` skill for the verification half.
 
 ## Telling cancellation apart from failure
 
@@ -448,7 +448,7 @@ function isWalletConnectionCanceled(error: unknown) {
 Treat cancellation as a no-op with a retry affordance; treat everything else as an error
 worth reporting.
 
-For everything else, normalise the value before showing it — thrown values are not always
+For everything else, normalise the value before showing it - thrown values are not always
 `Error` instances:
 
 ```ts

@@ -32,7 +32,7 @@ description: Naming conventions and patterns for Codama-generated @solana-progra
 import { fetchMint } from '@solana-program/token';
 
 const mint = await fetchMint(rpc, mintAddress);
-// mint.data.decimals, mint.data.supply — fully typed
+// mint.data.decimals, mint.data.supply - fully typed
 ```
 
 ### Create Instruction
@@ -78,7 +78,7 @@ try {
 ## Program-Specific References
 
 For detailed APIs:
-- [programs/system.md](programs/system.md) — Account creation, transfers, nonces
-- [programs/token.md](programs/token.md) — SPL Token operations
-- [programs/token-2022.md](programs/token-2022.md) — Token Extensions
-- [programs/compute-budget.md](programs/compute-budget.md) — CU limits & priority fees
+- [programs/system.md](programs/system.md) - Account creation, transfers, nonces
+- [programs/token.md](programs/token.md) - SPL Token operations
+- [programs/token-2022.md](programs/token-2022.md) - Token Extensions
+- [programs/compute-budget.md](programs/compute-budget.md) - CU limits & priority fees

@@ -40,7 +40,7 @@ and tell the developer to accept Solana Mobile's relay terms.
 Fill the payload in, every time. This path hands `signInPayload` to the wallet verbatim: unlike
 the `solana:signIn` feature on the Wallet Standard wallet, it does not default `domain`, and
 nothing anywhere invents a nonce. A payload carrying only a `statement` produces a signature
-over a message with no site to bind it to, no single-use value, and no expiry — it proves
+over a message with no site to bind it to, no single-use value, and no expiry - it proves
 someone holds the key, and nothing else, so it is replayable forever by anyone who sees it.
 
 The nonce comes from the server, is used once, and is checked there against the returned
@@ -58,7 +58,7 @@ is only valid inside the callback. Options:
 
 Rejections are always `SeekerConnectError` (see the code table in the skill).
 
-Note there is **no built-in UI on this path** — the progress overlay and error dialog belong
+Note there is **no built-in UI on this path** - the progress overlay and error dialog belong
 to the presenter, which only the Wallet Standard wallet wires up by default. Either render
 your own feedback around `transact`, or use `createSeekerConnectPresenter()` from
 `@solana-mobile/seeker-connect-ui` manually.
@@ -76,11 +76,11 @@ Inside the callback, `wallet` is a `SeekerWallet`:
 | `signMessages({ addresses, payloads })` | Base58 addresses of the signing accounts; resolves signed message bytes (signature = final 64 bytes) |
 | `signTransactions({ payloads })` | Serialized transaction bytes in, signed bytes out. Only if the wallet reports the `solana:signTransactions` feature |
 
-Addresses are base58 throughout — the adapter converts from MWA's base64 wire encoding.
+Addresses are base58 throughout - the adapter converts from MWA's base64 wire encoding.
 
 To stay "connected" across interactions, persist what `authorize` returns (`authToken`,
 `accounts`, `walletUriBase`, capabilities) and replay the token in the next session's
-`authorize` — exactly what the Wallet Standard wallet's `AuthorizationCache` does.
+`authorize` - exactly what the Wallet Standard wallet's `AuthorizationCache` does.
 
 ## Overriding the defaults in `registerSeekerConnect`
 
@@ -99,11 +99,11 @@ registerSeekerConnect({
 `get()`, `set(authorization)`, and `clear()`, all async.
 
 **`presenter`** owns the UI shown around interactions. The interface is two methods:
-`interactionStarted(cancel)` — called when an interaction begins; invoking `cancel` aborts
+`interactionStarted(cancel)` - called when an interaction begins; invoking `cancel` aborts
 it (that is what produces the `cancelled` error code); returns a closer invoked on
-settlement — and `interactionFailed(error)` for failures the user should be told about.
+settlement - and `interactionFailed(error)` for failures the user should be told about.
 Implementations must tolerate any call ordering and never throw. Replace it to integrate
 Seeker Connect into an app's own modal system.
 
-**`seekerLink`** replaces the transport entirely — the main use is injecting a fake wallet
+**`seekerLink`** replaces the transport entirely - the main use is injecting a fake wallet
 in tests.

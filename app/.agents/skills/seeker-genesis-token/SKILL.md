@@ -11,8 +11,8 @@ one-claim-per-device logic.
 
 Verification has two halves, and **both are required**:
 
-1. **Prove the user controls the wallet** — Sign-in-with-Solana (SIWS)
-2. **Prove that wallet holds an SGT** — inspect the wallet's Token-2022 mints
+1. **Prove the user controls the wallet** - Sign-in-with-Solana (SIWS)
+2. **Prove that wallet holds an SGT** - inspect the wallet's Token-2022 mints
 
 Doing only the second means anyone can submit a real Seeker owner's public address and pass.
 Doing only the first proves wallet control but says nothing about a device.
@@ -28,14 +28,14 @@ Requirements:
 - A backend you control that can make Solana mainnet RPC calls
 - Storage for nonces and claim records
 - A mainnet RPC endpoint. A paid provider helps, since the check reads every Token-2022 account
-  the wallet holds — keep that key server-side only, never in an `EXPO_PUBLIC_*` variable
+  the wallet holds - keep that key server-side only, never in an `EXPO_PUBLIC_*` variable
 
 ## Prerequisites
 
 A working wallet connection. If the app has none, use the `solana-mobile-wallet` skill first;
 this skill assumes `useMobileWallet()` is available.
 
-Testing needs a physical Seeker device — an emulator cannot hold an SGT. Plan for a code path
+Testing needs a physical Seeker device - an emulator cannot hold an SGT. Plan for a code path
 you can exercise without one, such as a server-side allowlist in development.
 
 ## Step 1: issue the payload from the server
@@ -103,7 +103,7 @@ await fetch('https://yourdapp.com/api/siws/verify', {
 ```
 
 Post exactly those four fields. **Do not post `output.account`, and the server must never
-accept an account object or a public key from the client** — the key the signature is checked
+accept an account object or a public key from the client** - the key the signature is checked
 against has to be derived from the address the server is about to act on. Step 3 shows why.
 `nonce` is only a lookup key here; the signature check is what binds it.
 
@@ -157,7 +157,7 @@ naming any address: the signature is genuine, it just is not the address holder'
 
 Because the server issued `issued`, `domain` and `chainId` are pinned by construction. No
 client copy of either reaches the check, so no separate domain comparison is needed. If you
-want a defensive assertion anyway, assert against `issued.domain` — the stored copy — never a
+want a defensive assertion anyway, assert against `issued.domain` - the stored copy - never a
 value off the request.
 
 ## Step 4: check the wallet for an SGT
@@ -195,7 +195,7 @@ What the package handles, so you do not add it again:
   off-chain metadata.
 - **Zero-balance token accounts are skipped.** Transferring an SGT out leaves the old account
   open at `0`; counting it would verify every past holder forever.
-- **Frozen accounts are not rejected.** A legitimately held SGT sits in a frozen account — do not
+- **Frozen accounts are not rejected.** A legitimately held SGT sits in a frozen account - do not
   add a freeze check on top.
 - **RPC failures throw.** Let them: map them to a 503 at the API boundary, never to
   an empty list, or an outage reads as "you do not own a Seeker".
@@ -235,7 +235,7 @@ with their own signature and be granted access.
 ## Anti-Sybil: one claim per device
 
 An SGT is per-device, so the **mint address** is the device identity. Store that, not the
-wallet address — a wallet can hold a different SGT later, and a device's SGT can move between
+wallet address - a wallet can hold a different SGT later, and a device's SGT can move between
 wallets.
 
 A `UNIQUE` constraint is what enforces one claim, not application code:
@@ -283,8 +283,8 @@ reward, it does not let anyone claim twice.
 
 ## Related skills
 
-- `solana-mobile-wallet` — wallet connection and the two `signIn` payload forms
-- `seeker-domains` — `.skr` domain resolution, which Seeker users have by default
+- `solana-mobile-wallet` - wallet connection and the two `signIn` payload forms
+- `seeker-domains` - `.skr` domain resolution, which Seeker users have by default
 
 ## Links
 

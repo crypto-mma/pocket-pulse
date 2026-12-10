@@ -27,14 +27,14 @@ description: A drop-in replacement for solana-test-validator with sub-second sta
 Surfpool ([solana-foundation/surfpool](https://github.com/solana-foundation/surfpool), docs at [solana.com/docs/tools](https://solana.com/docs/tools/surfpool), latest release **v1.6.1**) is a drop-in replacement for `solana-test-validator` built on [LiteSVM](https://github.com/LiteSVM/litesvm). It provides a local Solana network (called a "surfnet") with sub-second startup, automatic mainnet state cloning, transaction profiling, and a built-in web UI (Studio).
 
 Key differences from `solana-test-validator`:
-- **Instant startup** — no genesis ledger to bootstrap; the SVM runs in-process.
-- **Mainnet state on demand** — accounts are lazily fetched from a remote RPC and cached locally. No need to pre-clone accounts.
-- **Cheatcodes** — 26 `surfnet_*` RPC methods to manipulate time, accounts, programs, and scenarios without restarting.
-- **Transaction profiling** — compute-unit estimation with before/after account snapshots.
-- **Scenario system** — override protocol state (Pyth, Jupiter, Raydium, etc.) to simulate market conditions.
-- **Embedded SDK** — run a full surfnet in-process from tests via `@solana/surfpool` (TS) or `surfpool-sdk` (Rust).
-- **Infrastructure as Code** — define deployment runbooks in `txtx.yml` and auto-execute on start.
-- **MCP server** — expose surfnet operations as tool calls for AI agents.
+- **Instant startup** - no genesis ledger to bootstrap; the SVM runs in-process.
+- **Mainnet state on demand** - accounts are lazily fetched from a remote RPC and cached locally. No need to pre-clone accounts.
+- **Cheatcodes** - 26 `surfnet_*` RPC methods to manipulate time, accounts, programs, and scenarios without restarting.
+- **Transaction profiling** - compute-unit estimation with before/after account snapshots.
+- **Scenario system** - override protocol state (Pyth, Jupiter, Raydium, etc.) to simulate market conditions.
+- **Embedded SDK** - run a full surfnet in-process from tests via `@solana/surfpool` (TS) or `surfpool-sdk` (Rust).
+- **Infrastructure as Code** - define deployment runbooks in `txtx.yml` and auto-execute on start.
+- **MCP server** - expose surfnet operations as tool calls for AI agents.
 
 ## Installation
 
@@ -55,7 +55,7 @@ docker run --rm -p 8899:8899 -p 8900:8900 -p 18488:18488 surfpool/surfpool
 snap install surfpool
 ```
 
-> **Warning:** Do NOT run `cargo install surfpool` — the crates.io name is squatted by an unrelated crate. The `txtx/taps` Homebrew tap is stale (pinned to v1.0.0); don't use it either.
+> **Warning:** Do NOT run `cargo install surfpool` - the crates.io name is squatted by an unrelated crate. The `txtx/taps` Homebrew tap is stale (pinned to v1.0.0); don't use it either.
 
 Verify and self-update (v1.3.0+, SHA256-verified):
 
@@ -103,7 +103,7 @@ surfpool start --legacy-anchor-compatibility
 
 ### Mainnet State Cloning
 
-Surfpool **forks mainnet by default** — accounts are fetched lazily when accessed, with zero config:
+Surfpool **forks mainnet by default** - accounts are fetched lazily when accessed, with zero config:
 
 ```bash
 surfpool start                    # mainnet fork (default)
@@ -136,7 +136,7 @@ Run as a background daemon (Linux only):
 surfpool start --ci --daemon
 ```
 
-Stop a running instance (v1.6.0+) — `--port` is required unless `--rpc-url` is given; `--host` defaults to localhost:
+Stop a running instance (v1.6.0+) - `--port` is required unless `--rpc-url` is given; `--host` defaults to localhost:
 
 ```bash
 surfpool stop --port 8899
@@ -144,12 +144,12 @@ surfpool stop --port 8899
 
 ## Embedded SDK (@solana/surfpool)
 
-Since v1.2.0, a full surfnet can be embedded in-process — no shelling out, no fixed ports. Ideal for integration test suites.
+Since v1.2.0, a full surfnet can be embedded in-process - no shelling out, no fixed ports. Ideal for integration test suites.
 
 - **TypeScript**: npm package `@solana/surfpool` (1.6.1; napi-rs native bindings for macOS x64/arm64, Linux x64 GNU). Ships a Kit plugin at the `@solana/surfpool/kit` subpath.
-- **Rust**: crate `surfpool-sdk = "1.6.1"` — `Surfnet::builder()` with options such as `BlockProductionMode`
+- **Rust**: crate `surfpool-sdk = "1.6.1"` - `Surfnet::builder()` with options such as `BlockProductionMode`
 
-With `@solana/kit`, use the plugin rather than the raw class — it boots the surfnet, installs a pre-funded payer and the RPC stack, and adds a typed cheatcodes RPC in one call:
+With `@solana/kit`, use the plugin rather than the raw class - it boots the surfnet, installs a pre-funded payer and the RPC stack, and adds a typed cheatcodes RPC in one call:
 
 ```typescript
 import { createClient } from "@solana/kit";
@@ -159,7 +159,7 @@ const client = await createClient().use(surfpool());  // dynamic ports, pre-fund
 
 await client.cheatcodes.timeTravel({ absoluteSlot: 1_000_000n }).send();
 
-client.surfnet.stop();             // idempotent graceful shutdown — wire into afterAll()
+client.surfnet.stop();             // idempotent graceful shutdown - wire into afterAll()
 ```
 
 The `Surfnet` class remains the entry point for non-Kit clients:
@@ -247,7 +247,7 @@ With:
 surfpool start
 ```
 
-Accounts are cloned lazily — no need to specify them upfront.
+Accounts are cloned lazily - no need to specify them upfront.
 
 Replace account file loading:
 
@@ -280,12 +280,12 @@ Then point the test client to `http://127.0.0.1:8899` instead of using the in-pr
 
 ## Additional Capabilities
 
-- **Jito support** (v1.3–1.4) — atomic bundle execution plus `getBundleStatuses` and `simulateBundle`, for testing bundle-dependent flows locally.
-- **WebSocket subscriptions** — `programSubscribe` (v1.1) and `slotUpdatesSubscribe` (v1.4) on the WS port (8900), in addition to standard subscriptions.
-- **Persistent state** — `--db ./surfnet.sqlite --surfnet-id <id>` persists surfnet state across restarts; combine with `surfnet_exportSnapshot` + `--snapshot` for portable fixtures.
-- **Docker images** — published per release (`surfpool/surfpool`).
-- **Prometheus metrics** — `--metrics-enabled` exposes an endpoint (default `0.0.0.0:9000`).
-- **Studio** — web UI at `localhost:18488` with transaction diffs, CU profiling, and a universal faucet.
+- **Jito support** (v1.3–1.4) - atomic bundle execution plus `getBundleStatuses` and `simulateBundle`, for testing bundle-dependent flows locally.
+- **WebSocket subscriptions** - `programSubscribe` (v1.1) and `slotUpdatesSubscribe` (v1.4) on the WS port (8900), in addition to standard subscriptions.
+- **Persistent state** - `--db ./surfnet.sqlite --surfnet-id <id>` persists surfnet state across restarts; combine with `surfnet_exportSnapshot` + `--snapshot` for portable fixtures.
+- **Docker images** - published per release (`surfpool/surfpool`).
+- **Prometheus metrics** - `--metrics-enabled` exposes an endpoint (default `0.0.0.0:9000`).
+- **Studio** - web UI at `localhost:18488` with transaction diffs, CU profiling, and a universal faucet.
 
 ## CLI Reference
 
@@ -297,12 +297,12 @@ Start a local Solana network (surfnet). Alias: `surfpool simnet`.
 
 | Flag | Short | Default | Env Var | Description |
 |---|---|---|---|---|
-| `--port` | `-p` | `8899` | — | RPC port |
-| `--ws-port` | `-w` | `8900` | — | WebSocket port |
+| `--port` | `-p` | `8899` | - | RPC port |
+| `--ws-port` | `-w` | `8900` | - | WebSocket port |
 | `--host` | `-o` | `127.0.0.1` | `SURFPOOL_NETWORK_HOST` | Bind address |
-| `--rpc-url` | `-u` | — | `SURFPOOL_DATASOURCE_RPC_URL` | Custom datasource RPC URL (conflicts with `--network`) |
-| `--network` | `-n` | — | — | Predefined network: `mainnet`, `devnet`, `testnet` (conflicts with `--rpc-url`) |
-| `--offline` | — | `false` | — | Start without a remote RPC client |
+| `--rpc-url` | `-u` | - | `SURFPOOL_DATASOURCE_RPC_URL` | Custom datasource RPC URL (conflicts with `--network`) |
+| `--network` | `-n` | - | - | Predefined network: `mainnet`, `devnet`, `testnet` (conflicts with `--rpc-url`) |
+| `--offline` | - | `false` | - | Start without a remote RPC client |
 
 #### Block Production
 
@@ -312,15 +312,15 @@ Start a local Solana network (surfnet). Alias: `surfpool simnet`.
 | `--block-production-mode` | `-b` | `clock` | Block production mode: `clock`, `transaction`, `manual` |
 
 Modes:
-- `clock` — advance slots at a fixed interval (default, `250ms` since v1.6.1)
-- `transaction` — advance a slot only when a transaction is received
-- `manual` — slots only advance via explicit RPC calls
+- `clock` - advance slots at a fixed interval (default, `250ms` since v1.6.1)
+- `transaction` - advance a slot only when a transaction is received
+- `manual` - slots only advance via explicit RPC calls
 
 #### Airdrops
 
 | Flag | Short | Default | Description |
 |---|---|---|---|
-| `--airdrop` | `-a` | — | Pubkey(s) to airdrop SOL to on start. Repeatable. |
+| `--airdrop` | `-a` | - | Pubkey(s) to airdrop SOL to on start. Repeatable. |
 | `--airdrop-amount` | `-q` | `10000000000000` | Amount of lamports to airdrop (default ~10,000 SOL) |
 | `--airdrop-keypair-path` | `-k` | `~/.config/solana/id.json` | Keypair file(s) to airdrop to. Repeatable. |
 
@@ -330,42 +330,42 @@ Modes:
 |---|---|---|---|
 | `--manifest-file-path` | `-m` | `./txtx.yml` | Path to the runbook manifest |
 | `--runbook` | `-r` | `deployment` | Runbook ID(s) to execute. Repeatable. |
-| `--runbook-input` | `-i` | — | JSON input file(s) for runbooks. Repeatable. |
-| `--no-deploy` | — | `false` | Disable auto deployment |
+| `--runbook-input` | `-i` | - | JSON input file(s) for runbooks. Repeatable. |
+| `--no-deploy` | - | `false` | Disable auto deployment |
 | `--yes` | `-y` | `false` | Skip runbook generation prompts |
-| `--watch` | — | `false` | Auto re-execute deployment on `.so` file changes in `target/deploy/` |
+| `--watch` | - | `false` | Auto re-execute deployment on `.so` file changes in `target/deploy/` |
 
 #### Anchor Compatibility
 
 | Flag | Short | Default | Description |
 |---|---|---|---|
-| `--legacy-anchor-compatibility` | — | `false` | Apply Anchor test suite defaults |
-| `--anchor-test-config-path` | — | — | Path(s) to `Test.toml` files. Repeatable. |
+| `--legacy-anchor-compatibility` | - | `false` | Apply Anchor test suite defaults |
+| `--anchor-test-config-path` | - | - | Path(s) to `Test.toml` files. Repeatable. |
 
 #### Studio
 
 | Flag | Short | Default | Description |
 |---|---|---|---|
 | `--studio-port` | `-s` | `18488` | Studio web UI port |
-| `--no-studio` | — | `false` | Disable Studio |
+| `--no-studio` | - | `false` | Disable Studio |
 
 #### Profiling & Logging
 
 | Flag | Short | Default | Description |
 |---|---|---|---|
-| `--disable-instruction-profiling` | — | `false` | Disable instruction profiling |
+| `--disable-instruction-profiling` | - | `false` | Disable instruction profiling |
 | `--max-profiles` | `-c` | `200` | Max transaction profiles to hold in memory |
 | `--log-level` | `-l` | `info` | Log level: `trace`, `debug`, `info`, `warn`, `error`, `none` |
-| `--log-path` | — | `.surfpool/logs` | Log file directory |
-| `--log-bytes-limit` | — | `10000` | Max bytes in transaction logs (0 = unlimited) |
+| `--log-path` | - | `.surfpool/logs` | Log file directory |
+| `--log-bytes-limit` | - | `10000` | Max bytes in transaction logs (0 = unlimited) |
 
 #### SVM Features
 
 | Flag | Short | Default | Description |
 |---|---|---|---|
-| `--feature` | `-f` | — | Enable specific SVM features. Repeatable. |
-| `--disable-feature` | — | — | Disable specific SVM features. Repeatable. |
-| `--features-all` | — | `false` | Enable all SVM features (override mainnet defaults) |
+| `--feature` | `-f` | - | Enable specific SVM features. Repeatable. |
+| `--disable-feature` | - | - | Disable specific SVM features. Repeatable. |
+| `--features-all` | - | `false` | Enable all SVM features (override mainnet defaults) |
 
 By default, surfpool uses mainnet feature flags.
 
@@ -373,32 +373,32 @@ By default, surfpool uses mainnet feature flags.
 
 | Flag | Short | Default | Description |
 |---|---|---|---|
-| `--geyser-plugin-config` | `-g` | — | Geyser plugin config file(s). Repeatable. |
+| `--geyser-plugin-config` | `-g` | - | Geyser plugin config file(s). Repeatable. |
 | `--subgraph-db` | `-d` | `:memory:` | Subgraph database URL (SQLite or Postgres) |
 
 #### Persistence & Snapshots
 
 | Flag | Short | Default | Description |
 |---|---|---|---|
-| `--db` | — | — | Surfnet database URL for persistent state (`:memory:` or `*.sqlite`) |
-| `--surfnet-id` | — | `default` | Unique ID to isolate database storage across instances |
-| `--snapshot` | — | — | JSON snapshot file(s) to preload accounts from. Repeatable. |
+| `--db` | - | - | Surfnet database URL for persistent state (`:memory:` or `*.sqlite`) |
+| `--surfnet-id` | - | `default` | Unique ID to isolate database storage across instances |
+| `--snapshot` | - | - | JSON snapshot file(s) to preload accounts from. Repeatable. |
 
 #### Telemetry
 
 | Flag | Short | Default | Env Var | Description |
 |---|---|---|---|---|
-| `--metrics-enabled` | — | `false` | `SURFPOOL_METRICS_ENABLED` | Enable Prometheus metrics |
-| `--metrics-addr` | — | `0.0.0.0:9000` | `SURFPOOL_METRICS_ADDR` | Prometheus endpoint address |
+| `--metrics-enabled` | - | `false` | `SURFPOOL_METRICS_ENABLED` | Enable Prometheus metrics |
+| `--metrics-addr` | - | `0.0.0.0:9000` | `SURFPOOL_METRICS_ADDR` | Prometheus endpoint address |
 
 #### Process Control
 
 | Flag | Short | Default | Description |
 |---|---|---|---|
-| `--no-tui` | — | `false` | Stream logs instead of terminal UI |
-| `--daemon` | — | `false` | Run as background process (Linux only) |
-| `--ci` | — | `false` | CI mode (sets `--no-tui`, `--no-studio`, `--disable-instruction-profiling`, `--log-level none`) |
-| `--skip-signature-verification` | — | `false` | Skip signature verification for all transactions |
+| `--no-tui` | - | `false` | Stream logs instead of terminal UI |
+| `--daemon` | - | `false` | Run as background process (Linux only) |
+| `--ci` | - | `false` | CI mode (sets `--no-tui`, `--no-studio`, `--disable-instruction-profiling`, `--log-level none`) |
+| `--skip-signature-verification` | - | `false` | Skip signature verification for all transactions |
 
 ### `surfpool run`
 
@@ -410,16 +410,16 @@ Execute a runbook from the manifest.
 | `--unsupervised` | `-u` | `false` | Execute without interactive supervision |
 | `--browser` | `-b` | `false` | Supervise via browser UI |
 | `--terminal` | `-t` | `false` | Supervise via terminal (coming soon) |
-| `--output-json` | — | — | Output results as JSON. Optional directory path. |
-| `--output` | — | — | Pick a specific output to stdout |
-| `--explain` | — | `false` | Explain execution plan without running |
-| `--env` | — | — | Environment from txtx.yml |
-| `--input` | — | — | Input file(s) for batch processing. Repeatable. |
+| `--output-json` | - | - | Output results as JSON. Optional directory path. |
+| `--output` | - | - | Pick a specific output to stdout |
+| `--explain` | - | `false` | Explain execution plan without running |
+| `--env` | - | - | Environment from txtx.yml |
+| `--input` | - | - | Input file(s) for batch processing. Repeatable. |
 | `--force` | `-f` | `false` | Execute even if cached state shows already executed |
 | `--log-level` | `-l` | `info` | Log level |
-| `--log-path` | — | `.surfpool/logs` | Log directory |
+| `--log-path` | - | `.surfpool/logs` | Log directory |
 
-Positional argument: `<runbook>` — runbook name or `.tx` file path.
+Positional argument: `<runbook>` - runbook name or `.tx` file path.
 
 ```bash
 # Execute interactively in browser
@@ -452,7 +452,7 @@ surfpool mcp
 
 Generate shell completion scripts. Alias: `surfpool completion`.
 
-Positional argument: `<shell>` — `bash`, `zsh`, `fish`, `elvish`, `powershell`.
+Positional argument: `<shell>` - `bash`, `zsh`, `fish`, `elvish`, `powershell`.
 
 ```bash
 surfpool completions zsh
@@ -462,7 +462,7 @@ surfpool completions zsh
 
 | Variable | Description | Used By |
 |---|---|---|
-| `NO_DNA` | Non-human operator signal — disables TUI, prompts; enables verbose/structured output | All commands |
+| `NO_DNA` | Non-human operator signal - disables TUI, prompts; enables verbose/structured output | All commands |
 | `SURFPOOL_DATASOURCE_RPC_URL` | Default datasource RPC URL | `--rpc-url` |
 | `SURFPOOL_NETWORK_HOST` | Override bind host | `--host` |
 | `SURFPOOL_METRICS_ENABLED` | Enable Prometheus metrics | `--metrics-enabled` |
@@ -576,44 +576,44 @@ For any other MCP-compatible tool, use the stdio transport with command `surfpoo
 Surfpool exposes 26 `surfnet_*` JSON-RPC methods on the same port as the standard Solana RPC:
 
 ### Account Manipulation
-- `surfnet_setAccount` — set lamports, data, owner, executable flag on any account
-- `surfnet_setTokenAccount` — set SPL token account balances, delegates, state
-- `surfnet_resetAccount` — restore an account to its initial state
-- `surfnet_streamAccount` — mark an account for automatic remote fetching and caching
-- `surfnet_streamAccounts` — register multiple accounts for streaming in one call
-- `surfnet_getStreamedAccounts` — list all streamed accounts
-- `surfnet_offlineAccount` — pin an account locally so it is never re-fetched from the remote
+- `surfnet_setAccount` - set lamports, data, owner, executable flag on any account
+- `surfnet_setTokenAccount` - set SPL token account balances, delegates, state
+- `surfnet_resetAccount` - restore an account to its initial state
+- `surfnet_streamAccount` - mark an account for automatic remote fetching and caching
+- `surfnet_streamAccounts` - register multiple accounts for streaming in one call
+- `surfnet_getStreamedAccounts` - list all streamed accounts
+- `surfnet_offlineAccount` - pin an account locally so it is never re-fetched from the remote
 
 ### Program Management
-- `surfnet_cloneProgramAccount` — copy a program from one address to another
-- `surfnet_setProgramAuthority` — change a program's upgrade authority
-- `surfnet_writeProgram` — deploy program data in chunks (bypasses TX size limits)
-- `surfnet_registerIdl` — register an IDL for a program in memory
-- `surfnet_getActiveIdl` — retrieve the registered IDL for a program
+- `surfnet_cloneProgramAccount` - copy a program from one address to another
+- `surfnet_setProgramAuthority` - change a program's upgrade authority
+- `surfnet_writeProgram` - deploy program data in chunks (bypasses TX size limits)
+- `surfnet_registerIdl` - register an IDL for a program in memory
+- `surfnet_getActiveIdl` - retrieve the registered IDL for a program
 
 ### Time Control
-- `surfnet_timeTravel` — jump to an absolute timestamp, slot, or epoch
-- `surfnet_pauseClock` — freeze slot advancement
-- `surfnet_resumeClock` — resume slot advancement
+- `surfnet_timeTravel` - jump to an absolute timestamp, slot, or epoch
+- `surfnet_pauseClock` - freeze slot advancement
+- `surfnet_resumeClock` - resume slot advancement
 
 ### Transaction Profiling
-- `surfnet_profileTransaction` — simulate a transaction and return CU estimates with account snapshots
-- `surfnet_getTransactionProfile` — retrieve a stored profile by signature or UUID
-- `surfnet_getProfileResultsByTag` — retrieve all profiles for a given tag
+- `surfnet_profileTransaction` - simulate a transaction and return CU estimates with account snapshots
+- `surfnet_getTransactionProfile` - retrieve a stored profile by signature or UUID
+- `surfnet_getProfileResultsByTag` - retrieve all profiles for a given tag
 
 ### Network State
-- `surfnet_setSupply` — configure what `getSupply` returns
-- `surfnet_resetNetwork` — reset the entire network to initial state
-- `surfnet_getLocalSignatures` — get recent transaction signatures with logs
-- `surfnet_getSurfnetInfo` — get network info including runbook execution history
-- `surfnet_exportSnapshot` — export all account state as a JSON snapshot
+- `surfnet_setSupply` - configure what `getSupply` returns
+- `surfnet_resetNetwork` - reset the entire network to initial state
+- `surfnet_getLocalSignatures` - get recent transaction signatures with logs
+- `surfnet_getSurfnetInfo` - get network info including runbook execution history
+- `surfnet_exportSnapshot` - export all account state as a JSON snapshot
 
 ### Scenarios
-- `surfnet_registerScenario` — register a set of account overrides on a timeline
+- `surfnet_registerScenario` - register a set of account overrides on a timeline
 
 ### Meta / Control
-- `surfnet_enableCheatcode` — re-enable previously disabled cheatcodes
-- `surfnet_disableCheatcode` — disable specific cheatcodes (lockout mechanism for hardened environments)
+- `surfnet_enableCheatcode` - re-enable previously disabled cheatcodes
+- `surfnet_disableCheatcode` - disable specific cheatcodes (lockout mechanism for hardened environments)
 
 See [cheatcodes.md](cheatcodes.md) for full parameter schemas and JSON-RPC examples.
 

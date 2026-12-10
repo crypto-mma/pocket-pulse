@@ -1,7 +1,7 @@
 # Server implementation reference
 
 Express implementation of `.skr` resolution. Adapt the routing to whatever framework the project
-already uses — see [Other frameworks](#other-frameworks). The resolution logic itself is
+already uses - see [Other frameworks](#other-frameworks). The resolution logic itself is
 framework-agnostic.
 
 `.skr` names live on Solana **mainnet**, whatever cluster the app targets.
@@ -32,7 +32,7 @@ const PORT = Number(process.env.PORT ?? 3000);
 const IS_PROD = process.env.NODE_ENV === 'production';
 
 // No public-endpoint fallback. This server's whole job is to hold the key, so an unset env var
-// is a broken deploy — fail at startup rather than quietly serving from the public endpoint
+// is a broken deploy - fail at startup rather than quietly serving from the public endpoint
 // until its rate limits make it look like every user has no name. The reverse route needs
 // getProgramAccounts, which some providers disable; check before deploying.
 const RPC_ENDPOINT = process.env.SOLANA_MAINNET_RPC_URL;
@@ -57,7 +57,7 @@ app.use(
   cors({
     origin: (origin, callback) =>
       // A missing Origin is a native app or a server-side caller, which CORS does not police
-      // either way — the rate limit is what covers those. A browser Origin must be listed.
+      // either way - the rate limit is what covers those. A browser Origin must be listed.
       !origin || ALLOWED_ORIGINS.includes(origin)
         ? callback(null, true)
         : callback(new Error('Origin not allowed')),
@@ -70,7 +70,7 @@ app.use(express.json({ limit: '1kb' }));
 
 // Per-IP ceiling on the RPC spend. Tune to your provider's quota, not to what feels polite.
 // Behind a load balancer this needs `app.set('trust proxy', <hops>)` to see the real client
-// IP — see note 8.
+// IP - see note 8.
 app.use(
   '/api',
   rateLimit({
@@ -82,7 +82,7 @@ app.use(
 );
 
 // The forward direction caches misses ONLY, and never a resolved address. A forward result is
-// a payment destination, and the client is told to re-resolve at send time — which comes back
+// a payment destination, and the client is told to re-resolve at send time - which comes back
 // through this same route, so serving it a cached address would reintroduce the stale-payee bug
 // the client-side rule exists to prevent. Caching misses still blunts the cheap abuse, which is
 // walking through unregistered names to miss the cache on every request.
@@ -101,7 +101,7 @@ app.get('/health', (req: Request, res: Response) => {
 });
 
 // express.json() leaves req.body undefined unless the Content-Type is JSON, so destructuring it
-// straight away turns an ordinary bad request into a 500 — and on Express 4, into an unhandled
+// straight away turns an ordinary bad request into a 500 - and on Express 4, into an unhandled
 // rejection. Read fields defensively instead.
 function readStringField(body: unknown, field: string): string | null {
   if (typeof body !== 'object' || body === null) return null;
@@ -133,13 +133,13 @@ app.post('/api/resolve-domain', async (req: Request, res: Response) => {
   try {
     const resolved = await resolveSkrDomain(rpc, label);
 
-    // null is a genuine "not registered". A throw means the RPC failed — see below.
+    // null is a genuine "not registered". A throw means the RPC failed - see below.
     if (!resolved) {
       forwardMissCache.set(label, true);
       return res.status(404).json({ error: 'Domain not found' });
     }
 
-    // Deliberately not cached — see the cache declarations above.
+    // Deliberately not cached - see the cache declarations above.
     res.json({ address: resolved.owner });
   } catch (error) {
     // Also not cached: caching an outage turns a blip into a TTL of wrong answers.
@@ -245,7 +245,7 @@ visibly instead of degrading.
 }
 ```
 
-Express is pinned to `^5`, which is what `npm install express` resolves to — 4.x now sits
+Express is pinned to `^5`, which is what `npm install express` resolves to - 4.x now sits
 behind the `latest-4` tag. The sample runs unchanged on either: every route is a literal path,
 so none of Express 5's `path-to-regexp` changes apply, and `express-rate-limit` declares
 `express >= 4.11`. `@types/express@^5` is the matching major.
@@ -275,37 +275,37 @@ ships ESM only, and on Node 20.18 or later because that is the package's declare
 ## Key implementation notes
 
 1. **RPC endpoint**: required, with no fallback. The public mainnet endpoint is fine for
-   development, but set it explicitly — a silent fallback means a deploy that lost its env var
+   development, but set it explicitly - a silent fallback means a deploy that lost its env var
    keeps answering, from a rate-limited endpoint, until it looks like every user has no name.
    Use a dedicated provider in production and keep the key in server-side environment variables
    only.
 
 2. **Forward lookup**: `resolveSkrDomain` accepts `alice.skr` or `alice`, and returns
    `{ owner, nameAccount, expiresAt }`, or `null` when the name is unregistered or expired.
-   Validate with `normalizeSkrName` first — it throws on malformed input — so bad input is a 400
+   Validate with `normalizeSkrName` first - it throws on malformed input - so bad input is a 400
    rather than a wasted RPC round trip.
 
 3. **Reverse lookup**: `getPrimarySkrDomain` returns the name the wallet chose, or `null`. Most
    wallets never choose one, so fall back to `getSkrDomains`, which returns **all** live `.skr`
    names owned by an address, sorted; take `[0]`. `getSkrDomains` relies on
-   `getProgramAccounts`, which some providers restrict — verify yours supports it.
+   `getProgramAccounts`, which some providers restrict - verify yours supports it.
 
 4. **Error handling**: 400 for invalid input, 404 for a genuine "no domain registered", 503 for
    RPC failures. The package makes this easy: `null` is not-found, a rejected promise is an
-   outage. Do not collapse RPC failures into 404 — an outage would then look like every user
+   outage. Do not collapse RPC failures into 404 - an outage would then look like every user
    having no name.
 
 5. **Cache**: names change rarely, and caching is the main reason to proxy rather than resolve
    from the client. Two things the obvious version gets wrong. Cache **negative** results, or a
    caller walking through unregistered names reaches the RPC on every request and the cache
-   buys nothing exactly when you need it. And do **not** cache RPC failures — a rejected promise
+   buys nothing exactly when you need it. And do **not** cache RPC failures - a rejected promise
    is an outage, and storing it turns a momentary blip into a full TTL of confidently wrong
    404s.
 
 6. **What you cache depends on the direction, and the forward direction caches nothing
    positive.** Reverse results (address → name) are display labels; a stale one is a cosmetic
    bug, so an hour is fine. Forward results (name → address) end up as payment destinations, and
-   `.skr` names are transferable and re-registrable — so a cached one pays whoever owned the
+   `.skr` names are transferable and re-registrable - so a cached one pays whoever owned the
    name when it was cached. Shortening that TTL is not enough, because the client is told to
    re-resolve at send time and that re-resolution arrives *on this route*: any positive forward
    cache silently answers it from the same stale entry the rule exists to avoid. So the sample
@@ -314,7 +314,7 @@ ships ESM only, and on Node 20.18 or later because that is the package's declare
 
 7. **CORS**: the allowlist comes from `ALLOWED_ORIGINS` and is mandatory under
    `NODE_ENV=production`. `cors()` with no options reflects any origin, which makes the proxy
-   usable from any page on the internet — the exact thing that turns a key-protection layer into
+   usable from any page on the internet - the exact thing that turns a key-protection layer into
    a free relay for the key. A request with no `Origin` header (a native app, a server-side
    caller, curl) is allowed through, because CORS never restricted those in the first place;
    the rate limit is what covers them.
@@ -322,7 +322,7 @@ ships ESM only, and on Node 20.18 or later because that is the package's declare
 8. **Rate limit and body limit**: `express-rate-limit` caps the per-IP RPC spend, and
    `express.json({ limit: '1kb' })` stops a caller pushing megabytes through the JSON parser
    before any handler runs. Behind a proxy or load balancer, every request appears to come from
-   the proxy's IP and one client exhausts the limit for everyone — set
+   the proxy's IP and one client exhausts the limit for everyone - set
    `app.set('trust proxy', <number of hops>)` to the count of proxies you actually control.
    Never `app.set('trust proxy', true)`: it takes the client's own `X-Forwarded-For` at face
    value, and rotating that header is a one-line bypass.
@@ -333,7 +333,7 @@ Same five controls, rather less ceremony: `hono/cors` and `hono/body-limit` are 
 the whole thing is runtime-agnostic. Reasonable choice for a greenfield proxy. Express stays the
 reference above because it is the shape most existing Node backends already have, and because
 `express-rate-limit` is considerably more settled than `hono-rate-limiter`, which is still
-pre-1.0 — and the rate limit is the control that actually stops the abuse this proxy invites.
+pre-1.0 - and the rate limit is the control that actually stops the abuse this proxy invites.
 
 **One trap, and it is the reason this sample is longer than you would expect.** `hono/cors` only
 *sets response headers*; it does not reject a disallowed origin, because CORS is a browser
@@ -374,7 +374,7 @@ if (IS_PROD && ALLOWED_ORIGINS.length === 0) {
   throw new Error('ALLOWED_ORIGINS is required in production');
 }
 
-// Forward: misses only, never a resolved address — it is a payment destination, and the client
+// Forward: misses only, never a resolved address - it is a payment destination, and the client
 // re-resolves at send time through this same route. Reverse: display labels, so cached normally.
 const forwardMissCache = new LRUCache<string, true>({ max: 10_000, ttl: 60_000 });
 const reverseCache = new LRUCache<string, { domain: string | null }>({
@@ -523,7 +523,7 @@ Notes specific to this version:
   On another runtime, import it from that runtime's adapter; behind a proxy, key the limiter on
   a forwarded header you control rather than the socket address.
 - **On Workers or Deno Deploy, revisit the cache.** An in-memory `LRUCache` is per-isolate and
-  ephemeral there, so the hit rate collapses — and a shared cache is the main reason to run this
+  ephemeral there, so the hit rate collapses - and a shared cache is the main reason to run this
   proxy at all. Use KV or the Cache API, and Cloudflare's rate-limiting binding in place of
   `hono-rate-limiter`. `hono/cache` is Web Cache API based and is not available on Node.
 - **`c.req.json()` rejects on a malformed body**, hence the `.catch(() => null)` and the
@@ -531,7 +531,7 @@ Notes specific to this version:
 - **It also ignores `Content-Type`**, which is where the two samples genuinely diverge. Hono
   parses the body whatever the header says, so a valid JSON body sent as `text/plain` is
   answered normally; `express.json()` refuses to parse it and the Express sample returns a 400.
-  Neither leaks a 500, so this is a difference in leniency, not in safety — but do not assume
+  Neither leaks a 500, so this is a difference in leniency, not in safety - but do not assume
   the two are byte-for-byte interchangeable in their responses.
 
 ## Other frameworks

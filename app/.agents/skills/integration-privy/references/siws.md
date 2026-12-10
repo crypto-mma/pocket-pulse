@@ -41,7 +41,7 @@ Notes that are not obvious from the shape:
   wallet. Use it when a separate onboarding flow owns account creation.
 - The hook takes no `onSuccess` or `onError` options, unlike its React web counterpart. Handle
   both from the returned promise.
-- `login` resolves to a `User`. Reading `usePrivy().user` immediately after is also fine — the
+- `login` resolves to a `User`. Reading `usePrivy().user` immediately after is also fine - the
   provider state updates as part of the call.
 
 ## Encoding, end to end
@@ -50,12 +50,12 @@ This is where the integration goes wrong, so trace the types once:
 
 | Step | Value | Encoding |
 | --- | --- | --- |
-| `account.address` | Kit `Address` | base58 — pass this to `generateMessage` |
-| `account.addressBase64` | MWA wire format | base64 — Privy rejects it |
+| `account.address` | Kit `Address` | base58 - pass this to `generateMessage` |
+| `account.addressBase64` | MWA wire format | base64 - Privy rejects it |
 | `generateMessage` result | `{ message: string }` | plain text |
 | `signMessages` argument | `Uint8Array` | `new TextEncoder().encode(message)` |
 | `signMessages` result | `Uint8Array` | MWA *signed payload*, not a bare signature |
-| `login` `signature` | `string` | `fromUint8Array(...)` — base64 |
+| `login` `signature` | `string` | `fromUint8Array(...)` - base64 |
 
 `fromUint8Array` is exported from `@wallet-ui/react-native-kit` as a re-export of `js-base64`.
 Use it rather than `btoa(String.fromCharCode(...bytes))`, which throws
@@ -72,18 +72,18 @@ const siwsDomain = 'myapp.com'
 const siwsUri = 'myapp://privy-login'
 ```
 
-`domain` is an RFC 3986 *authority* — a host, optionally with a port. No scheme, no trailing
+`domain` is an RFC 3986 *authority* - a host, optionally with a port. No scheme, no trailing
 path. `uri` is a full URI identifying what is requesting the signature; a deep link into the
 app is the natural choice on mobile.
 
 Both are rendered inside the message the user approves in their wallet, so they are the only
 thing distinguishing your request from a phishing one. Pick values that read as yours and then
-leave them alone — changing them changes what users see at every login.
+leave them alone - changing them changes what users see at every login.
 
 ## Linking a wallet to an existing account
 
-Same shape, different hook. Use this when the user already signed in some other way — email,
-OAuth — and is now attaching a wallet:
+Same shape, different hook. Use this when the user already signed in some other way - email,
+OAuth - and is now attaching a wallet:
 
 ```tsx
 import { useLinkWithSiws } from '@privy-io/expo'
@@ -105,7 +105,7 @@ account owned by the wallet, orphaning the original.
 
 ## Verifying the session on a server
 
-The client's `user.id` proves nothing — it is a string the client could invent. Send the access
+The client's `user.id` proves nothing - it is a string the client could invent. Send the access
 token and let the server decide:
 
 ```ts
@@ -133,12 +133,12 @@ if (!PRIVY_APP_ID) throw new Error('PRIVY_APP_ID is not set')
 ```
 
 All three want a `string` there. Threading `process.env.PRIVY_APP_ID` through directly types as
-`string | undefined`, and the `undefined` case is the one that fails open — see the warning at
+`string | undefined`, and the `undefined` case is the one that fails open - see the warning at
 the end of this section.
 
 The server SDK runs the whole check and is the right default. It is also the only one of the
 three that needs the app secret, so check that where the client is built rather than at module
-load — a server on either other path has no secret to check:
+load - a server on either other path has no secret to check:
 
 ```ts
 import { PrivyClient } from '@privy-io/node'
@@ -188,7 +188,7 @@ const claims = await verifyAccessToken({
 ```
 
 Its input keys are snake_case, unlike the constructor's. `verification_key` also takes the
-dashboard's static verification key as a PEM string — it calls `importSPKI` on it for you —
+dashboard's static verification key as a PEM string - it calls `importSPKI` on it for you -
 or any `CryptoKey`. Reach for this shape on a server that only authenticates and never calls
 the Privy API, where an app secret buys nothing and is one more thing to leak.
 
@@ -213,27 +213,27 @@ const { payload } = await jose.jwtVerify(token, jwks, {
 `createRemoteJWKSet` caches the fetch and re-fetches on an unknown key ID, so signing-key
 rotation does not need a deploy. The dashboard also exposes a single static verification key
 under **Configuration > App settings**, usable via `jose.importSPKI(key, 'ES256')` in place of
-`jwks` — but pin it only if you would rather redeploy than allow an outbound call to Privy.
+`jwks` - but pin it only if you would rather redeploy than allow an outbound call to Privy.
 
 **A valid signature is not proof the token was issued to you.** Privy mints tokens for every app
 on the platform, and creating an app takes a minute. Check the signature without pinning
 `audience` to your own app ID and a token minted for an attacker's Privy app authenticates
-against your server — the signature is genuine, it was simply never issued for you. `audience`
+against your server - the signature is genuine, it was simply never issued for you. `audience`
 is the claim that makes this authentication rather than a well-formedness check. Pin `issuer`
 and `algorithms` in the same breath.
 
 **And `audience` has to be a value, not a lookup.** `jose.jwtVerify` does not fail an audience
-check it cannot perform — it skips the check entirely when `audience` is `undefined`. Written
+check it cannot perform - it skips the check entirely when `audience` is `undefined`. Written
 inline as `audience: process.env.PRIVY_APP_ID`, an unset variable therefore turns verification
 back into a well-formedness check without raising anything. On the JWKS path that same unset
 variable corrupts the URL, so it tends to break loudly by luck. On the `importSPKI` path there
 is no URL to corrupt: the key is valid, the signature is genuine, and any Privy app's token is
-accepted. That is what the checked constant at the top of this section is for — read the
+accepted. That is what the checked constant at the top of this section is for - read the
 variable once, throw there, and pass the constant everywhere else.
 
 Verification yields `claims.user_id` and nothing else identifying; an access token carries no
-linked accounts. The wallet address comes from a further lookup — your own record keyed by
-`user_id`, or `privy.users().get({ id_token })` against a Privy identity token — never from
+linked accounts. The wallet address comes from a further lookup - your own record keyed by
+`user_id`, or `privy.users().get({ id_token })` against a Privy identity token - never from
 the request body.
 
 Taking the address from the request body instead is the same class of bug the
@@ -248,12 +248,12 @@ Only relevant if the project talks to `@solana-mobile/mobile-wallet-adapter-prot
 Two things the wrapper is doing that you then have to do yourself:
 
 1. **Address conversion.** `authorizationResult.accounts[0].address` is base64. Privy needs
-   base58, so decode the bytes and re-encode — with `getBase58Decoder()` from `@solana/kit`, or
+   base58, so decode the bytes and re-encode - with `getBase58Decoder()` from `@solana/kit`, or
    `new PublicKey(bytes).toBase58()` on the web3.js stack.
 2. **Session management.** Everything runs inside a single `transact` callback, and
    authorization is not cached between calls unless you cache it.
 
-Signing still returns a signed payload that you base64-encode and pass to `login` unchanged —
+Signing still returns a signed payload that you base64-encode and pass to `login` unchanged -
 that part does not differ. Privy's recipe has the full component:
 https://docs.privy.io/recipes/solana/adding-solana-mwa
 

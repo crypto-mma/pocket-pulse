@@ -9,9 +9,9 @@ app:
   name: PocketPulse
   android_package: com.pocketpulse.solana
   urls:
-    license_url: https://github.com/f-lab-jd/pocket-pulse/blob/main/LICENSE
-    copyright_url: https://github.com/f-lab-jd/pocket-pulse
-    privacy_policy_url: https://github.com/f-lab-jd/pocket-pulse/blob/main/docs/PRIVACY.md
+    license_url: https://github.com/crypto-mma/pocket-pulse/blob/main/LICENSE
+    copyright_url: https://github.com/crypto-mma/pocket-pulse
+    privacy_policy_url: https://github.com/crypto-mma/pocket-pulse/blob/main/docs/PRIVACY.md
     website: https://pocketpulse-api.vercel.app
   media:
     - purpose: icon

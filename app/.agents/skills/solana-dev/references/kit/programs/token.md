@@ -46,7 +46,7 @@ const multisig = await fetchMultisig(rpc, multisigAddress);
 
 ## PDA: Associated Token Account
 
-One deterministic token account per owner per mint. Derived from owner + mint + token program — no on-chain lookup needed. Always prefer ATAs for user-facing flows.
+One deterministic token account per owner per mint. Derived from owner + mint + token program - no on-chain lookup needed. Always prefer ATAs for user-facing flows.
 
 ```ts
 import { findAssociatedTokenPda, TOKEN_PROGRAM_ADDRESS } from '@solana-program/token';
@@ -75,7 +75,7 @@ const ix = getInitializeMintInstruction({
 
 ### Transfer
 
-Prefer `getTransferCheckedInstruction` — validates mint and decimals on-chain, preventing wrong-token transfers.
+Prefer `getTransferCheckedInstruction` - validates mint and decimals on-chain, preventing wrong-token transfers.
 
 ```ts
 import { getTransferInstruction, getTransferCheckedInstruction } from '@solana-program/token';
@@ -140,7 +140,7 @@ const ix = getBurnInstruction({
 
 ## Instruction Plans
 
-Handle multi-step operations (e.g., create ATA if needed). Auto-check preconditions and only include necessary instructions — use for user-facing flows. Build a plan with the `get*InstructionPlan` builders, then execute it through a plugin client that has planning + sending capability via `client.sendTransaction(plan)` (see [plugins.md](../plugins.md)). For a shorter form, `client.use(tokenProgram())` exposes `client.token.instructions.createMint(...)` / `client.token.instructions.mintToATA(...)`; call `.sendTransaction()` on the returned plan to submit (e.g. `await client.token.instructions.createMint({ newMint, decimals, mintAuthority }).sendTransaction()`).
+Handle multi-step operations (e.g., create ATA if needed). Auto-check preconditions and only include necessary instructions - use for user-facing flows. Build a plan with the `get*InstructionPlan` builders, then execute it through a plugin client that has planning + sending capability via `client.sendTransaction(plan)` (see [plugins.md](../plugins.md)). For a shorter form, `client.use(tokenProgram())` exposes `client.token.instructions.createMint(...)` / `client.token.instructions.mintToATA(...)`; call `.sendTransaction()` on the returned plan to submit (e.g. `await client.token.instructions.createMint({ newMint, decimals, mintAuthority }).sendTransaction()`).
 
 ### Create Mint
 
@@ -159,7 +159,7 @@ await client.sendTransaction(plan);
 
 ### Mint to ATA (Creates ATA if needed)
 
-Use the async builder — it derives the ATA automatically.
+Use the async builder - it derives the ATA automatically.
 
 ```ts
 import { getMintToATAInstructionPlanAsync } from '@solana-program/token';

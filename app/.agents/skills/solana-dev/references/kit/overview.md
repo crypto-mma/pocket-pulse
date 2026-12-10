@@ -28,7 +28,7 @@ npm install @solana/kit @solana/kit-plugin-rpc @solana/kit-plugin-signer
 
 For LiteSVM testing add `@solana/kit-plugin-litesvm`. For browser wallet connection add `@solana/kit-plugin-wallet`. For Codama-generated program clients add the relevant `@solana-program/*` package(s).
 
-Minimum versions for new code: `@solana/kit` 8.3+, `@solana/kit-plugin-rpc` / `-signer` / `-litesvm` 0.19+, `@solana/kit-plugin-wallet` 0.20+, `@solana/react` 8+. These are the first releases where plugin clients build transaction v1 (`transactionConfig: { version: 1 }`) and wallets report v1 support — see [transactions-v1.md](../transactions-v1.md). Kit 7 with 0.13+ plugins still works for legacy/v0-only code.
+Minimum versions for new code: `@solana/kit` 8.3+, `@solana/kit-plugin-rpc` / `-signer` / `-litesvm` 0.19+, `@solana/kit-plugin-wallet` 0.20+, `@solana/react` 8+. These are the first releases where plugin clients build transaction v1 (`transactionConfig: { version: 1 }`) and wallets report v1 support - see [transactions-v1.md](../transactions-v1.md). Kit 7 with 0.13+ plugins still works for legacy/v0-only code.
 
 ## Quick Start
 
@@ -68,9 +68,9 @@ const client = createClient()
 await client.sendTransaction([myInstruction]);
 ```
 
-`transactionConfig.version` defaults to `0` when omitted — always pass `version: 1` for new code. On v1 the priority fee is `priorityFeeLamports` (a total); legacy/v0 use `microLamportsPerComputeUnit` (a per-CU price). The client reserves the compute unit and loaded-accounts-data-size limits and fills them by simulation before sending.
+`transactionConfig.version` defaults to `0` when omitted - always pass `version: 1` for new code. On v1 the priority fee is `priorityFeeLamports` (a total); legacy/v0 use `microLamportsPerComputeUnit` (a per-CU price). The client reserves the compute unit and loaded-accounts-data-size limits and fills them by simulation before sending.
 
-`solanaDevnetRpc()` defaults to `https://api.devnet.solana.com` and bundles airdrop. `solanaMainnetRpc({ rpcUrl })` is type-narrowed to a mainnet URL — no devnet-only methods like `airdrop`.
+`solanaDevnetRpc()` defaults to `https://api.devnet.solana.com` and bundles airdrop. `solanaMainnetRpc({ rpcUrl })` is type-narrowed to a mainnet URL - no devnet-only methods like `airdrop`.
 
 ### Testing with LiteSVM
 
@@ -125,7 +125,7 @@ const mySig = signature('5eykt...');
 
 ### SOL ↔ Lamports
 
-`Sol` is a fixed-point value (`{ raw, decimals: 9, ... }`), not a bigint — convert before passing it to an instruction:
+`Sol` is a fixed-point value (`{ raw, decimals: 9, ... }`), not a bigint - convert before passing it to an instruction:
 
 ```ts
 import { lamports, lamportsToSol, sol, solToLamports, formatDecimalFixedPoint } from '@solana/kit';
@@ -138,14 +138,14 @@ const formatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 5 })
 formatDecimalFixedPoint(formatter, lamportsToSol(balance)); // "1.5"
 ```
 
-`sol()` parses in `'strict'` rounding mode by default and throws on more than 9 fractional digits; pass a `RoundingMode` (e.g. `sol('1.1234567891', 'round')`) to accept a rounded result. In TypeScript never hand-roll `/ 1e9` — floats lose precision on large balances.
+`sol()` parses in `'strict'` rounding mode by default and throws on more than 9 fractional digits; pass a `RoundingMode` (e.g. `sol('1.1234567891', 'round')`) to accept a rounded result. In TypeScript never hand-roll `/ 1e9` - floats lose precision on large balances.
 
 ### Signers
 
 ```ts
 import { generateKeyPairSigner } from '@solana/kit';
 const signer = await generateKeyPairSigner();
-// signer.address — the public key
+// signer.address - the public key
 // signer is a TransactionSigner
 ```
 
@@ -317,26 +317,26 @@ See [codama.md](codama.md) for naming conventions and patterns.
 | `@solana/instruction-plans` | Multi-instruction batching |
 | `@solana/errors` | Error identification/decoding |
 | `@solana/functional` | Pipe and compose utilities |
-| `@solana/react` | Kit-native React bindings (`ClientProvider`, `useClient`, data/subscription hooks, SWR & TanStack Query adapters). Its legacy Wallet Standard hooks are being deprecated — use `@solana/kit-plugin-wallet/react` |
+| `@solana/react` | Kit-native React bindings (`ClientProvider`, `useClient`, data/subscription hooks, SWR & TanStack Query adapters). Its legacy Wallet Standard hooks are being deprecated - use `@solana/kit-plugin-wallet/react` |
 | `@solana/compat` | Type conversions between Kit and legacy web3.js v1 values |
 
-**Deprecated packages — do not install:** `@solana/kit-plugins` (umbrella), `@solana/kit-plugin-airdrop` (use `rpcAirdrop`/`litesvmAirdrop`), `@solana/kit-plugin-payer` (use `@solana/kit-plugin-signer`), `@solana/kit-client-rpc` / `@solana/kit-client-litesvm` (use the `solanaRpc` / `litesvm` all-in-one plugins).
+**Deprecated packages - do not install:** `@solana/kit-plugins` (umbrella), `@solana/kit-plugin-airdrop` (use `rpcAirdrop`/`litesvmAirdrop`), `@solana/kit-plugin-payer` (use `@solana/kit-plugin-signer`), `@solana/kit-client-rpc` / `@solana/kit-client-litesvm` (use the `solanaRpc` / `litesvm` all-in-one plugins).
 
 ## Best Practices
 
-1. **Compose with `.use()`** — `createClient().use(signer(...)).use(solanaRpc(...))`; the signer plugin must come before the RPC/litesvm plugin. Use the role-specific `payer()` + `identity()` variants only when fees and authority come from different keypairs.
-2. **Use branded types** — `address()`, `lamports()`, `signature()`.
+1. **Compose with `.use()`** - `createClient().use(signer(...)).use(solanaRpc(...))`; the signer plugin must come before the RPC/litesvm plugin. Use the role-specific `payer()` + `identity()` variants only when fees and authority come from different keypairs.
+2. **Use branded types** - `address()`, `lamports()`, `signature()`.
 3. **Use `@solana-program/*`** instruction builders over hand-rolled instruction data.
-4. **Handle account existence** — `assertAccountExists()` before decode.
-5. **Send transaction v1** — pass `transactionConfig: { version: 1, priorityFeeLamports }` to `solanaRpc({ ... })`; the client estimates both resource limits. Only the manual `pipe()` path needs hand-set budgets. See [../transactions-v1.md](../transactions-v1.md) and [programs/compute-budget.md](programs/compute-budget.md).
+4. **Handle account existence** - `assertAccountExists()` before decode.
+5. **Send transaction v1** - pass `transactionConfig: { version: 1, priorityFeeLamports }` to `solanaRpc({ ... })`; the client estimates both resource limits. Only the manual `pipe()` path needs hand-set budgets. See [../transactions-v1.md](../transactions-v1.md) and [programs/compute-budget.md](programs/compute-budget.md).
 
 ## Reference Files
 
-- [plugins.md](plugins.md) — Plugin catalog, custom composition, ordering rules
-- [accounts.md](accounts.md) — Fetching, decoding, batch, PDAs, subscriptions
-- [codecs.md](codecs.md) — Complete codec patterns
-- [react.md](react.md) — React hooks and wallet integration
-- [codama.md](codama.md) — Codama patterns, naming conventions, program clients
-- [gotchas.md](gotchas.md) — Common type errors & fixes
-- [advanced.md](advanced.md) — Manual transaction building, direct RPC, building plugins, custom clients
-- [programs/](programs/) — Program client references (system, token, token-2022, compute-budget)
+- [plugins.md](plugins.md) - Plugin catalog, custom composition, ordering rules
+- [accounts.md](accounts.md) - Fetching, decoding, batch, PDAs, subscriptions
+- [codecs.md](codecs.md) - Complete codec patterns
+- [react.md](react.md) - React hooks and wallet integration
+- [codama.md](codama.md) - Codama patterns, naming conventions, program clients
+- [gotchas.md](gotchas.md) - Common type errors & fixes
+- [advanced.md](advanced.md) - Manual transaction building, direct RPC, building plugins, custom clients
+- [programs/](programs/) - Program client references (system, token, token-2022, compute-budget)

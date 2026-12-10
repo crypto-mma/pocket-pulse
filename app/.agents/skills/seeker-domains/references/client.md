@@ -4,7 +4,7 @@ React Native implementation for .skr domain resolution with Mobile Wallet Adapte
 
 ## Framework Note
 
-This reference shows React Native implementation. **For other frontends**, the same pattern applies—you're simply making two API calls to the backend:
+This reference shows React Native implementation. **For other frontends**, the same pattern applies - you're simply making two API calls to the backend:
 
 - `POST /api/resolve-domain` with `{ domain: "alice.skr" }` → returns `{ address: "..." }`
 - `POST /api/resolve-address` with `{ address: "5FHw..." }` → returns `{ domain: "alice.skr" }`
@@ -16,7 +16,7 @@ Adapt this to your frontend framework:
 - **Angular**: Use HttpClient in a service
 - **Plain JS**: Use `fetch` directly
 
-The core logic is identical—just HTTP POST requests to your backend.
+The core logic is identical - just HTTP POST requests to your backend.
 
 ## Domain Resolution Hook
 
@@ -134,7 +134,7 @@ import { getPrimarySkrDomain, getSkrDomains } from '@solana-mobile/skr-domain';
 //
 // The public endpoint, hardcoded, and not EXPO_PUBLIC_SOLANA_MAINNET_RPC_URL: every
 // EXPO_PUBLIC_* value is inlined into the bundle, so putting a keyed provider URL here hands
-// the key to anyone who unzips the APK — the thing this skill tells you to proxy in order to
+// the key to anyone who unzips the APK - the thing this skill tells you to proxy in order to
 // avoid. A prototype lives with the public endpoint's rate limits; the moment you need a paid
 // provider, that is the moment you need the proxy.
 const rpc = createSolanaRpc('https://api.mainnet-beta.solana.com');
@@ -143,7 +143,7 @@ export function useResolveAddress(walletAddress?: string) {
   return useQuery({
     queryKey: ['skr-name', walletAddress],
     enabled: !!walletAddress,
-    // Reverse direction, so a long staleTime is fine — see "Caching by direction" below.
+    // Reverse direction, so a long staleTime is fine - see "Caching by direction" below.
     staleTime: 1000 * 60 * 60,
     queryFn: async () => {
       const wallet = address(walletAddress!);
@@ -172,17 +172,17 @@ consequences when the cache is wrong, and they need different TTLs.
 
 | Direction | What it feeds | `staleTime` | Cost of a stale hit |
 | --- | --- | --- | --- |
-| Reverse (address → name) | Display labels | Long — an hour is fine | A wrong label. Cosmetic. |
+| Reverse (address → name) | Display labels | Long - an hour is fine | A wrong label. Cosmetic. |
 | Forward (name → address) | Payment destinations | None. Re-resolve at send time | Funds sent to the name's previous owner |
 
 `.skr` names are transferable and re-registrable. Resolve `alice.skr` for a "send to" field,
 cache it for an hour, and a transfer built from that cached entry pays whoever held the name an
-hour ago — not the person the user thinks they are paying. Nothing about the UI looks wrong.
+hour ago - not the person the user thinks they are paying. Nothing about the UI looks wrong.
 
 So for anything that becomes a transaction:
 
 ```typescript
-// hooks/use-resolve-domain.ts — the forward direction, for payees.
+// hooks/use-resolve-domain.ts - the forward direction, for payees.
 import { useQuery } from '@tanstack/react-query';
 
 export function useResolveDomain(domain?: string) {
@@ -215,9 +215,9 @@ const onSend = async () => {
 
 The confirmation step is the part that is easy to skip and most worth keeping. A user who typed
 `alice.skr` cannot tell a re-registration from a correct resolution, but they can recognise an
-address they have paid before — so put the resolved address in front of them before they sign.
+address they have paid before - so put the resolved address in front of them before they sign.
 Two different things are called confirmation here: `confirmTransfer` is the user assenting to a
-destination, not the network confirming a transaction — `signAndSend` still has to wait for
+destination, not the network confirming a transaction - `signAndSend` still has to wait for
 the transaction to land before the payment counts as made.
 
 ## Usage in Components
@@ -340,7 +340,7 @@ export function WalletListItem({ address }: WalletListItemProps) {
   const [domain, setDomain] = useState<string | null>(null);
 
   useEffect(() => {
-    // Clear on change, and ignore a response that arrives after the address moved on — a
+    // Clear on change, and ignore a response that arrives after the address moved on - a
     // recycled row in a list would otherwise show the previous wallet's name.
     setDomain(null);
     let current = true;
@@ -354,7 +354,7 @@ export function WalletListItem({ address }: WalletListItemProps) {
 
   // The name goes beside the address, never in place of it. Without a primary name, the label is
   // whatever sorts first among the names that address holds, and anyone can transfer a name to
-  // any wallet without the owner agreeing — so a stranger can choose the label here.
+  // any wallet without the owner agreeing - so a stranger can choose the label here.
   return (
     <View>
       <Text>{domain ?? ellipsify(address)}</Text>
@@ -378,7 +378,7 @@ export function ellipsify(str: string, len = 4): string {
 
 ## Key Implementation Notes
 
-1. **API URL**: `http://10.0.2.2:3000` reaches the host machine from an Android emulator. Physical devices need the host's LAN IP. Read it from `EXPO_PUBLIC_API_URL` instead of committing either value, and gate the emulator fallback on `__DEV__` — `EXPO_PUBLIC_*` is inlined at build time, so an ungated default ships a dead cleartext URL in the release APK, which Android's default network security config blocks regardless.
+1. **API URL**: `http://10.0.2.2:3000` reaches the host machine from an Android emulator. Physical devices need the host's LAN IP. Read it from `EXPO_PUBLIC_API_URL` instead of committing either value, and gate the emulator fallback on `__DEV__` - `EXPO_PUBLIC_*` is inlined at build time, so an ungated default ships a dead cleartext URL in the release APK, which Android's default network security config blocks regardless.
 
 2. **No RPC keys in the app**: every `EXPO_PUBLIC_*` value is readable by anyone who unzips the build. Client-side resolution is limited to endpoints you do not mind publishing; a paid provider belongs behind the proxy.
 
@@ -386,7 +386,7 @@ export function ellipsify(str: string, len = 4): string {
 
 4. **Display names beside addresses, not instead of them**: when a wallet has no primary name, the reverse-resolved `.skr` name is the first-sorting name it happens to hold, and names are transferable without the recipient's consent, so the label can be picked by a third party. Keep the truncated address visible next to it, and put the resolved address in any confirmation step that precedes a signature.
 
-5. **Resolution is async, so guard against stale responses**: switching accounts or recycling a list row starts a second lookup while the first is in flight, and they can land out of order. Clear the name when the address changes — including on disconnect — and drop any response that arrives after it did, or one wallet ends up labelled with another's name.
+5. **Resolution is async, so guard against stale responses**: switching accounts or recycling a list row starts a second lookup while the first is in flight, and they can land out of order. Clear the name when the address changes - including on disconnect - and drop any response that arrives after it did, or one wallet ends up labelled with another's name.
 
 6. **Error Handling**: Always fall back to a truncated address. A failed lookup should degrade to something readable, never to a blank or a permanent spinner.
 

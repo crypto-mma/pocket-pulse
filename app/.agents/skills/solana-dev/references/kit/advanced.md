@@ -7,7 +7,7 @@ description: Manual transaction building with pipe composition, direct RPC clien
 
 This reference covers low-level patterns for when you need full control over the transaction lifecycle, direct RPC access, or want to build custom plugins and domain-specific clients.
 
-For most use cases, prefer the plugin clients in [overview.md](overview.md) and [plugins.md](plugins.md) — with `transactionConfig: { version: 1 }` they build, budget, and send transaction v1 without any of the code below. Everything here uses `createTransactionMessage({ version: 1 })` (`@solana/kit` 8); `legacy` and `0` are historical formats you read, not ones you emit in new code.
+For most use cases, prefer the plugin clients in [overview.md](overview.md) and [plugins.md](plugins.md) - with `transactionConfig: { version: 1 }` they build, budget, and send transaction v1 without any of the code below. Everything here uses `createTransactionMessage({ version: 1 })` (`@solana/kit` 8); `legacy` and `0` are historical formats you read, not ones you emit in new code.
 
 ---
 
@@ -59,10 +59,10 @@ A v1 message allows 4096 bytes, no address lookup tables, and carries its whole 
 ### Fee Payer
 
 ```ts
-// With signer (recommended) — enables signTransactionMessageWithSigners()
+// With signer (recommended) - enables signTransactionMessageWithSigners()
 const msg = setTransactionMessageFeePayerSigner(signer, message);
 
-// Address only — for multisig or when fee payer is a different party
+// Address only - for multisig or when fee payer is a different party
 const msg = setTransactionMessageFeePayer(feePayerAddress, message);
 ```
 
@@ -73,7 +73,7 @@ const msg = setTransactionMessageFeePayer(feePayerAddress, message);
 const { value: latestBlockhash } = await rpc.getLatestBlockhash().send();
 const msg = setTransactionMessageLifetimeUsingBlockhash(latestBlockhash, message);
 
-// Durable nonce — auto-adds AdvanceNonceAccount instruction
+// Durable nonce - auto-adds AdvanceNonceAccount instruction
 const msg = setTransactionMessageLifetimeUsingDurableNonce(nonceInfo, message);
 ```
 
@@ -148,7 +148,7 @@ message = setTransactionMessageLifetimeUsingBlockhash(freshBlockhash, message);
 await signAndSendTransactionMessageWithSigners(message);
 ```
 
-The estimate has no margin and the data size is charged in 32 KiB pages — wrap the estimator to add headroom. See [Sizing the resource limits](../transactions-v1.md#sizing-the-resource-limits).
+The estimate has no margin and the data size is charged in 32 KiB pages - wrap the estimator to add headroom. See [Sizing the resource limits](../transactions-v1.md#sizing-the-resource-limits).
 
 ### Update Priority Fee Dynamically
 
@@ -298,7 +298,7 @@ const rpc = createSolanaRpcFromTransport(transport);
 ### Making Calls
 
 ```ts
-// All methods return pending request — call .send()
+// All methods return pending request - call .send()
 const { value: balance } = await rpc.getBalance(address).send();
 
 // With abort
@@ -361,7 +361,7 @@ await airdrop({
 
 **Transactions**: `sendTransaction`, `simulateTransaction`, `getTransaction`, `getSignatureStatuses`, `getSignaturesForAddress`, `getTransactionsForAddress`
 
-`getTransactionsForAddress` (`@solana/kit` 7.1+) combines address-history discovery and per-transaction fetching into a single query, with server-side filtering, bidirectional sorting, and cursor-based pagination — replacing a `getSignaturesForAddress` + N× `getTransaction` fan-out. It supports a `signatures`-only mode and a `full` mode (`json` / `jsonParsed` / `base58` / `base64`). It is part of the upcoming solana-rpc spec (`solana-rpc/superbank`) and is already available from major RPC providers, but is not yet universally supported — check the target endpoint before relying on it. Transaction metadata (from `getTransactionsForAddress` and `getTransaction`) also gained an optional `meta.costUnits` field.
+`getTransactionsForAddress` (`@solana/kit` 7.1+) combines address-history discovery and per-transaction fetching into a single query, with server-side filtering, bidirectional sorting, and cursor-based pagination - replacing a `getSignaturesForAddress` + N× `getTransaction` fan-out. It supports a `signatures`-only mode and a `full` mode (`json` / `jsonParsed` / `base58` / `base64`). It is part of the upcoming solana-rpc spec (`solana-rpc/superbank`) and is already available from major RPC providers, but is not yet universally supported - check the target endpoint before relying on it. Transaction metadata (from `getTransactionsForAddress` and `getTransaction`) also gained an optional `meta.costUnits` field.
 
 **Blocks**: `getBlock`, `getBlockHeight`, `getSlot`, `getLatestBlockhash`, `isBlockhashValid`
 
@@ -484,7 +484,7 @@ Key pattern: Standard plugins (`rpc`, `payer`, `planAndSendTransactions`) combin
 
 ### Example: Solana Pay
 
-[Solana Pay](https://github.com/amilz/solana-pay) builds role-specific clients — a read-only merchant client and a full wallet client:
+[Solana Pay](https://github.com/amilz/solana-pay) builds role-specific clients - a read-only merchant client and a full wallet client:
 
 ```ts
 import { createClient } from '@solana/kit';

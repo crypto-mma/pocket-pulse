@@ -12,7 +12,7 @@ SolanaMobileWalletAdapterError: The mobile wallet adapter protocol must be used 
 The bundler resolved the protocol package's browser/ESM build instead of its React Native
 build. The web build checks for a secure browser context, which never holds in an app.
 
-Confirm the app is running as a development build and not in Expo Go first — that is the
+Confirm the app is running as a development build and not in Expo Go first - that is the
 more common cause of this error than any resolution problem.
 
 If it is a genuine resolution issue, force native resolution by removing the ESM output:
@@ -29,7 +29,7 @@ reinstalls.
 ## Nothing happens when tapping connect
 
 No wallet app supporting MWA is installed. The tap does register and MWA does start a session
-— it then fails to hand off, and by default nothing surfaces in the UI. Confirm in logcat
+- it then fails to hand off, and by default nothing surfaces in the UI. Confirm in logcat
 rather than guessing:
 
 ```bash
@@ -61,7 +61,7 @@ wallet, or test on a physical Android device that has a real one:
 npx solana-mobile@latest device install fakewallet
 ```
 
-Because the rejection is invisible by default, catch it and show something — a bare
+Because the rejection is invisible by default, catch it and show something - a bare
 `await connect()` inside a try/catch that only logs looks identical to a dead button.
 
 ## Connect rejects immediately
@@ -94,7 +94,7 @@ Crypto, and the failure happens before the wallet is contacted, so it presents a
 bug rather than a setup bug.
 
 Check that `react-native-quick-crypto`'s `install()` runs in a module imported before
-anything else — see the polyfill sections in [kit.md](kit.md) and [web3js.md](web3js.md) —
+anything else - see the polyfill sections in [kit.md](kit.md) and [web3js.md](web3js.md) -
 and that the app was rebuilt natively after installing it.
 
 ## Address renders as garbled text
@@ -114,12 +114,12 @@ then make sure the transfer amount clears the rent-exempt minimum.
 
 ## `RangeError: Maximum call stack size exceeded` when encoding
 
-From `btoa(String.fromCharCode(...bytes))` — spreading a large array exceeds the argument
+From `btoa(String.fromCharCode(...bytes))` - spreading a large array exceeds the argument
 limit. Use `fromUint8Array` from the wallet package, or kit's `getBase64Decoder()`.
 
 ## Session lost on every app restart
 
 Authorization is cached automatically. Losing it each launch means the cache is not
-persisting — check that `@react-native-async-storage/async-storage` (or the storage backend
+persisting - check that `@react-native-async-storage/async-storage` (or the storage backend
 a custom `cache` prop uses) is installed and linked, and that a custom `cache` implementation
 is not returning `undefined` unconditionally.

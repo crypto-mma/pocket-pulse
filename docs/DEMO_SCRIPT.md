@@ -21,4 +21,4 @@
 | 1:50 to 2:11 | Should you hold it at all? | Token Shield uses CoinGecko onchain data. Top ten holders own over sixty percent of SKR, so it gets a D, with red flags shown. |
 | 2:11 to 2:26 | Honest scope of this demo | What is real: live CoinGecko data, a live Jupiter route, and a real wallet signature. What is not shown: a mainnet broadcast. We have not tested a physical Seeker. The APK in this video is the v1.1.1 GitHub release. |
 | 2:26 to 2:38 | Alerts are useless if acting on them takes ten minutes | Alerts are useless if acting on them takes ten minutes. PocketPulse keeps the alert, the price check and the signature on the phone. Next: a real device mainnet test, and the dApp Store. |
-| 2:38 to 2:47 | github.com/f-lab-jd/pocket-pulse | PocketPulse. Code and APK are on GitHub. |
+| 2:38 to 2:47 | github.com/crypto-mma/pocket-pulse | PocketPulse. Code and APK are on GitHub. |

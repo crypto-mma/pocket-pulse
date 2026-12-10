@@ -1,7 +1,7 @@
 # Adding Solana to an existing Expo app
 
 For projects that already have an Expo app and need wallet support added. If there is no
-project yet, `npx solana-mobile@latest create` does all of this — use it instead.
+project yet, `npx solana-mobile@latest create` does all of this - use it instead.
 
 Before starting, confirm the app is not depending on Expo Go. MWA needs a development build.
 
@@ -29,7 +29,7 @@ npm install @wallet-ui/react-native-kit @solana/kit @tanstack/react-query react-
 
 Add `@solana-program/memo` or other program clients as you need instruction builders.
 
-Only if the app is already committed to web3.js — matching an existing client beats mixing two:
+Only if the app is already committed to web3.js - matching an existing client beats mixing two:
 
 ```bash
 npm install @wallet-ui/react-native-web3js @solana/web3.js @tanstack/react-query react-native-quick-crypto
@@ -64,7 +64,7 @@ Then point `package.json` at it:
 ```
 
 For a non-Expo-Router app, replace `expo-router/entry` with the app's existing entry import
-(`registerRootComponent`, or whatever it uses today) — the requirement is only that the
+(`registerRootComponent`, or whatever it uses today) - the requirement is only that the
 polyfill import comes first.
 
 Skipping this, or relying on an import-order comment inside a file that has other imports,
@@ -92,7 +92,7 @@ const cluster = createSolanaDevnet({ url: 'https://api.devnet.solana.com' })
 </MobileWalletProvider>
 ```
 
-Use the `createSolana*` helpers rather than a hand-written object — a `SolanaCluster` also needs
+Use the `createSolana*` helpers rather than a hand-written object - a `SolanaCluster` also needs
 a `label`, and the helpers supply it. `createSolanaMainnet` requires an explicit `url`.
 
 ```tsx
@@ -108,7 +108,7 @@ import { MobileWalletProvider } from '@wallet-ui/react-native-web3js'
 </MobileWalletProvider>
 ```
 
-`identity.uri` should be a real deep link for the app — wallets display it to the user during
+`identity.uri` should be a real deep link for the app - wallets display it to the user during
 authorization, so a placeholder both looks wrong and can read as a phishing attempt.
 
 Most apps also want `QueryClientProvider` from `@tanstack/react-query` above the wallet
@@ -148,7 +148,7 @@ npx solana-mobile@latest doctor
 ```
 
 Then connect a wallet in the app. If connect does nothing, the emulator has no wallet app
-installed — see the main skill. For anything else, see
+installed - see the main skill. For anything else, see
 [troubleshooting.md](troubleshooting.md).
 
 Once the app builds and a wallet connects, use the `solana-mobile-wallet` skill for the

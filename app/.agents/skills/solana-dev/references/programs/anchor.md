@@ -42,7 +42,7 @@ Use Anchor by default when:
 ## Core Macros
 
 ### `declare_id!()`
-Declares the onchain address where the program resides—a unique public key derived from the project's keypair.
+Declares the onchain address where the program resides - a unique public key derived from the project's keypair.
 
 ### `#[program]`
 Marks the module containing every instruction entrypoint and business-logic function.
@@ -227,7 +227,7 @@ pub token_program: Interface<'info, TokenInterface>,
 Heap-allocated, read-only account access for efficient memory usage:
 
 ```rust
-// Cargo.toml — match the version to your Anchor CLI (1.2.x current)
+// Cargo.toml - match the version to your Anchor CLI (1.2.x current)
 anchor-lang = { version = "1.2.1", features = ["lazy-account"] }
 
 // Usage
@@ -274,7 +274,7 @@ pub fn batch_operation(ctx: Context<BatchOp>, amounts: Vec<u64>) -> Result<()> {
 
 - Current stable: **Anchor 1.2.x** (latest: 1.2.1, Oct 2026). CI-tested Solana CLI pairing: 4.1.2.
 - The repo moved to [otter-sec/anchor](https://github.com/otter-sec/anchor); `solana-foundation/anchor` redirects. Crate names (`anchor-lang`, `anchor-cli`, ...) and the npm package (`@anchor-lang/core`) are unchanged.
-- Use AVM (Anchor Version Manager) for reproducible builds. Install AVM from git (`cargo install --git https://github.com/otter-sec/anchor avm --force` — the `avm` crate on crates.io is unrelated), then `avm install latest` / `avm use latest`. AVM supports `avm self-update` and pre-releases (`avm install latest-pre-release`).
+- Use AVM (Anchor Version Manager) for reproducible builds. Install AVM from git (`cargo install --git https://github.com/otter-sec/anchor avm --force` - the `avm` crate on crates.io is unrelated), then `avm install latest` / `avm use latest`. AVM supports `avm self-update` and pre-releases (`avm install latest-pre-release`).
 - Keep Solana CLI + Anchor versions aligned in CI and developer setup
 - Pin versions in `Anchor.toml`
 - Anchor 1.1.2 tightened inter-crate pins: keep all `anchor-*` crates on the exact same version
@@ -290,7 +290,7 @@ cargo update constant_time_eq --precise 0.4.1
 cargo update blake3 --precise 1.5.5
 ```
 
-Additionally, if you encounter warnings about `solana-program` conflicts, pin the v2 crate line explicitly by adding `solana-program = "2"` to the `[dependencies]` section in your program's `Cargo.toml` file (e.g., `programs/your-program/Cargo.toml`). Anchor 0.32.x is on the Solana **v2** crate ecosystem — do **not** pin `solana-program = "3"` on a 0.32 project; it forces a resolution incompatible with Anchor 0.32's own dependency graph. Bumping all `solana-*` crates to `^3` happens only as part of the v0.32 → v1 migration (see below).
+Additionally, if you encounter warnings about `solana-program` conflicts, pin the v2 crate line explicitly by adding `solana-program = "2"` to the `[dependencies]` section in your program's `Cargo.toml` file (e.g., `programs/your-program/Cargo.toml`). Anchor 0.32.x is on the Solana **v2** crate ecosystem - do **not** pin `solana-program = "3"` on a 0.32 project; it forces a resolution incompatible with Anchor 0.32's own dependency graph. Bumping all `solana-*` crates to `^3` happens only as part of the v0.32 → v1 migration (see below).
 
 
 ## Security Best Practices
@@ -313,10 +313,10 @@ Additionally, if you encounter warnings about `solana-program` conflicts, pin th
 
 ## Testing
 
-- `anchor test` (and `anchor localnet`) default to **Surfpool** as the local network in Anchor 1.0+ — see [../surfpool/overview.md](../surfpool/overview.md)
+- `anchor test` (and `anchor localnet`) default to **Surfpool** as the local network in Anchor 1.0+ - see [../surfpool/overview.md](../surfpool/overview.md)
 - `anchor init` scaffolds a LiteSVM test template by default in Anchor 1.0+
 - Use `NO_DNA=1 anchor test` / `NO_DNA=1 anchor build` when run by an agent
-- Prefer Mollusk or LiteSVM for fast unit tests; Surfpool for integration tests with mainnet state — see [../testing.md](../testing.md)
+- Prefer Mollusk or LiteSVM for fast unit tests; Surfpool for integration tests with mainnet state - see [../testing.md](../testing.md)
 
 See [no-dna.org](https://no-dna.org) for the `NO_DNA` standard.
 
@@ -331,11 +331,11 @@ See [no-dna.org](https://no-dna.org) for the `NO_DNA` standard.
 
 ### Anchor v0.32 → v1
 
-- **Dependencies** — bump `anchor-lang` and `anchor-spl` to `^1` (latest: 1.2.1), and all `solana-*` crates to `^3`.
-- **CPI context** — `CpiContext::new` now takes a program ID (`Pubkey`) instead of a program `AccountInfo`. Remove the program account from the accounts struct.
-- **TypeScript** — replace `@coral-xyz/anchor` with `@anchor-lang/core`.
-- **IDL** — IDL management is being moved off program, **mandatory** actions required.
-- **Duplicate mutable accounts** — disallowed by default; annotate intentional cases with the `dup` constraint.
+- **Dependencies** - bump `anchor-lang` and `anchor-spl` to `^1` (latest: 1.2.1), and all `solana-*` crates to `^3`.
+- **CPI context** - `CpiContext::new` now takes a program ID (`Pubkey`) instead of a program `AccountInfo`. Remove the program account from the accounts struct.
+- **TypeScript** - replace `@coral-xyz/anchor` with `@anchor-lang/core`.
+- **IDL** - IDL management is being moved off program, **mandatory** actions required.
+- **Duplicate mutable accounts** - disallowed by default; annotate intentional cases with the `dup` constraint.
 
 See [anchor/migrating-v0.32-to-v1.md](../anchor/migrating-v0.32-to-v1.md) for the full checklist and before/after examples.
 

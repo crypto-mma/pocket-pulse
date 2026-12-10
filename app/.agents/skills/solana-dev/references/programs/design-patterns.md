@@ -11,7 +11,7 @@ Architecture and code-organization guidance for on-chain programs. For vulnerabi
 
 - **Split the program across files.** Organize into `lib.rs`, `instructions/`, and `state/` instead of one file. Scaffold with `anchor init <NAME> --template multiple`.
 - **Prefer simple `has_one` for direct comparisons;** push complex checks into separate validation functions with custom error codes rather than cramming everything into constraints.
-- **Write many custom error codes** — one per distinct failure point in constraints/validations/logic — and a test per error path. Coverage of failure modes matters as much as happy-path coverage.
+- **Write many custom error codes** - one per distinct failure point in constraints/validations/logic - and a test per error path. Coverage of failure modes matters as much as happy-path coverage.
 - **Docstrings pull their weight.** `//` for regular comments, `///` for docstrings (markdown-aware). Docstrings surface in the IDL and in editor hovers.
 - **Lint regularly:** `cargo clippy --all -- -W clippy::all -W clippy::pedantic`.
 
@@ -19,15 +19,15 @@ Architecture and code-organization guidance for on-chain programs. For vulnerabi
 
 Bad naming is invisible to the author and painful to every reviewer/auditor. Conventions that pay off:
 
-- **State accounts:** capitalized noun for the object — `User`, `Global`, `Pool`. Avoid bare `Config` (unclear what it configures) — prefer `FeeConfig` / `GlobalConfig`.
+- **State accounts:** capitalized noun for the object - `User`, `Global`, `Pool`. Avoid bare `Config` (unclear what it configures) - prefer `FeeConfig` / `GlobalConfig`.
 - **Instructions: `subject_verb_object`.** Subject = authorized party, verb = action, object = target: `user_withdraw_lp`, `admin_collect_fees`, `public_crank_market` (drop the `public_` prefix if you prefer). Beats bare `withdraw` / `crank`, which hide who can call and on what.
-- **Input account vars:** descriptive — `authority`, `payer` (only when they pay rent/fees), `mint` (not `token`). **Never `owner`** — it's ambiguous every time.
-- **Fields:** encode type/unit in the name — `fee_bps`, `fee_lamports`, `locked_fee_amount` (not `locked`). Consider newtypes over bare `u64` (see ergonomics).
-- **Enum variants:** each variant should convey its full meaning — `State::Voting` (implies proposed + voting ongoing) beats `State::Live` (ambiguous: live-voting or live-approved?).
+- **Input account vars:** descriptive - `authority`, `payer` (only when they pay rent/fees), `mint` (not `token`). **Never `owner`** - it's ambiguous every time.
+- **Fields:** encode type/unit in the name - `fee_bps`, `fee_lamports`, `locked_fee_amount` (not `locked`). Consider newtypes over bare `u64` (see ergonomics).
+- **Enum variants:** each variant should convey its full meaning - `State::Voting` (implies proposed + voting ongoing) beats `State::Live` (ambiguous: live-voting or live-approved?).
 
 ## State design & account layout
 
-- **Global state account with an operating-level enum** (normal / halted / withdraws-only / limited). This is your kill switch and your graceful-degradation path — design it in from day one.
+- **Global state account with an operating-level enum** (normal / halted / withdraws-only / limited). This is your kill switch and your graceful-degradation path - design it in from day one.
 - **Add reserved padding to account structs** (`_reserved: [u8; N]`) so you can add fields later without breaking layout. Backwards-compatible upgrades depend on it.
 - **Fixed-size fields first, variable-size last.** Keeps static offsets stable for `getProgramAccounts` / `memcmp` filters and partial reads.
 - **Invariant functions on state**, called at instruction end, that assert the new state is valid before the tx commits (e.g. "vault solvency holds").
@@ -54,7 +54,7 @@ pub struct Pool {
 
 Whenever a program has phases (launch: `Initialized → Collecting → Launched | Failed`; proposal: `Draft → Voting → Executed`), model them as an **enum**, not as ad-hoc checks over timestamps and balances (that path is where state bugs breed).
 
-- Define **state-transition methods as `impl`s on the enum** — each performs the transition only if all conditions hold, then returns the next state.
+- Define **state-transition methods as `impl`s on the enum** - each performs the transition only if all conditions hold, then returns the next state.
 - Rust enum variants can **carry data**: `Launched { committed: u64 }` encodes a value that only exists in that state.
 - Drive instruction logic with `match` on the state so unhandled transitions are compile-time visible. Pedantic use of this pattern closes most "unclear state" bug classes.
 
@@ -93,12 +93,12 @@ impl LaunchState {
 
 ## Performance, compute & transaction size
 
-- **Parallelization is a design constraint, not an afterthought.** Solana runs txns that only *read* a shared account in parallel but *serializes* any that *write* it. Hot write-locked accounts (fee treasuries, shared pools, global counters) are throughput chokepoints — **shard them** using an identifier derived from pubkey bytes, and reconcile shards out-of-band.
+- **Parallelization is a design constraint, not an afterthought.** Solana runs txns that only *read* a shared account in parallel but *serializes* any that *write* it. Hot write-locked accounts (fee treasuries, shared pools, global counters) are throughput chokepoints - **shard them** using an identifier derived from pubkey bytes, and reconcile shards out-of-band.
 - **Reach for zero-copy when an account is large or hot** (deserialization cost dominates) and for **`LazyAccount`** when an instruction needs one field out of a big struct. Syntax and code for both: [anchor.md](anchor.md).
 - **Benchmark CU** with `sol_log_compute_units()` or the `compute_fn!` macro to find expensive instructions, then set the limit from simulation. Client-side instructions: [../kit/programs/compute-budget.md](../kit/programs/compute-budget.md).
-- **Address Lookup Tables (ALTs):** the ~1,232-byte tx limit caps a legacy transaction near ~30 addresses; an ALT stores up to 256 addresses on-chain and a v0 transaction references each by a 1-byte index instead of a 32-byte pubkey. This buys transaction *size*, not more accounts — the 64 account-locks-per-transaction cap still applies. Note that `v1` transactions ([SIMD-0385](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0385-transaction-v1.md)) **cannot use ALTs at all**, and do not need to: 4096 bytes fits all 64 addresses inline at 32 bytes each. If you are reaching for an ALT purely to fit under 1232 bytes, v1 is the better answer once it activates — see [transactions-v1.md](../transactions-v1.md).
+- **Address Lookup Tables (ALTs):** the ~1,232-byte tx limit caps a legacy transaction near ~30 addresses; an ALT stores up to 256 addresses on-chain and a v0 transaction references each by a 1-byte index instead of a 32-byte pubkey. This buys transaction *size*, not more accounts - the 64 account-locks-per-transaction cap still applies. Note that `v1` transactions ([SIMD-0385](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0385-transaction-v1.md)) **cannot use ALTs at all**, and do not need to: 4096 bytes fits all 64 addresses inline at 32 bytes each. If you are reaching for an ALT purely to fit under 1232 bytes, v1 is the better answer once it activates - see [transactions-v1.md](../transactions-v1.md).
 - **Stack (4KB) / heap (32KB) discipline:** `Box<>` accounts onto the heap, split functions to get fresh stack frames, lean on `remaining_accounts`, or go zero-copy. The default bump allocator never frees; for larger programs implement a `#[global_allocator]`.
-- **Budget CU as a transaction-wide resource, not a per-instruction one** — see the table below for the exact model. The design consequence: batching instructions into one transaction spends from a shared, capped pool, so a "just add another instruction" refactor can push an already-tight transaction over the ceiling.
+- **Budget CU as a transaction-wide resource, not a per-instruction one** - see the table below for the exact model. The design consequence: batching instructions into one transaction spends from a shared, capped pool, so a "just add another instruction" refactor can push an already-tight transaction over the ceiling.
 - **CU fluctuates for the same instruction**, usually due to PDA bump search: `find_program_address` retries bumps until it finds an off-curve one, so cost varies. Store the canonical bump and validate with `create_program_address` to avoid the search on the hot path.
 - **Drop to C or assembly for hot paths.** Anchor is bloated in size and CU; native/Pinocchio, hand-written C (official `solana_sdk.h` examples exist), or sBPF assembly (deanmlittle's `sbpf`) produce tiny, fast programs. You can also keep Rust and optimize critical functions with inline asm.
 
@@ -119,21 +119,21 @@ Also: the callee program and every account it touches must appear at the top lev
 
 ## Account lifecycle & size
 
-- **10MB account max.** A single instruction can grow any account by at most 10,240 bytes (`MAX_PERMITTED_DATA_INCREASE`) — this is per instruction, top-level and CPI alike, so repeated CPIs within one instruction do not each get a fresh allowance. Realloc across successive instructions or transactions to reach larger sizes, or use keypair accounts with `#[account(zero)]`.
+- **10MB account max.** A single instruction can grow any account by at most 10,240 bytes (`MAX_PERMITTED_DATA_INCREASE`) - this is per instruction, top-level and CPI alike, so repeated CPIs within one instruction do not each get a fresh allowance. Realloc across successive instructions or transactions to reach larger sizes, or use keypair accounts with `#[account(zero)]`.
 - **Close accounts properly** (Anchor `close` constraint): zero data, assign to system program, realloc to 0. Don't just zero lamports (see revival attacks in [../security.md](../security.md)).
 - **Manual account creation** to dodge the `create_account` griefing footgun: `allocate` + `transfer` rent + `assign`, rather than `create_account` (which anyone can block by pre-funding 1 lamport).
 
 ## Events, logging & monitoring
 
-- **Emit events, don't rely on string logs.** Use `emit_cpi!` (noop-program CPI) rather than syscall logging — call-data isn't truncated and is cheap. Never parse logs for critical data (they can be injected/spoofed — see [../security.md](../security.md)).
+- **Emit events, don't rely on string logs.** Use `emit_cpi!` (noop-program CPI) rather than syscall logging - call-data isn't truncated and is cheap. Never parse logs for critical data (they can be injected/spoofed - see [../security.md](../security.md)).
 - **Event sequence numbers:** increment a counter on an account per event so indexers can detect skipped/reordered events beyond timestamp sorting.
 - **Monitoring:** poll accounts on an interval using the program's IDL; watch instruction calls, account state, TVL, fees, and events.
 
 ## Access control & multi-program design
 
-- **Separate payer and authority.** Let the fee-paying signer differ from the authorizing signer — improves composability when a PDA can't fund itself.
+- **Separate payer and authority.** Let the fee-paying signer differ from the authorizing signer - improves composability when a PDA can't fund itself.
 - **Whitelisting options:** NFT gating (check `amount == 1`), whitelist PDAs seeded by user address, merkle proofs, or a `Vec<Pubkey>`. Pick per scale.
-- **Multi-program architecture** for privilege separation and independent upgrades — mind the 4-level CPI depth limit and the 64-instruction trace length.
+- **Multi-program architecture** for privilege separation and independent upgrades - mind the 4-level CPI depth limit and the 64-instruction trace length.
 - **Counterparty risk on external programs:** prefer non-upgradeable dependencies; when calling upgradeable programs, pass the minimum privileges (read-only accounts where possible).
 
 ## Operational patterns
@@ -144,12 +144,12 @@ Also: the callee program and every account it touches must appear at the top lev
 
 ## Rust / Anchor ergonomics
 
-- **Block scopes `{}`** to bound borrow lifetimes and release borrows early — resolves mutable/immutable borrow conflicts without cloning.
-- **Don't modify lamports directly before a CPI** — it trips the "sum of account balances before and after do not match" runtime check. Move lamport changes after CPIs, or include the changed accounts in every CPI.
-- **Redundant checks cost CU:** double-checking a relationship via both seeds and `has_one` on immutable fields wastes CU — pick one (though deliberate redundancy can be a safety choice).
+- **Block scopes `{}`** to bound borrow lifetimes and release borrows early - resolves mutable/immutable borrow conflicts without cloning.
+- **Don't modify lamports directly before a CPI** - it trips the "sum of account balances before and after do not match" runtime check. Move lamport changes after CPIs, or include the changed accounts in every CPI.
+- **Redundant checks cost CU:** double-checking a relationship via both seeds and `has_one` on immutable fields wastes CU - pick one (though deliberate redundancy can be a safety choice).
 - **`fallback` function** to handle unmatched instruction discriminators:
   `pub fn fallback(program_id: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> ProgramResult {}`
-- **Newtypes for type safety on `u64`.** A bare `u64` is used for lamports, token amounts, slots — easy to cross wires. `type Lamports = u64;` does *not* enforce anything; use a wrapper struct and hang domain methods on it so amounts can't be intermixed by accident:
+- **Newtypes for type safety on `u64`.** A bare `u64` is used for lamports, token amounts, slots - easy to cross wires. `type Lamports = u64;` does *not* enforce anything; use a wrapper struct and hang domain methods on it so amounts can't be intermixed by accident:
 
   ```rust
   #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy)]
@@ -170,8 +170,8 @@ Also: the callee program and every account it touches must appear at the top lev
 
   // Passing a TokenAmount where Lamports is expected is now a compile error.
   ```
-- **Understand the Context lifetimes (`'a, 'b, 'c, 'info`).** They're relative lifetimes on `Context`'s reference fields (`program_id`, `accounts`, `remaining_accounts`). A bound like `'c: 'info` means "`'c` lives at least as long as `'info`" — the `remaining_accounts` reference can't outlive the `AccountInfo` data it points into. `'info` is the same lifetime used across your `#[derive(Accounts)]` struct.
-- **Write your own macros to kill copy-paste bugs.** Repeated fee math / token transfers / safe-math copied 10× is where copy-paste bugs live. A single macro (declarative, derive, or attribute — e.g. an `admin_only` constraint, a CU-logging wrapper, an account-size derive) gives you one sound implementation to reuse. Auditors: `cargo expand` rolls macros out to real code for review.
+- **Understand the Context lifetimes (`'a, 'b, 'c, 'info`).** They're relative lifetimes on `Context`'s reference fields (`program_id`, `accounts`, `remaining_accounts`). A bound like `'c: 'info` means "`'c` lives at least as long as `'info`" - the `remaining_accounts` reference can't outlive the `AccountInfo` data it points into. `'info` is the same lifetime used across your `#[derive(Accounts)]` struct.
+- **Write your own macros to kill copy-paste bugs.** Repeated fee math / token transfers / safe-math copied 10× is where copy-paste bugs live. A single macro (declarative, derive, or attribute - e.g. an `admin_only` constraint, a CU-logging wrapper, an account-size derive) gives you one sound implementation to reuse. Auditors: `cargo expand` rolls macros out to real code for review.
 
 ## Vault topology
 
@@ -180,7 +180,7 @@ Also: the callee program and every account it touches must appear at the top lev
 
 ## In-transaction credit (flashloan pattern)
 
-Flashloans — and any "extend value now, guarantee repayment within the same transaction" primitive — are enforced with **transaction introspection** via the Instructions sysvar, not CPIs.
+Flashloans - and any "extend value now, guarantee repayment within the same transaction" primitive - are enforced with **transaction introspection** via the Instructions sysvar, not CPIs.
 
 - Implement two separately-called instructions (`borrow` / `repay`), not a CPI wrapper. (CPI flashloans exist but hit the depth-4 limit and programs that forbid being CPI'd.)
 - In `borrow`, pass the **Instructions sysvar** and introspect the transaction: assert `borrow` itself is **not** invoked via CPI, then scan forward to the **next** call to your program and assert it's `repay` for the **same** loan account (check the discriminator).

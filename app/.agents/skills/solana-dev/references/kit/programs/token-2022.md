@@ -1,6 +1,6 @@
 ---
 title: Token-2022 (Token Extensions)
-description: Kit-compatible @solana-program/token-2022 client — key differences from base Token program, account sizing, ATA derivation, and extension reference.
+description: Kit-compatible @solana-program/token-2022 client - key differences from base Token program, account sizing, ATA derivation, and extension reference.
 ---
 
 # Token-2022 (Token Extensions)
@@ -47,7 +47,7 @@ const sizeWithExtensions = getMintSize([
 
 ### ATA Derivation
 
-Same pattern as base Token, but you **must** pass `TOKEN_2022_PROGRAM_ADDRESS` — using the wrong program address derives the wrong ATA.
+Same pattern as base Token, but you **must** pass `TOKEN_2022_PROGRAM_ADDRESS` - using the wrong program address derives the wrong ATA.
 
 ```ts
 import { findAssociatedTokenPda, TOKEN_2022_PROGRAM_ADDRESS } from '@solana-program/token-2022';
@@ -65,7 +65,7 @@ Most extension instructions must come **before** `InitializeMint`. `TokenMetadat
 
 ### Account Fetching
 
-Same patterns as base Token — extensions are accessible via `mint.data.extensions`:
+Same patterns as base Token - extensions are accessible via `mint.data.extensions`:
 
 ```ts
 import { fetchMint, fetchToken } from '@solana-program/token-2022';

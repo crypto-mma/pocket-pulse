@@ -13,14 +13,14 @@ description: Build React and Next.js Solana apps with a Kit plugin client, Walle
 
 ## Recommended dependencies
 - `@solana/kit` (8.3+)
-- `@solana/kit-plugin-rpc` (0.19+ — plans transaction v1), `@solana/kit-plugin-wallet` (0.20+ — reports wallet v1 support; wallet React hooks ship in `@solana/kit-plugin-wallet/react`)
-- `@solana/react` (8+ — Kit client bindings: `ClientProvider`, `useClient`, data hooks)
-- `swr` (peer dep of `@solana/react/swr`) or `@tanstack/react-query` (peer dep of `@solana/react/query`) — pick whichever your app already uses
+- `@solana/kit-plugin-rpc` (0.19+ - plans transaction v1), `@solana/kit-plugin-wallet` (0.20+ - reports wallet v1 support; wallet React hooks ship in `@solana/kit-plugin-wallet/react`)
+- `@solana/react` (8+ - Kit client bindings: `ClientProvider`, `useClient`, data hooks)
+- `swr` (peer dep of `@solana/react/swr`) or `@tanstack/react-query` (peer dep of `@solana/react/query`) - pick whichever your app already uses
 - `@solana-program/system`, `@solana-program/token`, `@your-program/codama-client` etc. (only what you need)
 
-`solanaRpc` already bundles transaction planning/sending — you do not need `@solana/kit-plugin-instruction-plan` in apps.
+`solanaRpc` already bundles transaction planning/sending - you do not need `@solana/kit-plugin-instruction-plan` in apps.
 
-Do **not** use `@solana/client` / `@solana/react-hooks` (framework-kit) for new work — that stack is stale; the maintained path is Kit plugins + `@solana/react`. Do not use `@solana/wallet-adapter-*` for new apps either; Wallet Standard discovery covers modern wallets.
+Do **not** use `@solana/client` / `@solana/react-hooks` (framework-kit) for new work - that stack is stale; the maintained path is Kit plugins + `@solana/react`. Do not use `@solana/wallet-adapter-*` for new apps either; Wallet Standard discovery covers modern wallets.
 
 ## Bootstrap recommendation
 Prefer `create-solana-dapp` and pick a Kit template for new projects.
@@ -44,7 +44,7 @@ const rpcUrl =
   process.env.NEXT_PUBLIC_SOLANA_RPC_URL ?? 'https://api.devnet.solana.com';
 
 // One client for the whole app. The connected wallet fills payer + identity.
-// version: 1 — 4096-byte transactions, budget in message.config (see transactions-v1.md).
+// version: 1 - 4096-byte transactions, budget in message.config (see transactions-v1.md).
 export const client = createClient()
   .use(walletSigner({ chain: 'solana:devnet' }))
   .use(solanaRpc({ rpcUrl, transactionConfig: { version: 1 } }));
@@ -62,7 +62,7 @@ Then wrap `app/layout.tsx` with `<Providers>`.
 
 ## Wallet connection
 
-Use the React hooks from `@solana/kit-plugin-wallet/react` — state hooks (`useWallets`, `useConnectedWallet`, `useWalletStatus`, `useIsWalletReady`), action hooks (`useConnect`, `useDisconnect`, `useSignIn`, `useSignMessage`), `useSelectAccount` (synchronous — returns the bound function, not an action), plus a `WalletReadyGate` component for the discovery warm-up. Every hook takes the wallet-enabled `client` as its first argument:
+Use the React hooks from `@solana/kit-plugin-wallet/react` - state hooks (`useWallets`, `useConnectedWallet`, `useWalletStatus`, `useIsWalletReady`), action hooks (`useConnect`, `useDisconnect`, `useSignIn`, `useSignMessage`), `useSelectAccount` (synchronous - returns the bound function, not an action), plus a `WalletReadyGate` component for the discovery warm-up. Every hook takes the wallet-enabled `client` as its first argument:
 
 ```tsx
 'use client';
@@ -112,12 +112,12 @@ Outside React (or for imperative flows), the same state is on the client: `clien
 
 ### Transaction version support
 
-`connected.supportedTransactionVersions` (a `ReadonlySet<'legacy' | 0 | 1>` from `@solana/kit-plugin-wallet` 0.20+) says what the connected wallet will sign. **Check `has(1)` before sending from a `version: 1` client** — a wallet that has not shipped v1 rejects the signing request. Two ways to handle a `false`:
+`connected.supportedTransactionVersions` (a `ReadonlySet<'legacy' | 0 | 1>` from `@solana/kit-plugin-wallet` 0.20+) says what the connected wallet will sign. **Check `has(1)` before sending from a `version: 1` client** - a wallet that has not shipped v1 rejects the signing request. Two ways to handle a `false`:
 
 - Show an upgrade prompt (as above) and keep the action disabled. Simplest; right when your transactions genuinely need 4096 bytes.
 - Keep a second client with `transactionConfig: { version: 0 }` and route those users through it. Right when the transactions also fit in 1232 bytes.
 
-The set is the intersection across the wallet's signing features, so a version appears only when every signing path accepts it. Wallets that predate versioned transactions report `Set(['legacy'])` — test membership, not emptiness. See [transactions-v1.md](transactions-v1.md#wallets).
+The set is the intersection across the wallet's signing features, so a version appears only when every signing path accepts it. Wallets that predate versioned transactions report `Set(['legacy'])` - test membership, not emptiness. See [transactions-v1.md](transactions-v1.md#wallets).
 
 ## Sending transactions
 
@@ -166,11 +166,11 @@ function TipButton({ to }: { to: string }) {
 }
 ```
 
-Use `dispatch` in event handlers — it returns `void` and never throws, so it can't produce an unhandled rejection. Use `useSendTransactions` when the instructions may need splitting across transactions, and plain `useAction` for any other async flow (or a send wrapped in extra logic). Full hook semantics are in [kit/react.md](kit/react.md#useplantransaction--useplantransactions--usesendtransaction--usesendtransactions).
+Use `dispatch` in event handlers - it returns `void` and never throws, so it can't produce an unhandled rejection. Use `useSendTransactions` when the instructions may need splitting across transactions, and plain `useAction` for any other async flow (or a send wrapped in extra logic). Full hook semantics are in [kit/react.md](kit/react.md#useplantransaction--useplantransactions--usesendtransaction--usesendtransactions).
 
 ## Data fetching and subscriptions
 
-`@solana/react` ships data hooks — `useRequest` (one-shot reads), `useSubscription` (websocket streams), `useTrackedData` (a one-shot read seeded into a subscription, slot-deduped), and `useAction` — plus adapters for SWR (`@solana/react/swr`) and TanStack Query (`@solana/react/query`). Prefer these over hand-rolled polling, and always call `useClient<AppClient>()` with your exported client type. See [kit/react.md](kit/react.md#data-hooks) for the per-hook return shapes and gotchas.
+`@solana/react` ships data hooks - `useRequest` (one-shot reads), `useSubscription` (websocket streams), `useTrackedData` (a one-shot read seeded into a subscription, slot-deduped), and `useAction` - plus adapters for SWR (`@solana/react/swr`) and TanStack Query (`@solana/react/query`). Prefer these over hand-rolled polling, and always call `useClient<AppClient>()` with your exported client type. See [kit/react.md](kit/react.md#data-hooks) for the per-hook return shapes and gotchas.
 
 **Balance and other live account data: use `useTrackedDataSWR`.** It fires the initial RPC fetch and the account subscription together, slot-dedupes them so an out-of-order arrival never regresses the displayed value, and routes the result through SWR's cache so every component on the same key shares one connection. A Next.js-shaped hook:
 
@@ -186,7 +186,7 @@ import type { AppClient } from '@/app/providers';
 export function useBalance(accountAddress?: Address) {
   const { rpc, rpcSubscriptions } = useClient<AppClient>();
 
-  // Passing `null` when there is no address is what gates the hook off —
+  // Passing `null` when there is no address is what gates the hook off -
   // it must be memoized, since spec identity drives teardown and re-run.
   const spec = useMemo(
     () =>
@@ -216,7 +216,7 @@ export function useBalance(accountAddress?: Address) {
 }
 ```
 
-**Multi-cluster apps:** include the cluster in the cache key, and derive it from the same source that built the client — the client is typically rebuilt one render *after* the selection flips, so a key read from selection state binds the new network's fetch to the previous network's `rpc`. The [Kit example app](https://github.com/anza-xyz/kit/blob/main/examples/react-app/src/components/Balance.tsx) stamps `chain` onto the client with `extendClient` and reads it back off `useClient<AppClient>()` to keep the two in lockstep.
+**Multi-cluster apps:** include the cluster in the cache key, and derive it from the same source that built the client - the client is typically rebuilt one render *after* the selection flips, so a key read from selection state binds the new network's fetch to the previous network's `rpc`. The [Kit example app](https://github.com/anza-xyz/kit/blob/main/examples/react-app/src/components/Balance.tsx) stamps `chain` onto the client with `extendClient` and reads it back off `useClient<AppClient>()` to keep the two in lockstep.
 
 Render lamports with the Kit helpers rather than dividing by `1e9`:
 
@@ -250,5 +250,5 @@ For Next.js: keep server components server-side; only leaf components that call 
 
 ## Legacy apps
 
-- App built on web3.js v1 + wallet-adapter? Migrate to web3.js v3 (Kit internals, same classes; 3.0 since Oct 2026) first — see [kit-web3-interop.md](kit-web3-interop.md) for routing to the official migration skill — then adopt Kit plugins incrementally.
+- App built on web3.js v1 + wallet-adapter? Migrate to web3.js v3 (Kit internals, same classes; 3.0 since Oct 2026) first - see [kit-web3-interop.md](kit-web3-interop.md) for routing to the official migration skill - then adopt Kit plugins incrementally.
 - Found `@solana/client` / `@solana/react-hooks` (framework-kit)? Migrate to the Kit plugin client + `@solana/react`: `createClient({ endpoint, walletConnectors })` becomes `createClient().use(walletSigner(...)).use(solanaRpc(...))`, and framework-kit hooks map to the `@solana/kit-plugin-wallet/react` hooks or `client.wallet` state.

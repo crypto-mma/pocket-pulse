@@ -64,7 +64,7 @@ Everything here talks to devices over adb, so `adb` must be on `PATH` and the de
 Where a command takes a target: no flag uses the only connected device, or prompts when several
 are connected; `--device <serial>` names one; `--all` (on `install` and `tune`) applies to every
 connected device. `--all` and `--device` are mutually exclusive. `emulator tune` does **not**
-follow this rule — see [emulator tune](#emulator-tune).
+follow this rule - see [emulator tune](#emulator-tune).
 
 ### device install
 
@@ -98,7 +98,7 @@ Installs continue past a failure and report a summary, exiting non-zero if anyth
 npx solana-mobile@latest device list
 ```
 
-Every adb device with its state and a human-readable name — the AVD name for emulators, the
+Every adb device with its state and a human-readable name - the AVD name for emulators, the
 product model for physical devices. `--json` prints a stable report worth parsing when a script
 needs to pick a serial.
 
@@ -113,7 +113,7 @@ npx solana-mobile@latest device open myapp://claim # deep links work too
 Replaces `adb -s <serial> shell am start -a android.intent.action.VIEW -d <url>`. For a
 `localhost` URL with an explicit port it runs `adb reverse` first, so a dev server on this
 machine is reachable from a USB device. An existing reverse on that port is left alone rather
-than clobbered — it may be localnet's.
+than clobbered - it may be localnet's.
 
 | Option | Effect |
 | --- | --- |
@@ -132,7 +132,7 @@ npx solana-mobile@latest device tune --all --yes
 
 Silences the first-contact noise that trips up automation on a fresh device or AVD: animations,
 Chrome's first-run and notification prompts, the lock screen, system notifications, autofill,
-touch sounds. **Run this before driving a device with an automation agent** — most of what looks
+touch sounds. **Run this before driving a device with an automation agent** - most of what looks
 like a broken flow on a fresh emulator is one of these dialogs sitting on top of the app.
 
 | Option | Effect |
@@ -143,7 +143,7 @@ like a broken flow on a fresh emulator is one of these dialogs sitting on top of
 
 Without `-y` it shows a picker with every tweak pre-selected, so `Enter` applies the lot. That
 prompt blocks an unattended run, so always pass `-y` in a script. Physical devices are accepted
-here; a tweak the device refuses — a phone with a screen lock keeps its lock screen — is
+here; a tweak the device refuses - a phone with a screen lock keeps its lock screen - is
 reported as skipped rather than failing the run.
 
 The tweaks: `animations-off`, `autofill-off`, `chrome-notifications-off`, `chrome-quiet`,
@@ -157,8 +157,8 @@ npx solana-mobile@latest doctor
 ```
 
 Checks the operating system, JavaScript runtimes and package managers, Java, the Android SDK
-and its tools, and connected devices, then prints a readiness summary per workflow — project
-creation, Android build, emulator, physical device — with recommendations for anything missing.
+and its tools, and connected devices, then prints a readiness summary per workflow - project
+creation, Android build, emulator, physical device - with recommendations for anything missing.
 
 | Option | Effect |
 | --- | --- |
@@ -166,7 +166,7 @@ creation, Android build, emulator, physical device — with recommendations for 
 | `--verbose` | Include resolved paths and diagnostic details |
 
 Exits non-zero when something needed is missing, so it works as a CI gate. Run it first
-whenever a build fails for reasons that are not obviously in app code — but see
+whenever a build fails for reasons that are not obviously in app code - but see
 [troubleshooting.md](troubleshooting.md) for the one case where a green `doctor` still leaves
 Gradle unable to find the SDK.
 
@@ -236,11 +236,11 @@ that form is non-interactive.
 
 **Give this one a target in a script.** Unlike `device tune`, it has no single-candidate
 shortcut: with no positional argument it opens an emulator picker whenever any emulator is
-running, one or many, and `-y` does not suppress it — that flag skips the tweak multiselect
+running, one or many, and `-y` does not suppress it - that flag skips the tweak multiselect
 only. With no emulator running it prints a hint and exits without tuning. A name that matches
 no running emulator is an error, and one that matches more than one asks for a serial.
 
-Physical device serials are refused here — the target must report an emulator property before
+Physical device serials are refused here - the target must report an emulator property before
 any tuning command runs. Use `device tune` for a real phone.
 
 ## localnet
@@ -255,7 +255,7 @@ the device reaches `localhost:8899` as if the validator ran there. Subcommands: 
 
 `start` picks one of three paths rather than always running `docker run`. A localnet container
 it started already is reused. Otherwise it probes the RPC port first: something already
-answering there — a native validator, or one started by hand — is attached to, which needs no
+answering there - a native validator, or one started by hand - is attached to, which needs no
 Docker at all and avoids failing on the port bind. Only when neither holds does it start a
 container, and that path is the one that requires Docker. A stopped container of its own it
 removes first; an unlabelled namesake it refuses to touch.
@@ -281,7 +281,7 @@ Per subcommand:
 | `start` | `--detach`, `--image <image>`, `--no-watch` |
 | `status` | `--json` |
 
-`localnet check` is the command that answers "why can the app not reach my validator" — it
+`localnet check` is the command that answers "why can the app not reach my validator" - it
 verifies reachability from every device rather than just from this machine. Plug in a device
 after the validator is already running and its ports are not forwarded yet; `localnet forward`
 fixes that, and `start` keeps watching for device changes unless `--no-watch` is passed.
@@ -298,7 +298,7 @@ and streams every MWA interaction back to the terminal until interrupted. It cov
 sign in (SIWS), sign message, sign transaction, and sign and send.
 
 **Reach for this before scaffolding an app to test a wallet.** It is the fastest way to
-establish whether a signing failure is in the app or in the wallet and device setup — if the
+establish whether a signing failure is in the app or in the wallet and device setup - if the
 playground cannot sign either, the app is not the problem. It needs an MWA wallet on the device;
 `device install fakewallet` puts one there.
 
@@ -333,7 +333,7 @@ even when the target has uncommitted changes, which may overwrite or remove file
 ## webshell
 
 Generates and builds an Android WebView wrapper around an existing web app or PWA. This is a
-packaging path for a web app, not a React Native app — the wrapper ships a WebView, not the RN
+packaging path for a web app, not a React Native app - the wrapper ships a WebView, not the RN
 runtime, so nothing in these skills about Expo builds applies to it.
 
 The generated shell does handle Mobile Wallet Adapter: it forwards `solana-wallet:` navigations

@@ -30,7 +30,7 @@ EXPO_PUBLIC_PRIVY_CLIENT_ID=your-privy-client-id
 ```
 
 `EXPO_PUBLIC_*` values are inlined into the JS bundle at build time. That is correct for these
-two — they are public client identifiers — and disqualifying for the app secret, which grants
+two - they are public client identifiers - and disqualifying for the app secret, which grants
 server-side control of the Privy app.
 
 Because they are inlined at build time, editing `.env` requires a bundler restart with
@@ -64,7 +64,7 @@ install()
 npx expo install fast-text-encoding react-native-quick-crypto
 ```
 
-Importing the polyfills from a root layout is too late — Expo Router's entry has already
+Importing the polyfills from a root layout is too late - Expo Router's entry has already
 evaluated the route tree by then. The failure shows up as signing errors rather than as a
 missing-polyfill error, because the first thing to need crypto is a signature.
 
@@ -111,8 +111,8 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
 module.exports = config
 ```
 
-Chaining through `defaultResolveRequest` rather than replacing it matters when another plugin —
-NativeWind, Uniwind, a monorepo resolver — already set one. Overwriting it silently disables
+Chaining through `defaultResolveRequest` rather than replacing it matters when another plugin -
+NativeWind, Uniwind, a monorepo resolver - already set one. Overwriting it silently disables
 that plugin's resolution.
 
 ## Peer dependencies
@@ -129,7 +129,7 @@ As of `0.70.x` that includes `@privy-io/expo-native-extensions`, `expo-apple-aut
 `expo-web-browser`, `permissionless`, `react-native-passkeys`, `react-native-qrcode-styled`,
 `react-native-safe-area-context`, `react-native-svg`, `react-native-webview`, and a pinned
 `viem`. Several are pinned to exact versions, so `npx expo install` will not always resolve
-them for you — install the pinned version the peer range names.
+them for you - install the pinned version the peer range names.
 
 ## Rebuild, then verify
 
@@ -138,13 +138,13 @@ npx expo run:android
 ```
 
 Native modules arrived, so a Metro reload is not enough. Once it boots, check the pieces in
-order — each depends on the one above it:
+order - each depends on the one above it:
 
 1. `usePrivy().isReady` turns `true`. If it stays `false`, the SDK never initialized: check
    the app ID and client ID reached the bundle.
 2. `usePrivy().error` is `null`. A non-null error here is almost always secure-store access,
    meaning the plugin is missing or the app was not rebuilt.
 3. `useMobileWallet().connect()` returns an account. If not, this is an MWA problem, not a
-   Privy one — see the `solana-mobile-wallet` skill.
+   Privy one - see the `solana-mobile-wallet` skill.
 4. SIWS login succeeds. Failures at this point are covered in
    [troubleshooting.md](troubleshooting.md).

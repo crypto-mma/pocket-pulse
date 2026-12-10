@@ -37,11 +37,11 @@ description: Reference table for matching Anchor, Solana CLI, Rust, and Node.js 
 
 | Solana CLI | Agave Version | Era | solana-program Crate | Platform Tools | Status |
 |---|---|---|---|---|---|
-| **4.4.x** | v4.4.x (beta: 4.4.0-beta.1, Oct 2026) | Oct 2026 | N/A (validator only) | v1.52+ | Beta channel — first Agave line on the 5.x `solana-*` crates |
-| **4.3.x** | v4.3.x (latest: 4.3.1, Oct 2026) | Sep 2026 | N/A (validator only) | v1.52+ | **Stable channel** (`release.anza.xyz/stable`) — 4.3.0 released 2026-09-18 for Testnet, Devnet and Mainnet Beta |
-| **4.2.x** | v4.2.x (last: 4.2.2, Aug 2026) | Aug 2026 | N/A (validator only) | v1.52+ | Superseded by 4.3 — transaction v1 (`enable_tx_v1`) activated on mainnet 2026-09-15 with 4.2.2 |
-| **4.1.x** | v4.1.x (latest: 4.1.2, Jul 2026) | Jul 2026 | N/A (validator only) | v1.52+ | Stable — CI-tested pairing for Anchor 1.2.x (4.1.2) |
-| **3.1.x** | v3.1.x | Jan 2026 | N/A (validator only) | v1.52 | Stable — CI-tested pairing for Anchor 1.1.x (3.1.10) |
+| **4.4.x** | v4.4.x (beta: 4.4.0-beta.1, Oct 2026) | Oct 2026 | N/A (validator only) | v1.52+ | Beta channel - first Agave line on the 5.x `solana-*` crates |
+| **4.3.x** | v4.3.x (latest: 4.3.1, Oct 2026) | Sep 2026 | N/A (validator only) | v1.52+ | **Stable channel** (`release.anza.xyz/stable`) - 4.3.0 released 2026-09-18 for Testnet, Devnet and Mainnet Beta |
+| **4.2.x** | v4.2.x (last: 4.2.2, Aug 2026) | Aug 2026 | N/A (validator only) | v1.52+ | Superseded by 4.3 - transaction v1 (`enable_tx_v1`) activated on mainnet 2026-09-15 with 4.2.2 |
+| **4.1.x** | v4.1.x (latest: 4.1.2, Jul 2026) | Jul 2026 | N/A (validator only) | v1.52+ | Stable - CI-tested pairing for Anchor 1.2.x (4.1.2) |
+| **3.1.x** | v3.1.x | Jan 2026 | N/A (validator only) | v1.52 | Stable - CI-tested pairing for Anchor 1.1.x (3.1.10) |
 | **3.0.x** | v3.0.x | Late 2025 | N/A (validator only) | v1.52 | Stable (mainnet) |
 | **2.1.x** | v2.1.x | Mid 2025 | 2.x | v1.47–v1.51 | Stable |
 | **2.0.x** | v2.0.x | Early 2025 | 2.x | v1.44–v1.47 | Legacy |
@@ -105,7 +105,7 @@ anchor: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.38' not found
 | Anchor | anchor-lang Crate | Project-level solana-* | Notes |
 |---|---|---|---|
 | **1.2.x** | 1.2.x (MSRV 1.89) | `^3` by default; `^4` with the 1.2.1 `solana-v4` feature | Same rules as 1.1.x. `solana-v3` and `solana-v4` are mutually exclusive; opting into v4 needs `default-features = false` on every `anchor-*` dependency |
-| **1.1.x** | 1.1.x (MSRV 1.89) | `^3` (granular crates) | Same rules as 1.0.x; 1.1.2 tightens `anchor-*` inter-crate pins — keep all `anchor-*` crates on the exact same version |
+| **1.1.x** | 1.1.x (MSRV 1.89) | `^3` (granular crates) | Same rules as 1.0.x; 1.1.2 tightens `anchor-*` inter-crate pins - keep all `anchor-*` crates on the exact same version |
 | **1.0.x** | 1.0.x | `^3` (granular crates) | `solana-program` removed from project deps; use `solana-signer` instead of `solana-sdk` for signing; all `solana-*` must be `^3` |
 | **0.32.x** | 0.32.x | `2` (still `solana-program` or granular v2) | anchor-lang internals use granular crates; `solana-program` still valid in user Cargo.toml |
 | **0.31.x** | 0.31.x | 2.x | Upgraded to Solana v2 crate ecosystem |
@@ -192,17 +192,17 @@ import { Program, AnchorProvider, BN } from "@anchor-lang/core";
 import { Idl } from "@anchor-lang/core";
 ```
 
-IDL management now uses `anchor idl init` / `anchor idl upgrade` (CLI) or `@solana-program/program-metadata` (npm) — see [migrating-v0.32-to-v1.md](./anchor/migrating-v0.32-to-v1.md#5-close-legacy-idl-accounts-and-re-publish-deploy).
+IDL management now uses `anchor idl init` / `anchor idl upgrade` (CLI) or `@solana-program/program-metadata` (npm) - see [migrating-v0.32-to-v1.md](./anchor/migrating-v0.32-to-v1.md#5-close-legacy-idl-accounts-and-re-publish-deploy).
 
 ## Known Working Combinations (Tested)
 
-### 🟢 Anchor 1.2.x (Recommended for new projects — Oct 2026)
+### 🟢 Anchor 1.2.x (Recommended for new projects - Oct 2026)
 ```
 Anchor CLI: 1.2.1
 anchor-lang: 1.2.1
 anchor-spl: 1.2.1
 solana-* crates: ^3 (default `solana-v3`), or ^4 with the `solana-v4` feature
-litesvm (dev): 0.18.0  (Agave 4.3-based, MSRV 1.97.1 — use 0.17.x on an older host toolchain; anchor-litesvm 0.4 still needs litesvm 0.11)
+litesvm (dev): 0.18.0  (Agave 4.3-based, MSRV 1.97.1 - use 0.17.x on an older host toolchain; anchor-litesvm 0.4 still needs litesvm 0.11)
 mollusk-svm (dev): 0.16.2  (Agave 4.3-based; rent-exemption checks on by default)
 TS: @anchor-lang/core ^1.2.1
 Solana CLI: 4.1.2 (Anchor CI-tested pairing)
@@ -220,7 +220,7 @@ Anchor CLI: 1.1.2
 anchor-lang: 1.1.2
 anchor-spl: 1.1.2
 solana-* crates: ^3
-litesvm (dev): 0.18.0  (Agave 4.3-based, MSRV 1.97.1 — use 0.17.x on an older host toolchain; anchor-litesvm 0.4 still needs litesvm 0.11)
+litesvm (dev): 0.18.0  (Agave 4.3-based, MSRV 1.97.1 - use 0.17.x on an older host toolchain; anchor-litesvm 0.4 still needs litesvm 0.11)
 mollusk-svm (dev): 0.16.2  (Agave 4.3-based; rent-exemption checks on by default)
 TS: @anchor-lang/core ^1.1.0
 Solana CLI: 3.1.10 (Anchor CI-tested pairing)
@@ -283,21 +283,21 @@ OS: Ubuntu 24.04 or macOS 14+
 
 ## Testing Tools: LiteSVM / Bankrun Compatibility
 
-### LiteSVM Rust Crate — Version Selection
+### LiteSVM Rust Crate - Version Selection
 
 Use the row that matches your workspace's resolved `solana-*` granular crate versions:
 
 | litesvm (Rust) | solana-* era | Key markers | anchor-litesvm |
 |---|---|---|---|
 | **0.8.2** | `~3.0` | `solana-hash ~3.0`, `solana-vote-interface 4.0`, `solana-system-interface 2.0` | `0.3` (requires `anchor-lang ^1.0.0`, `litesvm ^0.8.2`) |
-| **0.9.1** | `~3.1`–`~3.3` | `solana-hash 4.0`, `solana-vote-interface 5.0`, `solana-system-interface 3.0` | none — `anchor-litesvm 0.3` declares `litesvm ^0.8.2`, 0.4 declares `^0.11.0` |
+| **0.9.1** | `~3.1`–`~3.3` | `solana-hash 4.0`, `solana-vote-interface 5.0`, `solana-system-interface 3.0` | none - `anchor-litesvm 0.3` declares `litesvm ^0.8.2`, 0.4 declares `^0.11.0` |
 | **0.10.0–0.12.0** | `3.x` | `solana-program-runtime ^3.0`, `solana-hash ^3.1` | `0.4` for `litesvm 0.11.x` only (requires `anchor-lang ^1.0.0`, `litesvm ^0.11.0`); none for `0.10.x` or `0.12.x` |
 | **0.13.0** | Agave 4.0 | `solana-program-runtime ^4.0`, `solana-hash ^4.2`, `solana-message =3.1.0` | none |
 | **0.14.0–0.15.2** | Agave 4.1 | `solana-program-runtime ^4.1.1`, `solana-message ^4.2.4` | none |
 | **0.16.0** | Agave 4.2 | `solana-program-runtime ^4.2.1`, `solana-hash ~4.5.0`; first release that runs v1 transactions | none |
 | **0.17.0–0.18.0** (current) | Agave 4.3 | `solana-program-runtime ^4.3.0`, `solana-hash ~4.6.0`. 0.17 drops `get_feature_set` and makes `serde` optional; 0.18 raises MSRV to 1.97.1, adds `TransactionMetadata::loaded_accounts_data_size`, and applies the SIMD-0437/0438 rent gates (5080 lamports per byte, as on mainnet) | none |
 
-**Diagnostic:** run `cargo tree -d` — duplicate `solana-*` minor versions in the tree means the selected `litesvm` version is mismatched.
+**Diagnostic:** run `cargo tree -d` - duplicate `solana-*` minor versions in the tree means the selected `litesvm` version is mismatched.
 
 ### LiteSVM npm Package (TypeScript tests)
 
@@ -307,8 +307,8 @@ Use the row that matches your workspace's resolved `solana-*` granular crate ver
 | **LiteSVM 1.5.0** | `litesvm` | x64/arm64 gnu and musl | ≥20 | Rust litesvm 0.17 (Agave 4.3). Adds `toBytes` / `fromBytes` / `saveToFile` / `loadFromFile` state snapshots |
 | **LiteSVM 1.4.1** | `litesvm` | x64/arm64 gnu and musl | ≥20 | Rust litesvm 0.16 (Agave 4.2). First release that routes v1 transactions; floor for `@solana/kit-plugin-litesvm` 0.19 (`litesvm ^1.4.1`). Depends on `@solana/kit ^8`. 1.4.0 removed `bigModularExponentiationBaseCost` / `CostDivisor` |
 | **LiteSVM 1.3.0** | `litesvm` | x64/arm64 gnu and musl | ≥20 | Rust litesvm 0.14 (Agave 4.1); depends on `@solana/kit ^6.10` |
-| **solana-bankrun** | `solana-bankrun` | — | ≥16 | **Deprecated** (its README points to LiteSVM); last published Oct 2024 |
-| **anchor-bankrun** | `anchor-bankrun` | — | ≥16 | Legacy Anchor wrapper for bankrun |
+| **solana-bankrun** | `solana-bankrun` | - | ≥16 | **Deprecated** (its README points to LiteSVM); last published Oct 2024 |
+| **anchor-bankrun** | `anchor-bankrun` | - | ≥16 | Legacy Anchor wrapper for bankrun |
 
 ### LiteSVM on Older Linux Systems
 The `litesvm` 1.x gnu binaries are built with `--use-napi-cross` on Ubuntu 22.04 runners, and musl builds (`litesvm-linux-{x64,arm64}-musl`) ship alongside them. The `undefined symbol: __isoc23_strtol` failure on Debian 12 (GLIBC 2.36) was verified on the old 0.5.0 package in Jan 2026. If a native-binding error still shows up:
@@ -316,12 +316,12 @@ The `litesvm` 1.x gnu binaries are built with `--use-napi-cross` on Ubuntu 22.04
 2. **Use Docker**: `FROM ubuntu:24.04` base image
 3. **Build litesvm from source** (requires Rust + napi-rs toolchain)
 
-Do not fall back to `solana-bankrun` for new work — it is deprecated.
+Do not fall back to `solana-bankrun` for new work - it is deprecated.
 
 ### Verified Test Environment (Jan 2026)
 ```
 ✅ Works: Anchor CLI 0.30.1 (built from source) + Solana CLI 2.2.16 + Rust 1.93.0 + Debian 12
-❌ Fails: litesvm 0.5.0 native binary on Debian 12 (GLIBC 2.36) — old package; see above
+❌ Fails: litesvm 0.5.0 native binary on Debian 12 (GLIBC 2.36) - old package; see above
 ❌ Fails: Anchor 0.31.1/0.32.1 pre-built binaries on Debian 12 (GLIBC 2.36)
 ✅ Works: cargo build-sbf (Solana 2.2.16, platform-tools v1.48) on Debian 12
 ✅ Works: Anchor 0.30.1 built from source with Rust 1.93.0 on Debian 12
@@ -344,17 +344,17 @@ Full reference: [transactions-v1.md](./transactions-v1.md). Feature gate `txv1aq
 | `@solana/kit-plugin-signer` | 0.19.0 | Pairs with the 0.19 rpc/litesvm plugins |
 | `@solana/react` | 8.x | Kit 8 client bindings |
 | `@solana/web3.js` v3 | **3.0.0** (current 3.1.1) | `compileToV1Message`; send and read. npm `latest` |
-| `@solana/web3.js` 1.x | **1.99.0** | ⚠️ Read-only — 1.x never sends v1 |
+| `@solana/web3.js` 1.x | **1.99.0** | ⚠️ Read-only - 1.x never sends v1 |
 | `@anchor-lang/core` | **0.32.2 / 0.31.2** | Read-only, via web3.js 1.99.0. ⚠️ 1.x through 1.2.1 still fetch with `maxSupportedTransactionVersion: 0`; v1 support is [#4977](https://github.com/otter-sec/anchor/pull/4977) (open) |
 | `solders` (Python) | **0.29.0** | Read and send. Earlier releases have neither |
 | `solana-go` | **v2.0.0** (`/v2` module) or **v1.23.0** (`gagliardetto/solana-go`) | [PR #481](https://github.com/solana-foundation/solana-go/pull/481). Current: v2.1.0 / v1.25.0; Go 1.25+ from v2.1.0 / v1.24.0 |
 | `yellowstone-grpc-proto` (Rust) | **12.6.0** | First release whose generated code has `Message.config` (field 7) |
 | `yellowstone-grpc-client` (Rust) | **13.3.0** | 12.x connects, but pair either with a direct 12.6.0 proto pin |
 | yellowstone-grpc geyser plugin | **15.1.1** | Earlier builds downgrade v1 to v0 before it reaches the wire |
-| `@triton-one/yellowstone-grpc` | **6.0.0** | 5.x drops field 7 — a `^5.0.9` pin loses every v1 budget |
+| `@triton-one/yellowstone-grpc` | **6.0.0** | 5.x drops field 7 - a `^5.0.9` pin loses every v1 budget |
 
 ### ⚠️ Silent-failure pins
 
 - `yellowstone-grpc-client` 13.3.0 only *requires* `yellowstone-grpc-proto = "12.5.0"`, which has no field 7. **Pin `yellowstone-grpc-proto = "12.6.0"` directly** and build `--locked`, or the resolver hands you a proto crate that drops every v1 config without erroring.
 - yellowstone ships its Go client as pre-generated code that predates field 7. Generate stubs from the tag's `.proto` yourself.
-- Protobuf clients discard unknown fields silently. A stale stub decodes a v1 message as v0 with an empty compute budget — no error, just missing data.
+- Protobuf clients discard unknown fields silently. A stale stub decodes a v1 message as v0 with an empty compute budget - no error, just missing data.

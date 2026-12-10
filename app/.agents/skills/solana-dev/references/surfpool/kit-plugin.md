@@ -1,6 +1,6 @@
 ---
 title: Surfpool Kit Plugin
-description: The @solana/surfpool/kit plugin — one .use(surfpool()) gives a Kit client backed by an embedded Surfnet, with a pre-funded payer, the full RPC stack, and typed cheatcodes.
+description: The @solana/surfpool/kit plugin - one .use(surfpool()) gives a Kit client backed by an embedded Surfnet, with a pre-funded payer, the full RPC stack, and typed cheatcodes.
 ---
 
 # Surfpool Kit Plugin (`@solana/surfpool/kit`)
@@ -17,7 +17,7 @@ const slot = await client.rpc.getSlot().send();
 await client.cheatcodes.timeTravel({ absoluteSlot: 1_000_000n }).send();
 ```
 
-No port to pick, no payer to generate and fund, no separate `surfpool start` process. **This is the default for TypeScript integration tests** — prefer it over driving `Surfnet` directly and hand-rolling a `fetch` cheatcode helper.
+No port to pick, no payer to generate and fund, no separate `surfpool start` process. **This is the default for TypeScript integration tests** - prefer it over driving `Surfnet` directly and hand-rolling a `fetch` cheatcode helper.
 
 ## Choosing an Entry Point
 
@@ -27,7 +27,7 @@ No port to pick, no payer to generate and fund, no separate `surfpool start` pro
 | `surfpool({ rpcUrl })` | A long-lived `surfpool start` instance is shared across processes, or the platform has no native binary. |
 | `surfnetCheatcodes()` | You already have a client and only want `client.cheatcodes` on it. |
 | `createSurfnetCheatcodesRpc(url)` | Standalone typed cheatcodes RPC, no Kit client involved. |
-| `Surfnet` from `@solana/surfpool` | Not using Kit — see [overview.md](overview.md#embedded-sdk-solanasurfpool). |
+| `Surfnet` from `@solana/surfpool` | Not using Kit - see [overview.md](overview.md#embedded-sdk-solanasurfpool). |
 
 ## Install
 
@@ -38,14 +38,14 @@ npm install --save-dev @solana/kit @solana/kit-plugin-rpc @solana/kit-plugin-sig
 The three Kit packages are optional peer dependencies of `@solana/surfpool` (as of 1.6.1: `@solana/kit` ^8, `@solana/kit-plugin-rpc` ^0.18, `@solana/kit-plugin-signer` ^0.18). Skip them if you only use the `Surfnet` class; importing `@solana/surfpool/kit` requires at least `@solana/kit` and `@solana/kit-plugin-rpc`.
 
 Requirements:
-- **Node.js 20.18+** — the floor `@solana/kit` declares. `@solana/surfpool` itself runs on 18+, but the Kit packages do not, and some program plugins want more (`@solana-program/token` declares 24+).
-- **macOS x64/arm64, or Linux x64 GNU** for embedded mode, which loads a native (napi-rs) binary. Everything else — Linux arm64, musl/Alpine, Windows — has no prebuilt binary; use attach mode there.
+- **Node.js 20.18+** - the floor `@solana/kit` declares. `@solana/surfpool` itself runs on 18+, but the Kit packages do not, and some program plugins want more (`@solana-program/token` declares 24+).
+- **macOS x64/arm64, or Linux x64 GNU** for embedded mode, which loads a native (napi-rs) binary. Everything else - Linux arm64, musl/Alpine, Windows - has no prebuilt binary; use attach mode there.
 
 Two footguns follow from that list. Docker on Apple Silicon defaults to arm64 Linux containers, which have no binary even though the macOS host does. And a platform package with no artifact is an *optional* dependency, so install succeeds silently and only fails at `require` time with a module-not-found rather than a clear "unsupported platform" message.
 
 ## Embedded Mode
 
-Calling `surfpool()` with no `rpcUrl` boots an in-process surfnet on dynamic ports. **The plugin is async in this mode — `await` the `.use()` chain.** Every call binds its own ports, so test files can each own a surfnet and still run in parallel.
+Calling `surfpool()` with no `rpcUrl` boots an in-process surfnet on dynamic ports. **The plugin is async in this mode - `await` the `.use()` chain.** Every call binds its own ports, so test files can each own a surfnet and still run in parallel.
 
 ```ts title="transfer.test.ts"
 import { after, test } from 'node:test';
@@ -81,9 +81,9 @@ Vitest and Jest work identically with their own `afterAll` hooks.
 
 ### Teardown
 
-Since `@solana/surfpool` 1.6.0 an embedded client is disposable: disposing it stops the in-process surfnet. Scope a client with `using client = await createClient().use(surfpool(...))` and it is stopped when the block exits (Node 20+; on runtimes without `Symbol.dispose` no disposer is attached). A client held at module scope — the usual test-file pattern — is never disposed, so still call `client.surfnet.stop()` in an `after`/`afterAll` hook; without one the process can hang or log `connection reset` warnings as the OS tears down sockets at exit. The plugin also stops the surfnet if setup itself throws.
+Since `@solana/surfpool` 1.6.0 an embedded client is disposable: disposing it stops the in-process surfnet. Scope a client with `using client = await createClient().use(surfpool(...))` and it is stopped when the block exits (Node 20+; on runtimes without `Symbol.dispose` no disposer is attached). A client held at module scope - the usual test-file pattern - is never disposed, so still call `client.surfnet.stop()` in an `after`/`afterAll` hook; without one the process can hang or log `connection reset` warnings as the OS tears down sockets at exit. The plugin also stops the surfnet if setup itself throws.
 
-`stop()` is idempotent and synchronous — it returns once the runtime has actually closed. Stopping is final: creating another client boots a fresh instance.
+`stop()` is idempotent and synchronous - it returns once the runtime has actually closed. Stopping is final: creating another client boots a fresh instance.
 
 ## What The Plugin Installs
 
@@ -103,7 +103,7 @@ The plugin does **not** install an `identity`. Add one with `.use(identity(...))
 
 ## Typed Cheatcodes
 
-Cheatcodes bypass the normal transaction flow — they apply instantly, consume no blockhash, and pay no fees, which is exactly what test setup wants. `client.cheatcodes` exposes all 26 as a typed RPC.
+Cheatcodes bypass the normal transaction flow - they apply instantly, consume no blockhash, and pay no fees, which is exactly what test setup wants. `client.cheatcodes` exposes all 26 as a typed RPC.
 
 Method names drop the `surfnet_` prefix (`surfnet_pauseClock` → `client.cheatcodes.pauseClock()`), and responses arrive already unwrapped from their `{ context, value }` envelope.
 
@@ -115,14 +115,14 @@ const paused = await client.cheatcodes.pauseClock().send();
 await client.cheatcodes.timeTravel({ absoluteSlot: paused.absoluteSlot + 1_000n }).send();
 await client.cheatcodes.resumeClock().send();
 
-// Arbitrary account state — `data` is hex-encoded
+// Arbitrary account state - `data` is hex-encoded
 const account = (await generateKeyPairSigner()).address;
 const owner = (await generateKeyPairSigner()).address;
 await client.cheatcodes
     .setAccount(account, { data: 'aabbcc', lamports: 777_777, owner })
     .send();
 
-// Token balances without minting. The mint must already exist —
+// Token balances without minting. The mint must already exist -
 // create it, or clone it from mainnet with cloneProgramAccount.
 const mint = address('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v');
 await client.cheatcodes.setTokenAccount(owner, mint, { amount: 1_000_000n }).send();
@@ -134,7 +134,7 @@ Full method list and JSON-RPC parameter schemas: [cheatcodes.md](cheatcodes.md).
 
 ### Seeding Structured Accounts With A Codec
 
-`setAccount` takes raw bytes as hex, which pairs well with the account encoders Kit's program clients ship. Rather than sending transactions to build up state, encode the account you want and write it directly — here, a fully initialized SPL mint with supply already on it:
+`setAccount` takes raw bytes as hex, which pairs well with the account encoders Kit's program clients ship. Rather than sending transactions to build up state, encode the account you want and write it directly - here, a fully initialized SPL mint with supply already on it:
 
 ```ts
 import { fetchMint, getMintEncoder, TOKEN_PROGRAM_ADDRESS } from '@solana-program/token';
@@ -169,7 +169,7 @@ The same pattern works for any Codama-generated client: encode with the account'
 
 ### Cheatcodes Without The Full Plugin
 
-Two smaller entry points cover cases where the full plugin is unwanted. Both are synchronous — they only attach a transport, so neither needs `await`.
+Two smaller entry points cover cases where the full plugin is unwanted. Both are synchronous - they only attach a transport, so neither needs `await`.
 
 ```ts
 import { createSurfnetCheatcodesRpc, surfnetCheatcodes } from '@solana/surfpool/kit';
@@ -201,7 +201,7 @@ Omit `surfnet` entirely and the plugin calls `Surfnet.start()` with its defaults
 
 ## Composing With Program Plugins
 
-`surfpool()` satisfies the same contracts as `solanaLocalRpc()`, so Kit program plugins layer on top and their instructions execute against the embedded surfnet. Only the final result needs awaiting — `use()` on an async client returns another async client, so sync and async plugins chain freely.
+`surfpool()` satisfies the same contracts as `solanaLocalRpc()`, so Kit program plugins layer on top and their instructions execute against the embedded surfnet. Only the final result needs awaiting - `use()` on an async client returns another async client, so sync and async plugins chain freely.
 
 ```ts
 import { createClient, generateKeyPairSigner } from '@solana/kit';
@@ -228,7 +228,7 @@ await client.token.instructions
 
 ## Attach Mode
 
-Passing `rpcUrl` switches to attach mode: the plugin connects to an already-running Surfpool (started with `surfpool start`) instead of booting one. No native module is loaded, so this works on platforms without a prebuilt binary. **It is synchronous — nothing needs awaiting.**
+Passing `rpcUrl` switches to attach mode: the plugin connects to an already-running Surfpool (started with `surfpool start`) instead of booting one. No native module is loaded, so this works on platforms without a prebuilt binary. **It is synchronous - nothing needs awaiting.**
 
 ```ts
 import { createClient, createKeyPairSignerFromBytes } from '@solana/kit';
@@ -253,19 +253,19 @@ Three differences from embedded mode:
 - **There is no `client.surfnet` handle.** In-process helpers are unavailable; use `client.cheatcodes` for state manipulation.
 - **`surfnet` startup config is rejected.** The instance is already running, so `rpcUrl` and `surfnet` are mutually exclusive in the types.
 
-**WebSocket port:** Surfpool serves subscriptions on its own port (default `8900`, `--ws-port`), independent of the HTTP port. When `rpcUrl` has an explicit port, the plugin derives the subscriptions URL as port `8900` on the same host. When it has no port — behind a proxy, say — only the protocol is swapped to `ws`/`wss`. Set `rpcSubscriptionsUrl` yourself when neither rule fits.
+**WebSocket port:** Surfpool serves subscriptions on its own port (default `8900`, `--ws-port`), independent of the HTTP port. When `rpcUrl` has an explicit port, the plugin derives the subscriptions URL as port `8900` on the same host. When it has no port - behind a proxy, say - only the protocol is swapped to `ws`/`wss`. Set `rpcSubscriptionsUrl` yourself when neither rule fits.
 
 ## Gotchas
 
-- **Forgetting `await` in embedded mode.** `surfpool()` with no `rpcUrl` is async; `createClient().use(surfpool())` without `await` yields a promise, not a client. Attach mode is sync — mixing the two up is the most common error.
+- **Forgetting `await` in embedded mode.** `surfpool()` with no `rpcUrl` is async; `createClient().use(surfpool())` without `await` yields a promise, not a client. Attach mode is sync - mixing the two up is the most common error.
 - **No teardown hook.** Always wire `client.surfnet.stop()` into `after` / `afterAll`, or the process hangs at exit.
 - **Reaching for `client.surfnet` in attach mode.** It is not installed; use `client.cheatcodes`.
-- **`setTokenAccount` against a nonexistent mint.** The mint must exist first — clone it from mainnet with `cloneProgramAccount`, create it through the token program, or write it with `setAccount` + `getMintEncoder()`.
+- **`setTokenAccount` against a nonexistent mint.** The mint must exist first - clone it from mainnet with `cloneProgramAccount`, create it through the token program, or write it with `setAccount` + `getMintEncoder()`.
 - **`data` is hex, not base64.** Use `getBase16Decoder().decode(bytes)` from `@solana/kit`.
 
 ## See Also
 
-- [overview.md](overview.md) — Surfpool CLI, cheatcode catalog, MCP server, IaC runbooks
-- [cheatcodes.md](cheatcodes.md) — full parameter schemas for every `surfnet_*` method
-- [../testing.md](../testing.md) — where this plugin fits in the testing pyramid
-- [../kit/plugins.md](../kit/plugins.md) — Kit plugin composition and ordering rules
+- [overview.md](overview.md) - Surfpool CLI, cheatcode catalog, MCP server, IaC runbooks
+- [cheatcodes.md](cheatcodes.md) - full parameter schemas for every `surfnet_*` method
+- [../testing.md](../testing.md) - where this plugin fits in the testing pyramid
+- [../kit/plugins.md](../kit/plugins.md) - Kit plugin composition and ordering rules

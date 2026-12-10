@@ -1,6 +1,6 @@
 ---
 title: Compute Budget Program
-description: Budgeting compute units, priority fees, heap, and loaded-accounts data — via message config on transaction v1 (the default) or @solana-program/compute-budget instructions on legacy/v0.
+description: Budgeting compute units, priority fees, heap, and loaded-accounts data - via message config on transaction v1 (the default) or @solana-program/compute-budget instructions on legacy/v0.
 ---
 
 # Compute Budget Program
@@ -18,10 +18,10 @@ Use a tight compute budget so validators can schedule the transaction efficientl
 | | legacy / v0 | **v1 (default for new code)** |
 |---|---|---|
 | Compute unit limit | `SetComputeUnitLimit` instruction | `message.config.computeUnitLimit` |
-| Priority fee | `SetComputeUnitPrice` — micro-lamports **per CU** | `message.config.priorityFeeLamports` — **total lamports** |
+| Priority fee | `SetComputeUnitPrice` - micro-lamports **per CU** | `message.config.priorityFeeLamports` - **total lamports** |
 | Loaded accounts data size | `SetLoadedAccountsDataSizeLimit` instruction (default 64 MiB) | `message.config.loadedAccountsDataSizeLimit` (**default 0**) |
 | Heap | `RequestHeapFrame` instruction | `message.config.heapSize` |
-| Unset CU limit | 200K per instruction, max 1.4M | **0 CU** — the transaction cannot run |
+| Unset CU limit | 200K per instruction, max 1.4M | **0 CU** - the transaction cannot run |
 
 On v1 the ComputeBudget program's instructions are **no-ops**: they execute successfully doing nothing, burn 150 CU and an instruction slot, and Kit's types reject the mismatched setters. Everything below under *Instructions* and *CU Estimation Helpers* is the legacy/v0 path. Full v1 reference: [transactions-v1.md](../../transactions-v1.md).
 
@@ -36,9 +36,9 @@ import {
   setTransactionMessageComputeUnitLimit,        // any version
   setTransactionMessageLoadedAccountsDataSizeLimit, // any version
   setTransactionMessageHeapSize,                // any version
-  setTransactionMessagePriorityFeeLamports,     // v1 only — total lamports
-  setTransactionMessageComputeUnitPrice,        // legacy/v0 only — micro-lamports per CU
-  setTransactionMessageConfig,                  // v1 only — whole budget in one call
+  setTransactionMessagePriorityFeeLamports,     // v1 only - total lamports
+  setTransactionMessageComputeUnitPrice,        // legacy/v0 only - micro-lamports per CU
+  setTransactionMessageConfig,                  // v1 only - whole budget in one call
 } from '@solana/kit';
 
 // Use these setters for measured overrides. For normal sends, estimate the
@@ -52,7 +52,7 @@ Estimate both v1 limits with `fillTransactionMessageProvisoryResourceLimits` and
 
 ### Set Compute Unit Limit
 
-Always set based on simulation — overestimate wastes block space, underestimate fails the transaction.
+Always set based on simulation - overestimate wastes block space, underestimate fails the transaction.
 
 ```ts
 import { getSetComputeUnitLimitInstruction } from '@solana-program/compute-budget';
@@ -62,7 +62,7 @@ const ix = getSetComputeUnitLimitInstruction({ units: 200_000 });
 
 ### Set Compute Unit Price (Priority Fee)
 
-Price per CU in micro-lamports — higher values improve inclusion during congestion. Total fee on legacy/v0 = base fee (5,000 lamports/sig) + (CU consumed × price per CU in micro-lamports). On v1 the fee is stated directly as `priorityFeeLamports`.
+Price per CU in micro-lamports - higher values improve inclusion during congestion. Total fee on legacy/v0 = base fee (5,000 lamports/sig) + (CU consumed × price per CU in micro-lamports). On v1 the fee is stated directly as `priorityFeeLamports`.
 
 ```ts
 import { getSetComputeUnitPriceInstruction } from '@solana-program/compute-budget';
@@ -72,7 +72,7 @@ const ix = getSetComputeUnitPriceInstruction({ microLamports: 1000n });
 
 ### Request Heap Frame
 
-Increases BPF heap beyond the default 32 KB — only needed when programs allocate large data structures (large account deserialization, Merkle trees, ZK proofs). Most transactions don't need this.
+Increases BPF heap beyond the default 32 KB - only needed when programs allocate large data structures (large account deserialization, Merkle trees, ZK proofs). Most transactions don't need this.
 
 ```ts
 import { getRequestHeapFrameInstruction } from '@solana-program/compute-budget';
@@ -164,7 +164,7 @@ async function sendWithComputeBudget(rpc, rpcSubscriptions, signer, instruction)
   );
 
   // 3. One simulation with both limits maxed; writes computeUnitLimit and
-  //    loadedAccountsDataSizeLimit back. No margin — wrap the estimator to add some.
+  //    loadedAccountsDataSizeLimit back. No margin - wrap the estimator to add some.
   message = await estimateAndSetLimits(message);
 
   // 4. Refresh blockhash after estimation
@@ -221,7 +221,7 @@ async function sendWithComputeBudgetV0(rpc, rpcSubscriptions, signer, instructio
 
 ## Priority Fee Estimation
 
-Don't hardcode priority fees — use your RPC provider's fee estimation API to set competitive rates for current network conditions:
+Don't hardcode priority fees - use your RPC provider's fee estimation API to set competitive rates for current network conditions:
 
 - [Helius Priority Fee API](https://docs.helius.dev/solana-apis/priority-fee-api)
 - [QuickNode Priority Fee Add-on](https://marketplace.quicknode.com/add-on/solana-priority-fee)

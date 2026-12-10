@@ -11,7 +11,7 @@ Wallet connection and transaction signing through Mobile Wallet Adapter (MWA), w
 **MWA requires a development build on Android. Expo Go will not work.** If the project has
 no development build yet, or does not exist, start with the `solana-mobile` skill.
 
-## Step 1: pick the stack — do this before writing any code
+## Step 1: pick the stack - do this before writing any code
 
 **Write kit code.** `@solana/kit` with `@wallet-ui/react-native-kit` is the stack to reach for,
 and everything in this file describes it.
@@ -27,7 +27,7 @@ Check `package.json` first.
 
 Do not introduce web3.js into a kit project, or mix the two in one app. Their provider props,
 hook return values, and transaction construction all differ, so code from one silently fails on
-the other. If a project has no Solana client at all, that is a new build — use kit.
+the other. If a project has no Solana client at all, that is a new build - use kit.
 
 Adding a *new* wallet feature to an existing web3.js app is not a reason to migrate mid-task.
 Match what is there, and mention migration as a follow-up if it seems worth it.
@@ -37,7 +37,7 @@ Match what is there, and mention migration as a follow-up if it seems worth it.
 `useMobileWallet` returns empty state without `MobileWalletProvider` above it. Look for it in
 the root layout or an app-providers module.
 
-Build the cluster with the `createSolana*` helpers rather than by hand — a `SolanaCluster` also
+Build the cluster with the `createSolana*` helpers rather than by hand - a `SolanaCluster` also
 needs a `label`, which the helpers fill in:
 
 ```tsx
@@ -60,13 +60,13 @@ const cluster: SolanaCluster = createSolanaDevnet({ url: 'https://api.devnet.sol
 `createSolanaMainnet` requires a `url`, since there is no sensible public default for mainnet.
 
 The provider props are `cluster`, `identity`, and optional `cache`, `createClient`, `children`.
-There is **no `chain` prop and no `endpoint` prop** — passing those does nothing.
+There is **no `chain` prop and no `endpoint` prop** - passing those does nothing.
 
 Every `AppIdentity` field is optional. `name` alone is enough to get started; add `uri` as a
 real deep link for anything shipping, since wallets display it during authorization and a
 placeholder can read as a phishing attempt.
 
-Put `QueryClientProvider` from `@tanstack/react-query` above the wallet provider — the hook
+Put `QueryClientProvider` from `@tanstack/react-query` above the wallet provider - the hook
 patterns below are queries and mutations.
 
 ## Step 3: use the hook
@@ -85,7 +85,7 @@ What the hook actually returns on the kit stack:
 | `accounts` | `Account[] \| null` | All authorized accounts |
 | `connect` | `() => Promise<Account>` | Opens the wallet picker |
 | `disconnect` | `() => Promise<void>` | |
-| `client` | `Client` | Kit client — use `client.rpc` for RPC calls |
+| `client` | `Client` | Kit client - use `client.rpc` for RPC calls |
 | `chain` | `SolanaClusterId` | The active cluster. Put it in query keys |
 | `sendTransactions` | `(instructions: Instruction[]) => Promise<string>` | Simplest send path |
 | `signAndSendTransaction` | `(tx, minContextSlot) => Promise<SignatureBytes>` | Note the second argument |
@@ -94,8 +94,8 @@ What the hook actually returns on the kit stack:
 | `signIn` | `(payload) => Promise<SignInOutput>` | Sign-in with Solana; can also connect |
 | `identity`, `store` | | Config and authorization store |
 
-Singular aliases exist for several of these — `sendTransaction`, `signMessage`,
-`signTransactions` — with the same signatures. The templates use the plural forms; either
+Singular aliases exist for several of these - `sendTransaction`, `signMessage`,
+`signTransactions` - with the same signatures. The templates use the plural forms; either
 works, so follow whatever the project already uses.
 
 Four things that trip people up:
@@ -139,7 +139,7 @@ export function ConnectButton() {
 }
 ```
 
-Always wrap `connect()` in try/catch — cancelling the wallet picker rejects the promise.
+Always wrap `connect()` in try/catch - cancelling the wallet picker rejects the promise.
 Cancellation is a normal outcome, not an error state worth alarming the user about; see
 [references/kit.md](references/kit.md) for how to tell cancellation apart from real
 failures.
@@ -166,7 +166,7 @@ export function useGetBalance({ address }: { address: Address }) {
 ```
 
 Kit RPC calls are lazy: `client.rpc.someMethod(...)` builds a request and `.send()` runs it.
-Forget `.send()` and nothing errors — the data simply never arrives.
+Forget `.send()` and nothing errors - the data simply never arrives.
 
 Balances come back as `bigint` lamports. Convert deliberately, and never with `parseFloat`:
 
@@ -192,7 +192,7 @@ const signature = await sendTransactions(instructions)
 
 `sendTransactions` handles blockhash, `minContextSlot`, fee payer, and signature decoding. It
 returns as soon as the wallet has submitted, so confirm the signature before treating the
-transaction as done — [references/kit.md](references/kit.md#confirming-a-transaction) has the
+transaction as done - [references/kit.md](references/kit.md#confirming-a-transaction) has the
 helper.
 
 Reach for the explicit `pipe` form only when you need fee-payer control, a specific blockhash
@@ -201,11 +201,11 @@ signature decoding: [references/kit.md](references/kit.md).
 
 ## Reference material
 
-- [references/kit.md](references/kit.md) — kit stack: clusters and config, reading chain data,
+- [references/kit.md](references/kit.md) - kit stack: clusters and config, reading chain data,
   transactions, sign-in with Solana, message signing, error handling
-- [references/web3js.md](references/web3js.md) — legacy `@solana/web3.js` stack, and a migration
+- [references/web3js.md](references/web3js.md) - legacy `@solana/web3.js` stack, and a migration
   sketch
-- [references/troubleshooting.md](references/troubleshooting.md) — connection and signing
+- [references/troubleshooting.md](references/troubleshooting.md) - connection and signing
   failures with known causes
 
 When something here is ambiguous, read the template. The patterns in this skill follow
@@ -225,17 +225,17 @@ npx solana-mobile@latest device install fakewallet   # if the device has no wall
 npx solana-mobile@latest playground
 ```
 
-`playground` serves a wallet testing page on the device and streams each MWA interaction —
-connect, sign in, sign message, sign transaction, sign and send — back to the terminal. If it
+`playground` serves a wallet testing page on the device and streams each MWA interaction -
+connect, sign in, sign message, sign transaction, sign and send - back to the terminal. If it
 fails there too, the fault is the wallet or the device, not this code. The `solana-mobile` skill
 covers both commands.
 
 ## Related skills
 
-- `solana-mobile` — project setup, templates, emulators, development builds
-- `integration-privy` — add Privy accounts and sessions on top of this wallet connection
-- `seeker-genesis-token` — verify Seeker device ownership after connecting
-- `seeker-domains` — display `.skr` names instead of raw addresses
+- `solana-mobile` - project setup, templates, emulators, development builds
+- `integration-privy` - add Privy accounts and sessions on top of this wallet connection
+- `seeker-genesis-token` - verify Seeker device ownership after connecting
+- `seeker-domains` - display `.skr` names instead of raw addresses
 
 ## Links
 
