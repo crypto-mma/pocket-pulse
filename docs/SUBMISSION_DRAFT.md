@@ -15,7 +15,7 @@ Account Policy: `HUMAN_ONLY` — JD must submit directly via JD's human Supertea
 
 ## Field 3: Demo Video (<= 3 minutes showing real wallet flow)
 `<JD: paste the YouTube (unlisted) or Loom link here>`
-*(An emulator + Fake Wallet cut already exists locally: `artifacts/pocketpulse-demo-v1.1.0.mp4`, 1:38, synthetic voice narration: Pulse → alert fires → tap [Exit to USDC] → opens already priced (fair, −0.15%) → Fake Wallet signs the real Jupiter swap via MWA (devnet, not sent) → Shield SKR C 58 → SIWS / SGT / .skr. JD: for the strongest version, re-record on a real Seeker with a $10 mainnet exit ending on Solscan, then upload unlisted and paste the link.)*
+*(Video to upload: `artifacts/pocketpulse-demo-emulator-1080p.mp4` — 2:47, 1920×1080, English captions burned in (+ `.en.srt`), synthetic narration (the listing sets no voice rule). One take on the Android Emulator + Fake Wallet, devnet, nothing broadcast, badge on every frame: live CoinGecko Pulse → MWA connect → guardrail alert → [Exit to USDC] → fair exit −0.06% → Fake Wallet signs the real Jupiter swap (not sent) → decline → "nothing was sold" → Shield SKR D. Script and scope: `docs/DEMO_SCRIPT.md`. Decision 2026-12-10: submit the emulator video; no real-device mainnet sale. JD: upload unlisted (YouTube/Loom), paste the link here and in README "Demo video".)*
 
 ## Field 4: Project Name and One-Line Pitch
 **PocketPulse** — Your Solana bags on your Android home screen, and when an alert fires, one tap to exit to USDC at a price CoinGecko says is fair, signed with Mobile Wallet Adapter.

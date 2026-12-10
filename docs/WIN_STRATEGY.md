@@ -167,7 +167,8 @@
 |---|---|
 | **12/13 (일) 08:59** | CoinGecko 무료 Analyst 키 신청: https://tally.so/r/4arjxO (Superteam Earn 프로필 필요) |
 | 키 수령 즉시 | `cd backend && vercel env add COINGECKO_API_KEY production` 후 `vercel deploy --prod`. `/api/v1/health`가 `coingecko-analyst`로 바뀌는지 확인 |
-| 12/14 (월) | (참고용 에뮬레이터 컷: `artifacts/pocketpulse-demo-v1.1.0.mp4`, 1:38, 합성 음성, 저장소 미포함.) Android 폰(또는 Seeker)에 v1.1.0 APK 설치 → Settings에서 Mainnet → 알림의 [Exit to USDC] → $10 실매도 → Solscan 확인까지 녹화. 내레이션 넣어 2:30 이내로 편집 |
+| ~~12/14 (월)~~ | ~~실기기 메인넷 $10 실매도 녹화~~ → **12/10 JD 결정으로 취소.** 에뮬레이터 영상으로 제출: `artifacts/pocketpulse-demo-emulator-1080p.mp4` (2:47, 1080p, 영어 자막, devnet·미전송 명시, 저장소 미포함). 대본·범위: `docs/DEMO_SCRIPT.md` |
+| JD (원하면) | 합성 내레이션 대신 본인 육성 녹음: `docs/DEMO_SCRIPT.md` 내레이션 열을 읽어 교체. 규정상 필수 아님 |
 | 12/14 | 영상을 YouTube(일부 공개)/Loom에 업로드하고 `docs/SUBMISSION_DRAFT.md` Field 3에 링크 기입 |
 | 12/14 | `dapp-store/config.yaml`의 `email`/`support_email`을 실제 받을 수 있는 주소로 교체 |
 | **12/16 (수) 08:59 이전, 권장 12/15 낮** | Superteam Earn 본인 계정으로 제출(필드 8개는 `docs/SUBMISSION_DRAFT.md`). Consumer Apps 트랙에는 넣지 않음 |

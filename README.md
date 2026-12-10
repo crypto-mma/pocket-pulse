@@ -8,6 +8,28 @@ Built natively for Android and **Solana Seeker** using the official `expo-kit-wa
 [![Solana Mobile MWA](https://img.shields.io/badge/Solana%20Mobile-MWA%20%2B%20Seeker%20Ready-14F195?style=flat-square)](https://docs.solanamobile.com)
 [![Zero API Keys in APK](https://img.shields.io/badge/Security-0%20API%20Keys%20in%20APK-0EA5E9?style=flat-square)](#security-zero-api-keys-in-apk)
 
+## Demo video (2:47, emulator + Fake Wallet, devnet)
+
+**▶ Watch: `<video link — added at submission>`**
+
+One continuous take on the Android Emulator with the official MWA **Fake Wallet**: live CoinGecko data → guardrail alert → tap **[Exit to USDC]** → exit already priced against CoinGecko (fair, −0.06%) → wallet signs the real Jupiter swap over MWA → wallet declines → "nothing was sold" → Token Shield. **Devnet, nothing is broadcast, no real funds move**; the video says so on every frame. Script, timings and what is real vs. not: [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md). The APK in the video is byte-identical to the [v1.1.0 release](https://github.com/f-lab-jd/pocket-pulse/releases/tag/v1.1.0) (SHA-256 `157ee149…bdf015`).
+
+### Verify it yourself on an emulator (about 10 minutes)
+
+1. Start an Android emulator (API 34) and install the official [Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter/releases) (`fakewallet-v1-release.apk`) and [`pocketpulse-v1.1.0.apk`](https://github.com/f-lab-jd/pocket-pulse/releases/tag/v1.1.0): `adb install -r pocketpulse-v1.1.0.apk`.
+2. Open PocketPulse (cluster is **Devnet** by default) → **Connect MWA** → **AUTHORIZE** in Fake Wallet.
+3. **Alerts** tab → **Evaluate Now & Trigger Android Alert**. The default rule `SKR price ≥ $0.005` fires on live CoinGecko data.
+4. Pull down the notification shade → **[Exit to USDC]**. The Action screen opens with the exit cost already fetched.
+5. **Sign swap via MWA (not broadcast)** → **AUTHORIZE** → "Swap signed by your wallet (not sent)". Repeat and press **DECLINE** to see "nothing was sold".
+
+### Honest limits
+
+- **Not tested on a physical Seeker or Android phone**, and not with Phantom, Solflare or Seed Vault. Only the emulator + Fake Wallet path is verified.
+- **The mainnet path is not demonstrated**: no swap has been broadcast from the app on mainnet in our testing. The send-and-confirm code exists (Settings → Mainnet) but is unverified end to end.
+- The alert in the video is fired with the manual **Evaluate Now** button; the background check runs every 15 min or more and is not shown firing on its own.
+- Without a CoinGecko Analyst key the Pulse card shows 24h change, not cost-basis PnL. Public CoinGecko and Jupiter endpoints are rate-limited.
+- Fake Wallet's authorize screen shows `Status: Verification failed` for the dApp identity; we have not set up the identity verification it checks.
+
 ---
 
 ## Screenshots (Live Release APK on Android Emulator + Fake Wallet)
