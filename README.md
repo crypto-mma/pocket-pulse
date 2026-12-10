@@ -11,11 +11,11 @@ Built with the official Solana Mobile `expo-kit-wallet` template (`@solana/kit` 
 ## First 60 seconds (no login, no wallet needed)
 
 - **Installable release APK (`v1.1.1`)**: [`pocketpulse-v1.1.1.apk`](https://github.com/f-lab-jd/pocket-pulse/releases/download/v1.1.1/pocketpulse-v1.1.1.apk) (standalone signed release APK, package `com.pocketpulse.solana`, SHA-256 `9c68ee8e8f6fd40cdd78169cecc1eefa970e47f7e3ee663811309aca91eacfce`, 0 CoinGecko keys in bundle).
-- **Demo video (2:45, emulator + Fake Wallet, devnet)**: `<video link added at submission>`. Script, timings, and exact scope are in [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md).
-- **Live proxy preview (click directly in a browser, no login or wallet required)**:
-  - Proxy health and mode: [`GET /api/v1/health`](https://pocketpulse-api.vercel.app/api/v1/health)
+- **Demo video (2:47, 1080p, emulator + Fake Wallet, devnet)**: [Watch on YouTube](https://youtu.be/0AdhztKw8IQ) (`https://youtu.be/0AdhztKw8IQ`). The video has ElevenLabs `jd-ko` English narration, calm background music, and burned-in English captions. Nothing is broadcast on mainnet. Script, timings, and exact scope are in [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md).
+- **Live proxy preview (Vercel deployed in `coingecko-analyst` mode, click directly in a browser, no login or wallet required)**:
+  - Proxy health (`mode: coingecko-analyst`, HTTP 200): [`GET /api/v1/health`](https://pocketpulse-api.vercel.app/api/v1/health)
   - Live `$25 SKR` Exit to USDC quote graded against CoinGecko market price: [`GET /api/v1/exit/quote?mint=SKRbvo...&usd=25`](https://pocketpulse-api.vercel.app/api/v1/exit/quote?mint=SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3&usd=25)
-  - Live `SKR` Token Shield X-Ray (grade D, 53/100, insider supply control red flag, 24h OHLCV): [`GET /api/v1/token/SKRbvo.../shield`](https://pocketpulse-api.vercel.app/api/v1/token/SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3/shield)
+  - Live `SKR` Token Shield X-Ray (`coingecko-analyst`, HTTP 200, grade D, 53/100, insider supply control red flag, 24h OHLCV): [`GET /api/v1/token/SKRbvo.../shield`](https://pocketpulse-api.vercel.app/api/v1/token/SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3/shield)
   - Live mainnet wallet portfolio read-only: [`GET /api/v1/wallet/86xCn...MMY/pulse`](https://pocketpulse-api.vercel.app/api/v1/wallet/86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY/pulse)
   - Live `.skr` domain resolution (`jup.skr`): [`GET /api/v1/skr/resolve/jup.skr`](https://pocketpulse-api.vercel.app/api/v1/skr/resolve/jup.skr)
   - Verifiable MWA Digital Asset Links: [`GET /.well-known/assetlinks.json`](https://pocketpulse-api.vercel.app/.well-known/assetlinks.json)
@@ -33,10 +33,10 @@ Track: **CoinGecko x Superteam Long Tail: Seeker Mobile Apps with Coingecko Data
 | Official criterion (verbatim from listing) | Concrete evidence in this repository and live deployment |
 |---|---|
 | **Usefulness**: "a real problem for a specific user. Would someone use it next week?" | Mobile Solana holders get price alerts that stop at telling them a move happened. PocketPulse opens a pre-priced **Exit to USDC** quote from the Android notification, compares Jupiter's output against CoinGecko's aggregated market price, and exposes hidden route cost before signing ([`exit.ts`](backend/src/exit.ts#L89-L156), [`exit-to-usdc-card.tsx`](app/src/features/pocketpulse/ui/exit-to-usdc-card.tsx)). |
-| **Coingecko data at work**: "the data drives the product, and it's used well." | CoinGecko prices and security signals gate every decision: `/simple/token_price/solana` sets the `fair` / `caution` / `costly` exit verdict ([`coingecko.ts`](backend/src/coingecko.ts#L260-L315)), onchain `/tokens/{mint}` + `/info` + `/pools/{pool}/ohlcv/hour` drive Token Shield grades and alert triggers ([`coingecko.ts`](backend/src/coingecko.ts#L400-L602), [`coingecko.ts`](backend/src/coingecko.ts#L923-L1009)), and `/wallets/{addr}/pnl` + `/balances` + `/tokens/multi` drive Pulse and the 4x2 widget ([`coingecko.ts`](backend/src/coingecko.ts#L605-L817)). |
-| **Execution**: "it works end to end. Judges install the APK and run the connect and sign flow themselves." | Signed standalone release APK [`pocketpulse-v1.1.1.apk`](https://github.com/f-lab-jd/pocket-pulse/releases/tag/v1.1.1) verified end to end on Android Emulator (API 34) + official Fake Wallet. Digital Asset Links at [`/.well-known/assetlinks.json`](https://pocketpulse-api.vercel.app/.well-known/assetlinks.json) verify `com.pocketpulse.solana`. 15/15 backend tests pass (`npm test`), and `make bench` passes 30/30 live proxy checks (`bench/results.json`). |
+| **Coingecko data at work**: "the data drives the product, and it's used well." | Live Vercel proxy runs in `coingecko-analyst` mode (HTTP 200 verified on `/api/v1/health` and `/api/v1/token/{mint}/shield`, server-side key only). CoinGecko prices and security signals gate every decision: `/simple/token_price/solana` sets the `fair` / `caution` / `costly` exit verdict ([`coingecko.ts`](backend/src/coingecko.ts#L260-L315)), onchain `/tokens/{mint}` + `/info` + `/pools/{pool}/ohlcv/hour` drive Token Shield grades and alert triggers ([`coingecko.ts`](backend/src/coingecko.ts#L400-L602), [`coingecko.ts`](backend/src/coingecko.ts#L923-L1009)), and `/wallets/{addr}/pnl` + `/balances` + `/tokens/multi` drive Pulse and the 4x2 widget ([`coingecko.ts`](backend/src/coingecko.ts#L605-L817)). |
+| **Execution**: "it works end to end. Judges install the APK and run the connect and sign flow themselves." | Signed standalone release APK [`pocketpulse-v1.1.1.apk`](https://github.com/f-lab-jd/pocket-pulse/releases/tag/v1.1.1) verified end to end on Android Emulator (API 34) + official Fake Wallet. Digital Asset Links at [`/.well-known/assetlinks.json`](https://pocketpulse-api.vercel.app/.well-known/assetlinks.json) verify `com.pocketpulse.solana`. 15/15 backend tests pass (`npm test`), and `make bench` passes 30/30 live proxy checks in `coingecko-analyst` mode (`bench/results.json`). |
 | **Solana integration**: "meaningful use of Solana through Mobile Wallet Adapter or Seeker Connect: wallets, payments, programs or onchain data." | Standard MWA via `@wallet-ui/react-native-kit` and `@solana/kit`: `signTransactions` signs live Jupiter v0 swap transactions ([`exit-actions.ts`](app/src/features/pocketpulse/exit-actions.ts#L18-L52)), `signMessages` runs server-verified Ed25519 SIWS ([`solana.ts`](backend/src/solana.ts#L69-L112)), `signAndSendTransactionMessageWithSigners` sends SOL + Memo transactions ([`solana-actions.ts`](app/src/features/pocketpulse/solana-actions.ts#L63-L146)), and mainnet `simulateTransaction` checks swap settleability before signing ([`exit.ts`](backend/src/exit.ts#L273-L293)). |
-| **Design and demo**: "clear mobile UX and a clear 3-minute story." | Single 2:45 continuous-take emulator demo (`1920x1080`, English captions, honest devnet/no-broadcast frame badge) walking through alert, Exit to USDC fair check, wallet sign, wallet decline, and Token Shield D grade ([`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)), paired with matching v1.1.1 screenshots below. |
+| **Design and demo**: "clear mobile UX and a clear 3-minute story." | [2:47 emulator demo video](https://youtu.be/0AdhztKw8IQ) (`1920x1080`, ElevenLabs `jd-ko` English narration, calm background music, English captions, honest devnet/no-broadcast frame badge) walking through alert, Exit to USDC fair check, wallet sign, wallet decline, and Token Shield D grade ([`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)), paired with matching v1.1.1 screenshots below. |
 | **Track lens**: "does it only make sense on a phone, and does the wallet flow work when a judge installs the APK?" | Three Android OS surfaces unavailable to web apps: 4x2 Home Screen Widget ([`PocketPulseWidget.tsx`](app/src/features/pocketpulse/widget/PocketPulseWidget.tsx)), actionable heads-up Notifee notifications with `[Exit to USDC]` and `[Inspect Shield]` buttons plus periodic on-device background task ([`notifications.ts`](app/src/features/pocketpulse/notifications.ts#L39-L146)), and Android Share Sheet `ACTION_SEND` intent filter ([`withShareIntent.js`](app/plugins/withShareIntent.js)). |
 | **Seeker bonus**: "SKR, the Seeker Genesis Token, and a project that is ready to submit to the dApp Store." | Live `$SKR` card and widget line ([`coingecko.ts`](backend/src/coingecko.ts#L319-L398)), mainnet Token-2022 Seeker Genesis Token check unlocking 3 to 10 alert slots ([`solana.ts`](backend/src/solana.ts#L163-L185), [`app.ts`](backend/src/app.ts#L385-L454)), `.skr` domain forward and reverse resolution ([`solana.ts`](backend/src/solana.ts#L118-L161)), and release-signed APK plus [`dapp-store/config.yaml`](dapp-store/config.yaml) with 512x512 icon, 1200x600 banner, and v1.1.1 screenshots. |
 | **Disqualification guards**: native APK, zero leaked keys, no fake claims, single track. | Native Android Expo/React Native APK (not web/PWA), 0 CoinGecko keys in APK bundle and git history ([`#security-zero-api-keys-in-apk`](#security-zero-api-keys-in-apk)), keyless [`.env.example`](.env.example), explicit [Honest limits](#honest-limits), submitted only to Long Tail Seeker Mobile Apps. |
@@ -60,7 +60,7 @@ Track: **CoinGecko x Superteam Long Tail: Seeker Mobile Apps with Coingecko Data
 | Stateless HTTPS Proxy (/backend -> pocketpulse-api.vercel.app)    |
 |  - Sliding-window rate limit (120 req/min/IP) + in-memory TTL     |
 |  - /.well-known/assetlinks.json (MWA dApp identity verification)  |
-|  - Holds optional COINGECKO_API_KEY server-side only              |
+|  - Runs live in coingecko-analyst mode (server-side key only)     |
 +------------------+--------------------------+---------------------+
                    |                          |
                    v                          v
@@ -107,8 +107,8 @@ Track: **CoinGecko x Superteam Long Tail: Seeker Mobile Apps with Coingecko Data
 - **Not tested on physical Seeker hardware or a physical Android phone**, and not tested with Phantom, Solflare, or Seed Vault. Only Android Emulator (API 34) with the official MWA Fake Wallet has been verified.
 - **No mainnet swap broadcast is demonstrated.** The send and confirmation code exists behind Settings -> Mainnet ([`exit-actions.ts`](app/src/features/pocketpulse/exit-actions.ts#L35-L80)), but no real-funds mainnet swap has been executed in our testing.
 - **Manual trigger in the demo video.** The video fires the alert with **Evaluate Now** rather than waiting for Android's periodic background job (`minimumInterval: 15` minutes).
-- **24h change vs cost-basis PnL.** Without a CoinGecko Analyst key, `GET /api/v1/health` reports `coingecko-public-fallback` and the Pulse card and widget show 24h mark-to-market change labelled as `24h change`. Setting `COINGECKO_API_KEY` on `/backend` switches to CoinGecko wallet PnL (`Unrealized PnL` and `Realized PnL`).
-- **Public upstream rate limits.** Without an Analyst key, GeckoTerminal and public CoinGecko endpoints are rate-limited; the proxy caches responses, falls back to stale entries, and keeps known token symbols on brief 429s.
+- **24h change vs cost-basis PnL.** The live Vercel proxy runs in `coingecko-analyst` mode (`GET /api/v1/health`, `/token/{mint}/shield`, `/skr/overview`, and `/exit/quote` all return live CoinGecko Analyst data). On `/api/v1/wallet/:addr/pulse`, if CoinGecko's onchain wallet PnL endpoint does not return cost-basis data for an address or plan tier, the proxy falls back to Solana mainnet RPC plus CoinGecko pricing and labels the UI `24h change` instead of fabricating cost-basis PnL.
+- **Self-hosted keyless fallback.** When `/backend` runs locally without `COINGECKO_API_KEY`, `GET /api/v1/health` reports `coingecko-public-fallback`. Public CoinGecko and GeckoTerminal endpoints are rate-limited, so the proxy caches responses, falls back to stale entries, and keeps known token symbols on brief 429 responses.
 
 ## How CoinGecko API is used
 
@@ -136,19 +136,19 @@ Every in-app data screen displays a clickable `"Powered by CoinGecko API"` link 
 
 ## Measured proxy benchmark (`make bench`)
 
-Reproducible live measurement against `https://pocketpulse-api.vercel.app` (`mode=coingecko-public-fallback`, measured `2026-12-10T07:18:00Z`, saved in [`bench/results.json`](bench/results.json), methodology and limits in [`bench/README.md`](bench/README.md) and [`bench/baseline.md`](bench/baseline.md)):
+Reproducible live measurement against `https://pocketpulse-api.vercel.app` (`mode=coingecko-analyst`, measured `2026-12-10T09:51:48Z`, saved in [`bench/results.json`](bench/results.json), methodology and limits in [`bench/README.md`](bench/README.md) and [`bench/baseline.md`](bench/baseline.md)):
 
 | Endpoint | Runs (`n`) | Failures | Mean (ms) | p50 (ms) | p95 (ms) | Live output snapshot |
 |---|---:|---:|---:|---:|---:|---|
-| `GET /api/v1/health` | 5 | 0 | 246.8 | 225.9 | 326.4 | `mode=coingecko-public-fallback` |
-| `GET /.well-known/assetlinks.json` | 5 | 0 | 17.0 | 17.6 | 18.7 | `com.pocketpulse.solana` cert match |
-| `GET /api/v1/exit/quote` (`$25 SKR`, `no-store`) | 5 | 0 | 260.7 | 229.4 | 378.9 | `verdict=fair`, `0.16%` cost, `$24.96` USDC (`Whirlpool`) |
-| `GET /api/v1/token/{SKR}/shield` | 5 | 0 | 128.8 | 20.5 | 568.1 | `grade=D` (`53/100`), `top10=61.45%`, `supply_control` |
-| `POST /api/v1/alerts/evaluate` | 5 | 0 | 217.9 | 217.6 | 222.2 | `triggered=1` (`SKR >= $0.005`) |
-| `GET /api/v1/skr/resolve/jup.skr` | 5 | 0 | 61.1 | 21.8 | 233.2 | `8BbFNxRr...N94orf` |
-| **Overall** | **30** | **0** | **155.4** | **215.2** | **378.9** | `make bench` exit code 0 |
+| `GET /api/v1/health` | 5 | 0 | 287.8 | 274.3 | 430.2 | `mode=coingecko-analyst` |
+| `GET /.well-known/assetlinks.json` | 5 | 0 | 61.0 | 20.5 | 237.1 | `com.pocketpulse.solana` cert match |
+| `GET /api/v1/exit/quote` (`$25 SKR`, `no-store`) | 5 | 0 | 258.8 | 238.4 | 310.0 | `verdict=fair`, `0.19%` cost, `$24.95` USDC (`Byreal`) |
+| `GET /api/v1/token/{SKR}/shield` | 5 | 0 | 55.9 | 17.0 | 218.3 | `grade=D` (`53/100`), `top10=61.45%`, `supply_control` |
+| `POST /api/v1/alerts/evaluate` | 5 | 0 | 214.4 | 215.2 | 223.7 | `triggered=1` (`SKR >= $0.005`) |
+| `GET /api/v1/skr/resolve/jup.skr` | 5 | 0 | 97.8 | 12.1 | 257.0 | `8BbFNxRr...N94orf` |
+| **Overall** | **30** | **0** | **162.6** | **212.4** | **310.0** | `make bench` exit code 0 |
 
-Cached read routes (`shield`, `skr/resolve`, `assetlinks`) drop to ~20 ms p50 at Vercel's edge after the cold upstream call (~568 ms p95 on `shield`), while `exit/quote` sends `Cache-Control: no-store` so every call queries Jupiter live (~229 ms p50).
+Cached read routes (`shield`, `skr/resolve`, `assetlinks`) drop to 12 to 21 ms p50 at Vercel's edge after the cold upstream call (~218 ms p95 on `shield`), while `exit/quote` sends `Cache-Control: no-store` so every call queries Jupiter live (~238 ms p50).
 
 ## Built during this hackathon (commit boundary)
 
@@ -158,7 +158,7 @@ Cached read routes (`shield`, `skr/resolve`, `assetlinks`) drop to ~20 ms p50 at
 
 ## Security: zero API keys in APK
 
-- `COINGECKO_API_KEY` lives only in backend server environment variables (Vercel Env or Cloudflare Worker Secret), never in `app/`.
+- `COINGECKO_API_KEY` lives only in server-side environment variables on our live Vercel deployment (`mode: coingecko-analyst`) or Cloudflare Worker Secrets, never in `app/` or git.
 - Static scan of the release APK bundle (`pocketpulse-v1.1.1.apk`):
 
 ```bash
@@ -199,7 +199,7 @@ Copy [`.env.example`](.env.example) (never commit real `.env` files):
 cp .env.example .env
 ```
 
-- `COINGECKO_API_KEY` goes only in `/backend` (optional; public fallback works immediately and switches to CoinGecko Analyst Pro when set).
+- `COINGECKO_API_KEY` goes only in `/backend` (configured server-side on our live Vercel deployment for `coingecko-analyst` mode; local self-hosting also works keyless via public fallback).
 - `EXPO_PUBLIC_PROXY_BASE_URL` is the public HTTPS URL of `/backend` (no secrets).
 
 ### 2. Run and test the backend proxy (`/backend`)

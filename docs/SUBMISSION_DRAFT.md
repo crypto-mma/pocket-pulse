@@ -14,25 +14,25 @@ Account Policy: `HUMAN_ONLY` (JD must submit directly via JD's human Superteam E
 *(Signed release APK, `CN=PocketPulse, OU=SolanaMobile`, 0 CoinGecko API keys in the bundle. SHA-256 `9c68ee8e8f6fd40cdd78169cecc1eefa970e47f7e3ee663811309aca91eacfce` is listed in the release notes and verified by `/.well-known/assetlinks.json`.)*
 
 ## Field 3: Demo Video (<= 3 minutes showing real wallet flow)
-`<JD: paste the YouTube (unlisted) or Loom link here>`
-*(Video to upload: `artifacts/pocketpulse-demo-emulator-1080p.mp4`, 2:45, 1920x1080, English captions burned in + `.en.srt`, synthetic narration unless JD chooses to record voice; the listing sets no voice rule. One continuous take on Android Emulator + Fake Wallet, devnet, nothing broadcast, badge on every frame: live CoinGecko Pulse -> MWA connect (`Verification successful`) -> guardrail alert -> [Exit to USDC] -> fair exit `-0.02%` -> Fake Wallet signs the real Jupiter swap (not sent) -> decline -> "nothing was sold" -> Token Shield SKR grade D `53/100`. Script and scope: `docs/DEMO_SCRIPT.md`. JD: upload unlisted on YouTube/Loom, paste link here and in README "First 60 seconds".)*
+`https://youtu.be/0AdhztKw8IQ`
+*(2:47, 1920x1080, verified accessible without login. The video has ElevenLabs `jd-ko` English narration, calm background music, and burned-in English captions. Recorded in one continuous take on Android Emulator + Fake Wallet on devnet with nothing broadcast and an honest frame badge on every frame: live CoinGecko Pulse, MWA connect (`Verification successful`), guardrail alert, [Exit to USDC], fair exit `-0.02%`, Fake Wallet signs the real Jupiter swap without sending, wallet decline shows "nothing was sold", and Token Shield grades SKR as D `53/100`. Script and scope: `docs/DEMO_SCRIPT.md`.)*
 
 ## Field 4: Project Name and One-Line Pitch
 **PocketPulse**: Native Android and Solana Seeker portfolio guardrail app. Holdings stay on your home screen, and when a CoinGecko alert fires, tapping Exit to USDC grades a Jupiter exit against CoinGecko's market price before you sign with Mobile Wallet Adapter.
 
 ## Field 5: What role does Coingecko API play in your project?
-CoinGecko decides when you act and whether selling is fair. All CoinGecko requests go through our stateless HTTPS proxy (`https://pocketpulse-api.vercel.app`), so zero API keys ship in the APK. Judges can inspect live responses in a browser with no login or wallet:
+CoinGecko decides when you act and whether selling is fair. All CoinGecko requests go through our stateless HTTPS proxy (`https://pocketpulse-api.vercel.app`), which is deployed live in `coingecko-analyst` mode with the CoinGecko Analyst key stored server-side on Vercel and zero API keys in the APK. Judges can verify HTTP 200 live responses directly in a browser with no login or wallet:
 
+- Proxy health (`mode: coingecko-analyst`, HTTP 200): `https://pocketpulse-api.vercel.app/api/v1/health`
+- Live `SKR` Token Shield X-Ray (`coingecko-analyst`, HTTP 200): `https://pocketpulse-api.vercel.app/api/v1/token/SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3/shield`
 - Live `$25 SKR` exit quote vs CoinGecko market price: `https://pocketpulse-api.vercel.app/api/v1/exit/quote?mint=SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3&usd=25`
-- Live `SKR` Token Shield X-Ray: `https://pocketpulse-api.vercel.app/api/v1/token/SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3/shield`
-- Proxy health and mode: `https://pocketpulse-api.vercel.app/api/v1/health`
 
 How each endpoint uses CoinGecko API:
 
 1. **Exit cost (`GET /api/v1/exit/quote`)**: before you sign, PocketPulse compares the USDC a Jupiter route pays against what the same tokens are worth at CoinGecko's aggregated market price (`/simple/token_price/solana`, 10 s cache, with 24h change; onchain fallback if unavailable). Up to 2% cost is `fair`, 2% to 5% is `caution`, above 5% is `costly` (red sign button stating the dollar cost), and a 30%+ 24h drop adds "waiting is a risk too". Exits are sized from the wallet's mainnet holding and simulated on mainnet before signing.
 2. **Guardrail alerts (`POST /api/v1/alerts/evaluate`)**: live price, 24h change, and top-10 holder concentration from CoinGecko onchain endpoints trigger an edge-triggered Android heads-up notification (on-device background task every 15+ min or manual Evaluate Now) carrying `[Exit to USDC]` and `[Inspect Shield]`.
 3. **Token Shield (`GET /api/v1/token/:mint/shield`)**: CoinGecko token info (GT Score, mint/freeze authority, honeypot), holder distribution, top pools, and 24h hourly OHLCV produce a deterministic A to F grade with plain-language red flags (active mint authority plus top-10 holders >= 50% triggers `Insider Supply Control` danger and caps the grade at C). Reachable from the Android Share Sheet (`ACTION_SEND`).
-4. **Home widget and Pulse (`GET /api/v1/wallet/:addr/pulse`, `/api/v1/skr/overview`)**: holdings value, 24h change, top mover, and live `$SKR` telemetry. With `COINGECKO_API_KEY` set on the proxy, Pulse switches to CoinGecko's wallet PnL (`Unrealized PnL` / `Realized PnL`); without it, the UI honestly labels the figure `24h change`.
+4. **Home widget and Pulse (`GET /api/v1/wallet/:addr/pulse`, `/api/v1/skr/overview`)**: holdings value, 24h change, top mover, and live `$SKR` telemetry (`coingecko-analyst` mode on Vercel). When CoinGecko's onchain wallet PnL endpoint returns cost-basis data for an address and plan tier, Pulse shows `Unrealized PnL` and `Realized PnL`; otherwise it falls back to Solana mainnet RPC plus CoinGecko pricing and labels the figure `24h change`.
 
 Every in-app data screen shows a clickable "Powered by CoinGecko API" link to `https://www.coingecko.com/en/api`, and the 4x2 Home Screen Widget displays "Data by CoinGecko API" (tapping the widget opens the app).
 

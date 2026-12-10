@@ -4,4 +4,4 @@ This benchmark measures end-to-end HTTP response latency and live response valid
 
 Run `make bench` (or `BENCH_N=5 PROXY_URL=https://pocketpulse-api.vercel.app node bench/bench.mjs`) with Node 22+ and internet access; results are written to `bench/results.json` with `n`, `meanMs`, `p50Ms`, `p95Ms`, and `failures`.
 
-Limits: numbers include runner-to-Vercel network RTT and reflect `coingecko-public-fallback` caching when `COINGECKO_API_KEY` is not set; they do not measure Android UI frame times, MWA wallet round-trip time, or Solana mainnet swap confirmation.
+Limits: numbers include runner-to-Vercel network RTT and reflect the active proxy mode recorded in `results.json` (currently `coingecko-analyst` on the live Vercel deployment, or `coingecko-public-fallback` when `COINGECKO_API_KEY` is unset); they do not measure Android UI frame times, MWA wallet round-trip time, or Solana mainnet swap confirmation.

@@ -1,17 +1,17 @@
 {
-  "measuredAt": "2026-12-10T07:18:00.789Z",
+  "measuredAt": "2026-12-10T09:51:48.061Z",
   "proxyUrl": "https://pocketpulse-api.vercel.app",
-  "proxyMode": "coingecko-public-fallback",
+  "proxyMode": "coingecko-analyst",
   "iterationsPerEndpoint": 5,
   "overall": {
     "n": 30,
     "successes": 30,
     "failures": 0,
-    "meanMs": 155.4,
-    "p50Ms": 215.2,
-    "p95Ms": 378.9,
-    "minMs": 13.3,
-    "maxMs": 568.1
+    "meanMs": 162.6,
+    "p50Ms": 212.4,
+    "p95Ms": 310,
+    "minMs": 10.8,
+    "maxMs": 430.2
   },
   "endpoints": [
     {
@@ -21,13 +21,13 @@
       "n": 5,
       "successes": 5,
       "failures": 0,
-      "meanMs": 246.8,
-      "p50Ms": 225.9,
-      "p95Ms": 326.4,
-      "minMs": 216.5,
-      "maxMs": 326.4,
+      "meanMs": 287.8,
+      "p50Ms": 274.3,
+      "p95Ms": 430.2,
+      "minMs": 211.7,
+      "maxMs": 430.2,
       "sample": {
-        "mode": "coingecko-public-fallback"
+        "mode": "coingecko-analyst"
       },
       "errors": []
     },
@@ -38,11 +38,11 @@
       "n": 5,
       "successes": 5,
       "failures": 0,
-      "meanMs": 17,
-      "p50Ms": 17.6,
-      "p95Ms": 18.7,
-      "minMs": 13.3,
-      "maxMs": 18.7,
+      "meanMs": 61,
+      "p50Ms": 20.5,
+      "p95Ms": 237.1,
+      "minMs": 12.8,
+      "maxMs": 237.1,
       "sample": {
         "packageName": "com.pocketpulse.solana",
         "certPrefix": "1A:28:42:61:79:60"
@@ -56,19 +56,19 @@
       "n": 5,
       "successes": 5,
       "failures": 0,
-      "meanMs": 260.7,
-      "p50Ms": 229.4,
-      "p95Ms": 378.9,
-      "minMs": 225.1,
-      "maxMs": 378.9,
+      "meanMs": 258.8,
+      "p50Ms": 238.4,
+      "p95Ms": 310,
+      "minMs": 215.1,
+      "maxMs": 310,
       "sample": {
         "verdict": "fair",
         "referenceKind": "coingecko-aggregated",
-        "referencePriceUsd": 0.00853616,
-        "expectedUsdcOut": 24.959,
-        "executionCostPct": 0.1638,
+        "referencePriceUsd": 0.00844553,
+        "expectedUsdcOut": 24.9519,
+        "executionCostPct": 0.1924,
         "routeLabels": [
-          "Whirlpool"
+          "Byreal"
         ]
       },
       "errors": []
@@ -80,11 +80,11 @@
       "n": 5,
       "successes": 5,
       "failures": 0,
-      "meanMs": 128.8,
-      "p50Ms": 20.5,
-      "p95Ms": 568.1,
-      "minMs": 16.1,
-      "maxMs": 568.1,
+      "meanMs": 55.9,
+      "p50Ms": 17,
+      "p95Ms": 218.3,
+      "minMs": 10.8,
+      "maxMs": 218.3,
       "sample": {
         "grade": "D",
         "gradeScore": 53,
@@ -102,14 +102,14 @@
       "n": 5,
       "successes": 5,
       "failures": 0,
-      "meanMs": 217.9,
-      "p50Ms": 217.6,
-      "p95Ms": 222.2,
-      "minMs": 214.2,
-      "maxMs": 222.2,
+      "meanMs": 214.4,
+      "p50Ms": 215.2,
+      "p95Ms": 223.7,
+      "minMs": 203.5,
+      "maxMs": 223.7,
       "sample": {
         "triggeredCount": 1,
-        "livePriceUsd": 0.008538428577
+        "livePriceUsd": 0.008408853415
       },
       "errors": []
     },
@@ -120,11 +120,11 @@
       "n": 5,
       "successes": 5,
       "failures": 0,
-      "meanMs": 61.1,
-      "p50Ms": 21.8,
-      "p95Ms": 233.2,
-      "minMs": 14.2,
-      "maxMs": 233.2,
+      "meanMs": 97.8,
+      "p50Ms": 12.1,
+      "p95Ms": 257,
+      "minMs": 11.2,
+      "maxMs": 257,
       "sample": {
         "domain": "jup.skr",
         "owner": "8BbFNxRrE7mzSA85j6rfqrgYqMRapowfDknN36N94orf"
