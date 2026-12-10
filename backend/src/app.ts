@@ -75,6 +75,25 @@ export function createApp(getEnv: () => BackendEnv = () => process.env as Backen
     })
   })
 
+  // Digital Asset Links for the MWA identity URI (https://pocketpulse-api.vercel.app).
+  // Wallets verify that the calling Android package is signed by this certificate
+  // before marking the dApp identity as verified.
+  app.get('/.well-known/assetlinks.json', (c) => {
+    c.header('Cache-Control', 'public, max-age=3600')
+    return c.json([
+      {
+        relation: ['delegate_permission/common.handle_all_urls'],
+        target: {
+          namespace: 'android_app',
+          package_name: 'com.pocketpulse.solana',
+          sha256_cert_fingerprints: [
+            '1A:28:42:61:79:60:4A:54:46:45:F1:8F:3B:D2:60:AA:E4:42:D2:2B:28:5F:6F:9C:34:42:57:81:C7:33:ED:8B',
+          ],
+        },
+      },
+    ])
+  })
+
   app.get('/', (c) =>
     c.json({
       service: 'PocketPulse CoinGecko Proxy API',

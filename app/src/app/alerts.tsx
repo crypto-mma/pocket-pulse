@@ -183,7 +183,7 @@ export default function AlertsScreen() {
               Pocket Guardrails
             </Text>
             <Text style={{ color: '#64748B', fontSize: 12, marginTop: 2 }}>
-              Push alerts → exit cost → sign [Exit to USDC]
+              On-device alerts → exit cost → sign [Exit to USDC]
             </Text>
           </View>
           <View

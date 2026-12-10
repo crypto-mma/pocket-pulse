@@ -191,4 +191,14 @@ describe('PocketPulse Backend Core', () => {
     })
     expect(badSgt.status).toBe(401)
   })
+
+  it('serves Digital Asset Links for the MWA identity URI', async () => {
+    const app = createApp()
+    const res = await app.request('/.well-known/assetlinks.json')
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as Array<{ relation: string[]; target: { package_name: string; sha256_cert_fingerprints: string[] } }>
+    expect(body[0].relation).toContain('delegate_permission/common.handle_all_urls')
+    expect(body[0].target.package_name).toBe('com.pocketpulse.solana')
+    expect(body[0].target.sha256_cert_fingerprints[0]).toMatch(/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/)
+  })
 })

@@ -17,3 +17,6 @@ app/android/local.properties
 app/.expo/
 app/dist/
 artifacts/
+
+# Internal strategy notes (kept local, never published)
+docs/WIN_STRATEGY.md

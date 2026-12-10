@@ -10,12 +10,12 @@ Account Policy: `HUMAN_ONLY` — JD must submit directly via JD's human Supertea
 `https://github.com/f-lab-jd/pocket-pulse`
 
 ## Field 2: Link to Installable APK
-`https://github.com/f-lab-jd/pocket-pulse/releases/download/v1.1.0/pocketpulse-v1.1.0.apk`
+`https://github.com/f-lab-jd/pocket-pulse/releases/download/v1.1.1/pocketpulse-v1.1.1.apk`
 *(Signed release APK, `CN=PocketPulse, OU=SolanaMobile`, 0 API keys in the bundle. SHA-256 is listed in the release notes.)*
 
 ## Field 3: Demo Video (<= 3 minutes showing real wallet flow)
 `<JD: paste the YouTube (unlisted) or Loom link here>`
-*(Video to upload: `artifacts/pocketpulse-demo-emulator-1080p.mp4` — 2:47, 1920×1080, English captions burned in (+ `.en.srt`), synthetic narration (the listing sets no voice rule). One take on the Android Emulator + Fake Wallet, devnet, nothing broadcast, badge on every frame: live CoinGecko Pulse → MWA connect → guardrail alert → [Exit to USDC] → fair exit −0.06% → Fake Wallet signs the real Jupiter swap (not sent) → decline → "nothing was sold" → Shield SKR D. Script and scope: `docs/DEMO_SCRIPT.md`. Decision 2026-12-10: submit the emulator video; no real-device mainnet sale. JD: upload unlisted (YouTube/Loom), paste the link here and in README "Demo video".)*
+*(Video to upload: `artifacts/pocketpulse-demo-emulator-1080p.mp4` — 2:45, 1920×1080, English captions burned in (+ `.en.srt`), synthetic narration (the listing sets no voice rule). One take on the Android Emulator + Fake Wallet, devnet, nothing broadcast, badge on every frame: live CoinGecko Pulse → MWA connect → guardrail alert → [Exit to USDC] → fair exit −0.02% → Fake Wallet signs the real Jupiter swap (not sent) → decline → "nothing was sold" → Shield SKR D. Script and scope: `docs/DEMO_SCRIPT.md`. Decision 2026-12-10: submit the emulator video; no real-device mainnet sale. JD: upload unlisted (YouTube/Loom), paste the link here and in README "Demo video".)*
 
 ## Field 4: Project Name and One-Line Pitch
 **PocketPulse** — Your Solana bags on your Android home screen, and when an alert fires, one tap to exit to USDC at a price CoinGecko says is fair, signed with Mobile Wallet Adapter.

@@ -2,14 +2,14 @@
   "expo": {
     "name": "PocketPulse",
     "slug": "pocket-pulse",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "pocketpulse",
     "userInterfaceStyle": "dark",
     "android": {
       "package": "com.pocketpulse.solana",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "backgroundColor": "#0A0F18",
         "backgroundImage": "./assets/images/android-icon-background.png",

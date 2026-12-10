@@ -8,6 +8,8 @@ import {
   fetchWalletRpcSnapshot,
   lookupPrimarySkrDomainServer,
 } from './solana.js'
+
+const KNOWN_SYMBOLS: Record<string, string> = { [SKR_MINT]: 'SKR', [SOL_MINT]: 'SOL' }
 import type {
   AlertRuleInput,
   BackendEnv,
@@ -288,7 +290,12 @@ export class CoinGeckoProxyService {
         10_000,
       ),
     ])
-    const attr = onchain.data?.data?.attributes
+    // GeckoTerminal's public endpoint is rate-limited; when it fails, reuse the last good
+    // name/symbol/decimals for this mint (24 h) instead of showing a generic "TOKEN".
+    const metaKey = `meta:${mint}`
+    const fresh = onchain.data?.data?.attributes
+    if (fresh?.symbol) this.cache.set(metaKey, fresh, 86_400_000)
+    const attr = fresh ?? this.cache.get<NonNullable<typeof fresh>>(metaKey) ?? undefined
     const decimals = parseNum(attr?.decimals)
     const entry = tp ? (tp[mint] ?? tp[mint.toLowerCase()]) : undefined
     const aggregated = parseNum(entry?.usd)
@@ -296,7 +303,7 @@ export class CoinGeckoProxyService {
     const priceUsd = aggregated ?? onchainPrice
     return {
       mint,
-      symbol: attr?.symbol ?? 'TOKEN',
+      symbol: attr?.symbol ?? KNOWN_SYMBOLS[mint] ?? 'TOKEN',
       name: attr?.name ?? 'Unknown token',
       decimals: decimals !== null && decimals >= 0 && decimals <= 18 ? Math.round(decimals) : null,
       priceUsd,
