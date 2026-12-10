@@ -50,7 +50,7 @@ const PRIORITY_MINTS = new Set<string>([
 
 export const CURATED_MAINNET_PRESETS = [
   {
-    id: 'toly',
+    id: 'sample-whale',
     label: 'Sample: whale wallet',
     subtitle: 'Public wallet · Live mainnet read-only',
     address: '86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY',
@@ -298,8 +298,10 @@ export class CoinGeckoProxyService {
     const attr = fresh ?? this.cache.get<NonNullable<typeof fresh>>(metaKey) ?? undefined
     const decimals = parseNum(attr?.decimals)
     const entry = tp ? (tp[mint] ?? tp[mint.toLowerCase()]) : undefined
-    const aggregated = parseNum(entry?.usd)
-    const onchainPrice = parseNum(attr?.price_usd)
+    const rawAgg = parseNum(entry?.usd)
+    const rawOnchain = parseNum(attr?.price_usd)
+    const aggregated = rawAgg !== null && rawAgg > 0 ? rawAgg : null
+    const onchainPrice = rawOnchain !== null && rawOnchain > 0 ? rawOnchain : null
     const priceUsd = aggregated ?? onchainPrice
     return {
       mint,
@@ -387,7 +389,6 @@ export class CoinGeckoProxyService {
       holdersCount: parseNum(infoAttr?.holders?.count),
       top10HolderPct: top10 !== null ? Number(top10.toFixed(2)) : null,
       top40HolderPct: top40,
-      stakingEpochHours: 48,
       dataSource: tokenRes.mode,
       fetchedAt: new Date().toISOString(),
     }

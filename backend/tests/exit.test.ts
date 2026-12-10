@@ -51,12 +51,16 @@ describe('Exit to USDC execution cost vs CoinGecko', () => {
     expect(a.executionCostPct).toBeNull()
   })
 
-  it('converts UI amounts to base units exactly', () => {
+  it('converts UI amounts to base units exactly and rejects overflow inputs safely', () => {
     expect(toBaseUnits(1.5, 6)).toBe(1_500_000n)
     expect(toBaseUnits(0.000001, 6)).toBe(1n)
     expect(toBaseUnits(12345678.9, 5)).toBe(1234567890000n)
     expect(toBaseUnits(0, 9)).toBe(0n)
     expect(toBaseUnits(-1, 9)).toBe(0n)
+    expect(toBaseUnits(1e21, 6)).toBe(0n)
+    expect(toBaseUnits(Number.POSITIVE_INFINITY, 6)).toBe(0n)
+    expect(toBaseUnits(1, -1)).toBe(0n)
+    expect(toBaseUnits(1, 19)).toBe(0n)
   })
 })
 

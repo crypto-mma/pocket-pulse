@@ -40,7 +40,6 @@ export interface SkrOverview {
   holdersCount: number | null
   top10HolderPct: number | null
   top40HolderPct: number | null
-  stakingEpochHours: number
   dataSource: DataSourceMode
   fetchedAt: string
 }

@@ -201,4 +201,38 @@ describe('PocketPulse Backend Core', () => {
     expect(body[0].target.package_name).toBe('com.pocketpulse.solana')
     expect(body[0].target.sha256_cert_fingerprints[0]).toMatch(/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/)
   })
+
+  it('enforces deterministic input guards on exit quote and alert evaluation routes', async () => {
+    const app = createApp(() => ({}))
+
+    const usdcSelf = await app.request(
+      '/api/v1/exit/quote?mint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&usd=25',
+    )
+    expect(usdcSelf.status).toBe(400)
+
+    const hugeUsd = await app.request(`/api/v1/exit/quote?mint=${SKR_MINT}&usd=2000000`)
+    expect(hugeUsd.status).toBe(400)
+
+    const hugeAmount = await app.request(`/api/v1/exit/quote?mint=${SKR_MINT}&amount=1e21`)
+    expect(hugeAmount.status).toBe(400)
+
+    const badUser = await app.request(`/api/v1/exit/quote?mint=${SKR_MINT}&usd=25&user=bad-key`)
+    expect(badUser.status).toBe(400)
+
+    const invalidAlerts = await app.request('/api/v1/alerts/evaluate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        rules: [
+          { id: 'r1', mint: SKR_MINT, symbol: '', type: 'price_above', threshold: 1, enabled: true },
+          { id: 'r2', mint: SKR_MINT, symbol: 'SKR', type: 'invalid_type', threshold: 1, enabled: true },
+          { id: 'r3', mint: SKR_MINT, symbol: 'SKR', type: 'price_above', threshold: -5, enabled: true },
+        ],
+      }),
+    })
+    expect(invalidAlerts.status).toBe(200)
+    const alertJson = (await invalidAlerts.json()) as { results: unknown[]; triggered: unknown[] }
+    expect(alertJson.results).toHaveLength(0)
+    expect(alertJson.triggered).toHaveLength(0)
+  })
 })

@@ -39,22 +39,25 @@ release:
   catalog:
     en-US:
       name: PocketPulse
-      short_description: Solana home-screen widget, token shield and one-tap fair exit to USDC
+      short_description: Solana home-screen widget, token shield, and fair Exit to USDC via MWA
       long_description: >-
         PocketPulse puts your Solana holdings and SKR on your Android home screen with a 4x2 widget
-        and price alerts. When an alert fires, tap Exit to USDC: PocketPulse finds a Jupiter route,
-        checks it against CoinGecko's onchain price, tells you in plain language whether the exit is
-        fair, and your wallet signs it through Mobile Wallet Adapter. Share any token address to
-        PocketPulse for an A-F Token Shield grade. Powered by CoinGecko API.
+        and on-device price alerts. When an alert fires, tap Exit to USDC: PocketPulse finds a
+        Jupiter route, checks it against CoinGecko's aggregated market price, tells you in plain
+        language what selling costs, simulates the swap on mainnet, and asks your wallet to sign
+        through Mobile Wallet Adapter. Share any token address to PocketPulse for an A-F Token
+        Shield grade. Powered by CoinGecko API.
       new_in_version: >-
-        Initial v1.0.0 release featuring 4x2 Android home-screen widget, Token Shield X-Ray
-        (Mint/Freeze, Top 40 whale concentration, 24h OHLCV), Notifee [Exit to USDC] alerts with CoinGecko fair-price check,
-        Android Share Sheet intent filter, SIWS + Seeker Genesis Token (SGT) verification, and .skr
-        domain resolution.
+        v1.1.1 release: verifiable MWA dApp identity via Digital Asset Links, Exit to USDC with
+        CoinGecko market-price check and mainnet simulation, edge-triggered on-device alerts with
+        monochrome status icon, compound insider-supply risk grading in Token Shield, 4x2 home
+        screen widget, Android Share Sheet intent filter, SIWS + SGT verification, and .skr domain
+        resolution.
       saga_features: >-
         Seeker Genesis Token (SGT) verification unlocks 10 guardrail alert slots (vs 3 standard),
-        .skr domain forward/reverse resolution, live $SKR telemetry card and widget pin, and full
-        Mobile Wallet Adapter / Seed Vault signing support.
+        .skr domain forward/reverse resolution, live $SKR telemetry card and widget line, and
+        standard Mobile Wallet Adapter (MWA) signing (verified on Android Emulator with Fake
+        Wallet; physical Seeker and Seed Vault hardware testing pending).
   android_details:
     locales:
       - en-US

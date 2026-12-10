@@ -1,0 +1,135 @@
+{
+  "measuredAt": "2026-12-10T07:18:00.789Z",
+  "proxyUrl": "https://pocketpulse-api.vercel.app",
+  "proxyMode": "coingecko-public-fallback",
+  "iterationsPerEndpoint": 5,
+  "overall": {
+    "n": 30,
+    "successes": 30,
+    "failures": 0,
+    "meanMs": 155.4,
+    "p50Ms": 215.2,
+    "p95Ms": 378.9,
+    "minMs": 13.3,
+    "maxMs": 568.1
+  },
+  "endpoints": [
+    {
+      "endpoint": "health",
+      "method": "GET",
+      "path": "/api/v1/health",
+      "n": 5,
+      "successes": 5,
+      "failures": 0,
+      "meanMs": 246.8,
+      "p50Ms": 225.9,
+      "p95Ms": 326.4,
+      "minMs": 216.5,
+      "maxMs": 326.4,
+      "sample": {
+        "mode": "coingecko-public-fallback"
+      },
+      "errors": []
+    },
+    {
+      "endpoint": "assetlinks",
+      "method": "GET",
+      "path": "/.well-known/assetlinks.json",
+      "n": 5,
+      "successes": 5,
+      "failures": 0,
+      "meanMs": 17,
+      "p50Ms": 17.6,
+      "p95Ms": 18.7,
+      "minMs": 13.3,
+      "maxMs": 18.7,
+      "sample": {
+        "packageName": "com.pocketpulse.solana",
+        "certPrefix": "1A:28:42:61:79:60"
+      },
+      "errors": []
+    },
+    {
+      "endpoint": "exit_quote_skr_25",
+      "method": "GET",
+      "path": "/api/v1/exit/quote?mint=SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3&usd=25",
+      "n": 5,
+      "successes": 5,
+      "failures": 0,
+      "meanMs": 260.7,
+      "p50Ms": 229.4,
+      "p95Ms": 378.9,
+      "minMs": 225.1,
+      "maxMs": 378.9,
+      "sample": {
+        "verdict": "fair",
+        "referenceKind": "coingecko-aggregated",
+        "referencePriceUsd": 0.00853616,
+        "expectedUsdcOut": 24.959,
+        "executionCostPct": 0.1638,
+        "routeLabels": [
+          "Whirlpool"
+        ]
+      },
+      "errors": []
+    },
+    {
+      "endpoint": "shield_skr",
+      "method": "GET",
+      "path": "/api/v1/token/SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3/shield",
+      "n": 5,
+      "successes": 5,
+      "failures": 0,
+      "meanMs": 128.8,
+      "p50Ms": 20.5,
+      "p95Ms": 568.1,
+      "minMs": 16.1,
+      "maxMs": 568.1,
+      "sample": {
+        "grade": "D",
+        "gradeScore": 53,
+        "top10Pct": 61.45,
+        "dangerSignals": [
+          "supply_control"
+        ]
+      },
+      "errors": []
+    },
+    {
+      "endpoint": "alerts_evaluate",
+      "method": "POST",
+      "path": "/api/v1/alerts/evaluate",
+      "n": 5,
+      "successes": 5,
+      "failures": 0,
+      "meanMs": 217.9,
+      "p50Ms": 217.6,
+      "p95Ms": 222.2,
+      "minMs": 214.2,
+      "maxMs": 222.2,
+      "sample": {
+        "triggeredCount": 1,
+        "livePriceUsd": 0.008538428577
+      },
+      "errors": []
+    },
+    {
+      "endpoint": "skr_resolve",
+      "method": "GET",
+      "path": "/api/v1/skr/resolve/jup.skr",
+      "n": 5,
+      "successes": 5,
+      "failures": 0,
+      "meanMs": 61.1,
+      "p50Ms": 21.8,
+      "p95Ms": 233.2,
+      "minMs": 14.2,
+      "maxMs": 233.2,
+      "sample": {
+        "domain": "jup.skr",
+        "owner": "8BbFNxRrE7mzSA85j6rfqrgYqMRapowfDknN36N94orf"
+      },
+      "errors": []
+    }
+  ]
+}

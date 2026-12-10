@@ -157,8 +157,11 @@ export function assessExitQuote(params: {
 
 /** Convert a UI amount to integer base units without float drift on large decimals. */
 export function toBaseUnits(amountUi: number, decimals: number): bigint {
-  if (!(amountUi > 0) || !Number.isFinite(amountUi)) return 0n
-  const [whole, frac = ''] = amountUi.toFixed(Math.min(decimals, 12)).split('.')
+  if (!(amountUi > 0) || !Number.isFinite(amountUi) || amountUi >= 1e18) return 0n
+  if (!Number.isInteger(decimals) || decimals < 0 || decimals > 18) return 0n
+  const fixed = amountUi.toFixed(Math.min(decimals, 12))
+  if (fixed.includes('e') || fixed.includes('E')) return 0n
+  const [whole, frac = ''] = fixed.split('.')
   const fracPadded = (frac + '0'.repeat(decimals)).slice(0, decimals)
   return BigInt(whole) * 10n ** BigInt(decimals) + BigInt(fracPadded || '0')
 }

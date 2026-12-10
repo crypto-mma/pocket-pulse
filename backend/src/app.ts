@@ -29,7 +29,20 @@ import {
   verifyEd25519Signature,
   verifySeekerGenesisTokenServer,
 } from './solana.js'
-import type { AlertRuleInput, BackendEnv, VerifySgtRequest, VerifySgtResponse } from './types.js'
+import type {
+  AlertRuleInput,
+  AlertRuleType,
+  BackendEnv,
+  VerifySgtRequest,
+  VerifySgtResponse,
+} from './types.js'
+
+const VALID_ALERT_RULE_TYPES = new Set<AlertRuleType>([
+  'price_above',
+  'price_below',
+  'change_24h_abs',
+  'top10_holder_pct',
+])
 
 export function createApp(getEnv: () => BackendEnv = () => process.env as BackendEnv) {
   const app = new Hono()
@@ -217,7 +230,8 @@ export function createApp(getEnv: () => BackendEnv = () => process.env as Backen
     return c.json(shield)
   })
 
-  // Exit to USDC: Jupiter route checked against CoinGecko's onchain reference price.
+  // Exit to USDC: Jupiter route checked against CoinGecko's aggregated market price
+  // (falling back to CoinGecko onchain price if needed).
   // Query: mint, and either usd (USD value to sell) or amount (UI token amount);
   // optional user (wallet pubkey) to also receive an unsigned swap transaction.
   app.get('/api/v1/exit/quote', async (c) => {
@@ -243,6 +257,9 @@ export function createApp(getEnv: () => BackendEnv = () => process.env as Backen
     }
     if (hasUsd && usd > 1_000_000) {
       return c.json({ error: 'Exit size too large for a quote.' }, 400)
+    }
+    if (hasAmount && amount > 1e12) {
+      return c.json({ error: 'Exit amount too large for a quote.' }, 400)
     }
 
     const rpcUrl = getEnv().SOLANA_MAINNET_RPC_URL?.trim() || DEFAULT_MAINNET_RPC
@@ -351,10 +368,14 @@ export function createApp(getEnv: () => BackendEnv = () => process.env as Backen
       (r) =>
         r &&
         typeof r.id === 'string' &&
+        typeof r.symbol === 'string' &&
+        r.symbol.trim().length > 0 &&
         typeof r.mint === 'string' &&
         isValidSolanaAddress(r.mint) &&
+        VALID_ALERT_RULE_TYPES.has(r.type) &&
         typeof r.threshold === 'number' &&
-        Number.isFinite(r.threshold),
+        Number.isFinite(r.threshold) &&
+        r.threshold > 0,
     )
 
     const result = await cg.evaluateAlerts(validRules)
